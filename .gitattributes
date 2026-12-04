@@ -1,0 +1,8 @@
+# Lưu tệp văn bản với xuống dòng LF trong kho mã, để máy Windows và máy Linux của CI thấy cùng một nội dung.
+* text=auto
+
+# Tệp nhị phân: không chuyển đổi xuống dòng, không so sánh từng dòng.
+*.png binary
+*.jpg binary
+*.pdf binary
+*.zip binary

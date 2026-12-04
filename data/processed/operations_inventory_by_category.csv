@@ -1,0 +1,5 @@
+category,snapshots,stockout_rate_pct,overstock_rate_pct,avg_stockout_days,fill_rate_pct,sell_through_pct
+GenZ,4674,68.2927,71.6303,1.1485,96.1718,16.7978
+Outdoor,21050,67.3492,79.8527,1.1189,96.2705,13.5084
+Streetwear,31020,67.3211,74.9259,1.1926,96.0248,15.9754
+Casual,3503,66.2004,72.5949,1.1453,96.1823,16.8390

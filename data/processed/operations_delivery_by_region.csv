@@ -1,0 +1,4 @@
+region,shipments,processing_days,delivery_days,total_lead_time,shipping_fee
+West,146923,1.4991,4.4997,5.9988,5.3896
+East,257756,1.4984,4.4993,5.9977,4.8274
+Central,161388,1.4977,4.4986,5.9963,4.7907

@@ -1,0 +1,15 @@
+# Chạy pipeline
+lightgbm>=4.0
+numpy>=1.24
+pandas>=2.0
+scikit-learn>=1.3
+
+# Kiểm thử và lint
+pytest>=8.0
+ruff>=0.6
+
+# Chạy lại notebook báo cáo (không bắt buộc)
+matplotlib>=3.7
+ipykernel>=6.0
+nbconvert>=7.0
+nbformat>=5.9

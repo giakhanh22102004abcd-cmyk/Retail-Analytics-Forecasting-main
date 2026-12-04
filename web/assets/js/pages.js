@@ -1,0 +1,1069 @@
+/**
+ * Định nghĩa nội dung từng trang của dashboard.
+ *
+ * Mỗi trang là một đối tượng thuần dữ liệu:
+ *   { id, tab, eyebrow, title, lead, filters?(state), build(data, state) → { kpis, charts } }
+ * hoặc, với trang không có biểu đồ, `render(container, data)`.
+ *
+ * Màu được gán theo *thực thể* chứ không theo thứ hạng: "Doanh thu" luôn là màu số 1,
+ * "Giá vốn" luôn là màu số 2, mỗi danh mục và mỗi mô hình giữ một màu cố định trên mọi biểu đồ.
+ */
+(function (global) {
+  'use strict';
+
+  var RF = (global.RF = global.RF || {});
+  var fmt = RF.fmt;
+  var html = RF.charts.html;
+
+  /* ------------------------------------------------------------------ */
+  /* Nhãn hiển thị và bảng màu theo thực thể                             */
+  /* ------------------------------------------------------------------ */
+
+  var CATEGORIES = ['Streetwear', 'Outdoor', 'Casual', 'GenZ'];
+  var CHANNELS = {
+    organic_search: 'Tìm kiếm tự nhiên',
+    paid_search: 'Tìm kiếm trả phí',
+    social_media: 'Mạng xã hội',
+    email_campaign: 'Email',
+    referral: 'Giới thiệu',
+    direct: 'Trực tiếp'
+  };
+  var RETURN_REASONS = {
+    wrong_size: 'Sai kích cỡ',
+    defective: 'Lỗi sản phẩm',
+    not_as_described: 'Không đúng mô tả',
+    changed_mind: 'Đổi ý',
+    late_delivery: 'Giao trễ'
+  };
+  var REGIONS = { East: 'Miền Đông', Central: 'Miền Trung', West: 'Miền Tây' };
+  // Ensemble mang màu 2, đúng màu của đường "Dự báo" và "Ensemble" trên các biểu đồ đường của trang
+  // Dự báo (dự báo cuối chính là ensemble), nên mỗi mô hình giữ một màu ở mọi biểu đồ của trang.
+  var MODELS = [
+    { key: 'ridge', name: 'Ridge', color: 'series-1' },
+    { key: 'lightgbm', name: 'LightGBM', color: 'series-4' },
+    { key: 'seasonal', name: 'Mùa vụ–lịch', color: 'series-3' },
+    { key: 'ensemble_calibrated', name: 'Ensemble', color: 'series-2' }
+  ];
+  // Baseline không phải một mô hình: dùng màu mực trung tính để nó đọc như đường tham chiếu.
+  var BASELINE = { key: 'seasonal_naive', name: 'Baseline năm trước', color: 'ink-2' };
+  var SCORED = [BASELINE].concat(MODELS);
+  var FOLDS = {
+    A_2022_primary: 'A · 2022',
+    B_2021_stability: 'B · 2021',
+    C_12m_horizon: 'C · 07/2021–06/2022'
+  };
+  var TARGETS = {
+    Revenue: { name: 'Doanh thu', lower: 'doanh thu', key: 'revenue' },
+    COGS: { name: 'Giá vốn', lower: 'giá vốn', key: 'cogs' }
+  };
+  var PROMO = 'Có khuyến mãi';
+  var NO_PROMO = 'Không khuyến mãi';
+  var SIGN_LEGEND = [
+    { name: 'Lãi gộp', color: 'pos' },
+    { name: 'Lỗ gộp', color: 'neg' }
+  ];
+
+  /* ------------------------------------------------------------------ */
+  /* Tiện ích dữ liệu                                                    */
+  /* ------------------------------------------------------------------ */
+
+  function pluck(records, key) {
+    return records.map(function (record) { return record[key]; });
+  }
+
+  function unique(values) {
+    return values.filter(function (value, index) { return values.indexOf(value) === index; });
+  }
+
+  /** Bảng dài (hàng, cột, giá trị) → ma trận theo thứ tự hàng/cột cho trước; ô thiếu là null. */
+  function pivot(records, rowKey, colKey, valueKey, rows, cols) {
+    var lookup = {};
+    records.forEach(function (record) {
+      lookup[record[rowKey] + '|' + record[colKey]] = record[valueKey];
+    });
+    return rows.map(function (row) {
+      return cols.map(function (col) {
+        var value = lookup[row + '|' + col];
+        return value === undefined ? null : value;
+      });
+    });
+  }
+
+  function sum(values) {
+    return values.reduce(function (total, value) { return total + (value || 0); }, 0);
+  }
+
+  function mean(values) {
+    return sum(values) / values.length;
+  }
+
+  var compact = function (value) { return fmt.compact(value); };
+  var compact1 = function (value) { return fmt.compact(value, 1); };
+  var percent = function (value) { return fmt.percent(value); };
+  var percentTick = function (value) { return fmt.number(value, 0) + '%'; };
+  var whole = function (value) { return fmt.number(value); };
+
+  /** Thay đổi tương đối kèm mũi tên; `upIsGood` quyết định tông màu, không quyết định ý nghĩa. */
+  function delta(value, versus, upIsGood, unit) {
+    var up = value >= 0;
+    return {
+      text: (up ? '▲ ' : '▼ ') + (unit ? fmt.number(Math.abs(value), 1) + ' ' + unit : fmt.percent(Math.abs(value))),
+      label: (up ? 'Tăng ' : 'Giảm ') + (unit ? fmt.number(Math.abs(value), 1) + ' ' + unit : fmt.percent(Math.abs(value))),
+      tone: upIsGood === null ? 'neutral' : up === upIsGood ? 'good' : 'bad',
+      versus: versus
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 1 — Doanh thu và lợi nhuận                                    */
+  /* ------------------------------------------------------------------ */
+
+  function revenuePage(data) {
+    var kpi = data.kpis.revenue;
+    var monthly = data.revenue.monthly;
+    var annual = data.revenue.annual;
+    var fullYears = annual.filter(function (year) { return year.is_full_year; });
+    var years = pluck(annual, 'year');
+    var share = data.revenue.category_share;
+    var versus = 'so với ' + kpi.prior_year;
+
+    return {
+      kpis: [
+        {
+          label: 'Doanh thu ' + kpi.latest_year,
+          value: fmt.compact(kpi.revenue),
+          delta: delta(kpi.revenue_yoy_pct, versus, true),
+          spark: {
+            values: pluck(fullYears, 'revenue'),
+            label: 'Xu hướng doanh thu ' + fullYears[0].year + '–' + kpi.latest_year
+          }
+        },
+        {
+          label: 'Lợi nhuận gộp ' + kpi.latest_year,
+          value: fmt.compact(kpi.gross_profit, 1),
+          delta: delta(kpi.gross_profit_yoy_pct, versus, true),
+          spark: {
+            values: pluck(fullYears, 'gross_profit'),
+            label: 'Xu hướng lợi nhuận gộp ' + fullYears[0].year + '–' + kpi.latest_year
+          }
+        },
+        {
+          label: 'Biên lợi nhuận gộp ' + kpi.latest_year,
+          value: fmt.percent(kpi.gross_margin_pct),
+          delta: delta(kpi.gross_margin_pp_delta, versus, true, 'điểm %')
+        },
+        {
+          label: 'Tăng trưởng kép ' + kpi.cagr_from_year + '–' + kpi.latest_year,
+          value: fmt.percent(kpi.cagr_pct, 1, true) + '/năm',
+          note: 'Đỉnh ' + fmt.compact(kpi.peak_revenue) + ' năm ' + kpi.peak_year
+        }
+      ],
+      charts: [
+        {
+          type: 'line',
+          wide: true,
+          height: 300,
+          title: 'Doanh thu và giá vốn theo tháng',
+          subtitle: 'Tổng theo tháng · khoảng cách giữa hai đường là lợi nhuận gộp',
+          x: pluck(monthly, 'year_month'),
+          xKind: 'month',
+          xTitle: 'Tháng',
+          tooltipTitle: fmt.monthLabel,
+          valueFormat: compact,
+          series: [
+            { name: 'Doanh thu', color: 'series-1', values: pluck(monthly, 'revenue') },
+            { name: 'Giá vốn', color: 'series-2', values: pluck(monthly, 'cogs') }
+          ],
+          note: 'Tháng 7/2012 chỉ có dữ liệu từ ngày 4.'
+        },
+        {
+          type: 'bar',
+          title: 'Doanh thu theo năm',
+          subtitle: 'Năm 2012 chỉ gồm nửa cuối năm',
+          categories: years,
+          xTitle: 'Năm',
+          valueFormat: compact,
+          series: [{ name: 'Doanh thu', color: 'series-1', values: pluck(annual, 'revenue') }]
+        },
+        {
+          type: 'line',
+          title: 'Biên lợi nhuận gộp theo năm',
+          subtitle: '(Doanh thu − giá vốn) / doanh thu',
+          x: years,
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [{ name: 'Biên lợi nhuận gộp', color: 'series-1', values: pluck(annual, 'gross_margin_pct') }]
+        },
+        {
+          type: 'bar',
+          mode: 'percent',
+          title: 'Cơ cấu doanh thu theo danh mục',
+          subtitle: 'Tỷ trọng trong doanh thu mỗi năm',
+          categories: years,
+          xTitle: 'Năm',
+          valueFormat: percent,
+          series: CATEGORIES.map(function (category, index) {
+            return {
+              name: category,
+              color: 'series-' + (index + 1),
+              values: pivot(share, 'year', 'category', 'revenue', years, [category]).map(function (row) { return row[0]; })
+            };
+          })
+        },
+        {
+          type: 'bar',
+          title: 'Mùa vụ trong năm',
+          subtitle: 'Doanh thu trung bình ngày theo tháng, toàn giai đoạn',
+          categories: data.revenue.seasonality.month.map(function (row) { return 'T' + row.month; }),
+          xTitle: 'Tháng',
+          tooltipTitle: function (label) { return 'Tháng ' + label.slice(1); },
+          valueFormat: compact,
+          series: [{
+            name: 'Doanh thu trung bình ngày', color: 'series-1',
+            values: pluck(data.revenue.seasonality.month, 'avg_revenue')
+          }]
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 2 — Khách hàng                                                */
+  /* ------------------------------------------------------------------ */
+
+  function customersPage(data) {
+    var kpi = data.kpis.customers;
+    var segments = data.customers.segments;
+    var activity = data.customers.activity_by_year;
+    var cohort = data.customers.cohort_by_year;
+    var cohortYears = unique(pluck(cohort, 'cohort_year'));
+    var periods = unique(pluck(cohort, 'period_number')).sort(function (a, b) { return a - b; });
+    var years = pluck(activity, 'year');
+
+    return {
+      kpis: [
+        {
+          label: 'Khách hàng đăng ký',
+          value: fmt.number(kpi.total_customers),
+          note: fmt.percent(kpi.never_purchased_pct) + ' chưa từng mua hàng'
+        },
+        {
+          label: 'Khách đang hoạt động',
+          value: fmt.percent(kpi.active_pct),
+          note: fmt.number(kpi.active_customers) + ' khách thuộc Champions, Loyal, New, Potential'
+        },
+        {
+          label: 'Tỷ lệ rời bỏ',
+          value: fmt.percent(kpi.churn_rate_pct),
+          note: 'Hai phân khúc At Risk và Lost'
+        },
+        {
+          label: 'Giá trị vòng đời trung bình',
+          value: fmt.compact(kpi.avg_ltv, 1),
+          note: 'Trên khách đã mua · ' + fmt.percent(kpi.repeat_buyer_pct) + ' mua từ 2 lần'
+        }
+      ],
+      charts: [
+        {
+          type: 'bar',
+          horizontal: true,
+          title: 'Phân khúc RFM: số khách so với doanh thu',
+          subtitle: 'Tỷ trọng trong tổng số khách và trong doanh thu luỹ kế',
+          categories: pluck(segments, 'rfm_segment'),
+          xTitle: 'Phân khúc',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: '% số khách', color: 'series-1', values: pluck(segments, 'customer_share_pct') },
+            { name: '% doanh thu', color: 'series-2', values: pluck(segments, 'revenue_share_pct') }
+          ]
+        },
+        {
+          type: 'bar',
+          mode: 'stacked',
+          title: 'Khách mới và khách quay lại theo năm',
+          subtitle: 'Số khách có ít nhất một đơn không bị huỷ trong năm',
+          categories: years,
+          xTitle: 'Năm',
+          valueFormat: whole,
+          series: [
+            { name: 'Khách quay lại', color: 'series-1', values: pluck(activity, 'returning_customers') },
+            { name: 'Khách mới', color: 'series-2', values: pluck(activity, 'new_customers') }
+          ]
+        },
+        {
+          type: 'heatmap',
+          wide: true,
+          title: 'Tỷ lệ quay lại mua theo thế hệ khách (cohort)',
+          subtitle: '% khách có đơn đầu tiên trong năm cohort còn mua hàng ở tháng thứ N sau đó',
+          rows: cohortYears.map(String),
+          cols: periods.map(String),
+          values: pivot(cohort, 'cohort_year', 'period_number', 'retention_rate', cohortYears, periods),
+          rowTitle: 'Cohort',
+          colTitle: 'tháng thứ',
+          valueName: 'khách còn mua hàng',
+          valueFormat: percent,
+          showValues: true,
+          emptyNote: 'ô xám: cohort chưa đủ tháng theo dõi'
+        },
+        {
+          type: 'line',
+          zero: false,
+          title: 'Số đơn trên mỗi khách theo năm',
+          subtitle: 'Đơn không bị huỷ / số khách mua hàng trong năm',
+          x: years,
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: function (value) { return fmt.number(value, 2) + ' đơn'; },
+          tickFormat: function (value) { return fmt.number(value, 1); },
+          series: [{ name: 'Đơn mỗi khách', color: 'series-1', values: pluck(activity, 'orders_per_customer') }]
+        },
+        {
+          type: 'line',
+          zero: false,
+          title: 'Giá trị đơn trung bình (AOV) theo năm',
+          subtitle: 'Giá trị thanh toán trung bình của đơn không bị huỷ',
+          x: years,
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: compact1,
+          series: [{ name: 'AOV', color: 'series-1', values: pluck(activity, 'aov') }]
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 3 — Sản phẩm                                                  */
+  /* ------------------------------------------------------------------ */
+
+  function productsPage(data) {
+    var kpi = data.kpis.products;
+    var performance = data.products.category_performance;
+    var reasons = data.products.return_reasons;
+    var matrix = data.products.return_matrix;
+    var sizes = ['S', 'M', 'L', 'XL'];
+    var returnRates = pluck(matrix, 'return_rate_pct');
+    var ranking = data.products.ranking.slice().sort(function (a, b) {
+      return b.gross_profit - a.gross_profit;
+    });
+
+    return {
+      kpis: [
+        {
+          label: 'Sản phẩm có doanh số',
+          value: fmt.number(kpi.products_sold),
+          note: 'Trên ' + fmt.number(data.meta.row_counts.products) + ' mã trong danh mục'
+        },
+        {
+          label: 'Sản phẩm lỗ gộp',
+          value: fmt.number(kpi.loss_making_products),
+          note: fmt.percent((kpi.loss_making_products / kpi.products_sold) * 100) + ' số mã có doanh số'
+        },
+        {
+          label: 'Tỷ lệ trả hàng',
+          value: fmt.percent(kpi.return_rate_pct),
+          note: 'Số lượng trả / số lượng bán'
+        },
+        {
+          label: 'Điểm đánh giá trung bình',
+          value: fmt.number(kpi.avg_rating, 2) + '/5',
+          note: fmt.percent(kpi.low_rating_pct) + ' đánh giá từ 2 sao trở xuống'
+        }
+      ],
+      charts: [
+        {
+          type: 'bar',
+          horizontal: true,
+          valueLabels: true,
+          title: 'Doanh thu theo danh mục',
+          subtitle: 'Luỹ kế toàn giai đoạn',
+          categories: pluck(performance, 'category'),
+          xTitle: 'Danh mục',
+          valueFormat: compact,
+          series: [{ name: 'Doanh thu', color: 'series-1', values: pluck(performance, 'revenue') }]
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          valueLabels: true,
+          title: 'Biên lợi nhuận gộp theo danh mục',
+          subtitle: 'Lợi nhuận gộp / doanh thu, luỹ kế toàn giai đoạn',
+          categories: pluck(performance, 'category'),
+          xTitle: 'Danh mục',
+          valueFormat: percent,
+          series: [{ name: 'Biên lợi nhuận gộp', color: 'series-1', values: pluck(performance, 'gross_margin_pct') }]
+        },
+        {
+          type: 'heatmap',
+          title: 'Tỷ lệ trả hàng theo danh mục và kích cỡ',
+          subtitle: 'Số lượng trả / số lượng bán',
+          rows: CATEGORIES,
+          cols: sizes,
+          values: pivot(matrix, 'category', 'size', 'return_rate_pct', CATEGORIES, sizes),
+          rowTitle: 'Danh mục',
+          colTitle: 'cỡ',
+          valueName: 'tỷ lệ trả hàng',
+          valueFormat: function (value) { return fmt.percent(value, 2); },
+          showValues: true,
+          cellHeight: 38,
+          note: 'Thang màu trải trên một khoảng rất hẹp: ô cao nhất và ô thấp nhất chỉ chênh nhau ' +
+            fmt.number(Math.max.apply(null, returnRates) - Math.min.apply(null, returnRates), 2) + ' điểm %.'
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          valueLabels: true,
+          title: 'Lý do trả hàng',
+          subtitle: 'Tỷ trọng theo số lượt trả',
+          categories: reasons.map(function (row) { return RETURN_REASONS[row.return_reason] || row.return_reason; }),
+          xTitle: 'Lý do',
+          valueFormat: percent,
+          series: [{ name: 'Tỷ trọng lượt trả', color: 'series-1', values: pluck(reasons, 'share_pct') }]
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          wide: true,
+          signColors: true,
+          valueLabels: true,
+          legend: SIGN_LEGEND,
+          title: '10 sản phẩm lãi nhất và 10 sản phẩm lỗ nhất',
+          subtitle: 'Lợi nhuận gộp luỹ kế toàn giai đoạn',
+          categories: pluck(ranking, 'product_name'),
+          valueFormat: compact1,
+          series: [{ name: 'Lợi nhuận gộp', color: 'pos', values: pluck(ranking, 'gross_profit') }],
+          table: {
+            columns: ['Sản phẩm', 'Danh mục', 'Doanh thu', 'Lợi nhuận gộp', 'Biên lợi nhuận gộp'],
+            rows: ranking.map(function (row) {
+              return [
+                row.product_name, row.category, fmt.compact(row.revenue, 1),
+                fmt.compact(row.gross_profit, 1), fmt.percent(row.gross_margin_pct)
+              ];
+            })
+          }
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 4 — Marketing                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function marketingPage(data) {
+    var kpi = data.kpis.marketing;
+    var margin = data.marketing.promo_margin_by_year;
+    var campaigns = data.marketing.promo_campaigns;
+    var promoAov = data.marketing.promo_aov;
+    var conversion = data.marketing.conversion_by_year;
+    var sourceShare = data.marketing.source_share;
+    var marginYears = unique(pluck(margin, 'year'));
+    var shareYears = unique(pluck(sourceShare, 'year'));
+    var first = conversion[0];
+    var last = conversion[conversion.length - 1];
+    var column = function (matrix) { return matrix.map(function (row) { return row[0]; }); };
+
+    return {
+      kpis: [
+        {
+          label: 'Tổng đơn hàng',
+          value: fmt.number(kpi.total_orders),
+          note: 'Toàn giai đoạn, mọi trạng thái đơn'
+        },
+        {
+          label: 'Đơn có khuyến mãi',
+          value: fmt.percent(kpi.promo_orders_pct),
+          note: 'Thực trả thấp hơn giá niêm yết ' + fmt.percent(kpi.avg_discount_pct)
+        },
+        {
+          label: 'Giá trị đơn trung bình (AOV)',
+          value: fmt.compact(kpi.aov, 1),
+          note: 'Có khuyến mãi ' + fmt.compact(kpi.aov_promo, 1) + ' · không ' + fmt.compact(kpi.aov_no_promo, 1)
+        },
+        {
+          label: 'Đơn / 100 phiên web, ' + last.year,
+          value: fmt.number(last.orders_per_100_sessions, 2),
+          delta: delta(
+            (last.orders_per_100_sessions / first.orders_per_100_sessions - 1) * 100,
+            'so với ' + first.year, true
+          )
+        }
+      ],
+      charts: [
+        {
+          type: 'line',
+          title: 'Biên lợi nhuận gộp: có và không khuyến mãi',
+          subtitle: 'Theo năm, tính trên từng dòng hàng',
+          x: marginYears,
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: NO_PROMO, color: 'series-1', values: column(pivot(margin, 'year', 'promo_label', 'gross_margin_pct', marginYears, [NO_PROMO])) },
+            { name: PROMO, color: 'series-2', values: column(pivot(margin, 'year', 'promo_label', 'gross_margin_pct', marginYears, [PROMO])) }
+          ],
+          note: 'Năm 2012 chưa có chương trình khuyến mãi.'
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          signColors: true,
+          valueLabels: true,
+          legend: SIGN_LEGEND,
+          title: 'Biên lợi nhuận gộp theo chương trình khuyến mãi',
+          subtitle: 'Gộp mọi lần tổ chức · trong ngoặc là mức giảm của chương trình · biên tính trên doanh thu ghi nhận',
+          categories: campaigns.map(function (row) {
+            return row.campaign + ' (−' + fmt.number(row.discount_value) + '%)';
+          }),
+          xTitle: 'Chương trình',
+          valueFormat: percent,
+          series: [{ name: 'Biên lợi nhuận gộp', color: 'pos', values: pluck(campaigns, 'gross_margin_pct') }],
+          table: {
+            columns: ['Chương trình', 'Mức giảm', 'Số lần', 'Số đơn', 'Doanh thu', 'Lợi nhuận gộp', 'Biên',
+              'Thực trả so với niêm yết', 'Biên trên tiền thực thu'],
+            rows: campaigns.map(function (row) {
+              return [
+                row.campaign, fmt.number(row.discount_value) + '%', fmt.number(row.editions),
+                fmt.number(row.orders), fmt.compact(row.revenue, 1), fmt.compact(row.gross_profit, 1),
+                fmt.percent(row.gross_margin_pct), fmt.percent(-row.paid_vs_list_pct, 1, true),
+                fmt.percent(row.cash_margin_pct)
+              ];
+            })
+          },
+          note: 'Giá bán của dòng có khuyến mãi đã thấp hơn giá niêm yết đúng bằng mức giảm; khoản giảm trừ ghi '
+            + 'trên đơn còn trừ thêm vào tiền thanh toán. Xem hai cột cuối ở chế độ bảng.'
+        },
+        {
+          type: 'bar',
+          title: 'Giá trị đơn theo danh mục: có và không khuyến mãi',
+          subtitle: 'AOV theo danh mục chính của đơn',
+          categories: CATEGORIES,
+          xTitle: 'Danh mục',
+          valueFormat: compact1,
+          series: [
+            { name: NO_PROMO, color: 'series-1', values: column(pivot(promoAov, 'category', 'promo_label', 'aov', CATEGORIES, [NO_PROMO])) },
+            { name: PROMO, color: 'series-2', values: column(pivot(promoAov, 'category', 'promo_label', 'aov', CATEGORIES, [PROMO])) }
+          ]
+        },
+        {
+          type: 'line',
+          title: 'Số đơn trên 100 phiên truy cập',
+          subtitle: 'Tỷ lệ chuyển đổi xấp xỉ toàn trang, theo năm',
+          x: pluck(conversion, 'year'),
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: function (value) { return fmt.number(value, 2) + ' đơn'; },
+          tickFormat: function (value) { return fmt.number(value, 1); },
+          series: [{ name: 'Đơn / 100 phiên', color: 'series-1', values: pluck(conversion, 'orders_per_100_sessions') }]
+        },
+        {
+          type: 'bar',
+          title: 'Phiên truy cập web theo năm',
+          subtitle: 'Tổng số phiên; dữ liệu web bắt đầu từ 2013',
+          categories: pluck(conversion, 'year'),
+          xTitle: 'Năm',
+          valueFormat: compact1,
+          series: [{ name: 'Phiên truy cập', color: 'series-1', values: pluck(conversion, 'sessions') }]
+        },
+        {
+          type: 'bar',
+          mode: 'percent',
+          title: 'Cơ cấu doanh thu theo kênh đặt hàng',
+          subtitle: 'Tỷ trọng giá trị thanh toán mỗi năm',
+          categories: shareYears,
+          xTitle: 'Năm',
+          valueFormat: percent,
+          series: Object.keys(CHANNELS).map(function (channel, index) {
+            return {
+              name: CHANNELS[channel],
+              color: 'series-' + (index + 1),
+              values: column(pivot(sourceShare, 'year', 'order_source', 'revenue', shareYears, [channel]))
+            };
+          })
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 5 — Vận hành                                                  */
+  /* ------------------------------------------------------------------ */
+
+  function operationsPage(data) {
+    var kpi = data.kpis.operations;
+    var days = data.operations.delivery_days;
+    var regions = data.operations.delivery_by_region;
+    var inventory = data.operations.inventory_by_year;
+    var years = pluck(inventory, 'year');
+    var dayUnit = function (value) { return fmt.number(value, 1) + ' ngày'; };
+
+    return {
+      kpis: [
+        {
+          label: 'Thời gian giao trung bình',
+          value: fmt.number(kpi.avg_delivery_days, 1) + ' ngày',
+          note: 'Sau ' + fmt.number(kpi.avg_processing_days, 1) + ' ngày xử lý trước khi xuất kho'
+        },
+        {
+          label: 'Lô hàng giao từ 6 ngày',
+          value: fmt.percent(kpi.slow_delivery_pct),
+          note: 'Trên ' + fmt.number(kpi.shipments) + ' lô hàng'
+        },
+        {
+          label: 'Lượt kiểm kê có hết hàng',
+          value: fmt.percent(kpi.stockout_snapshot_pct),
+          note: fmt.percent(kpi.both_flags_pct) + ' vừa hết hàng vừa tồn dư trong cùng tháng'
+        },
+        {
+          label: 'Tỷ lệ đáp ứng đơn (fill rate)',
+          value: fmt.percent(kpi.fill_rate_pct),
+          note: 'Phần nhu cầu được đáp ứng từ hàng có sẵn'
+        }
+      ],
+      charts: [
+        {
+          type: 'bar',
+          title: 'Phân bố thời gian giao hàng',
+          subtitle: 'Tỷ trọng lô hàng theo số ngày từ xuất kho đến nhận',
+          categories: days.map(function (row) { return row.delivery_days + ' ngày'; }),
+          xTitle: 'Thời gian giao',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [{ name: 'Tỷ trọng lô hàng', color: 'series-1', values: pluck(days, 'share_pct') }]
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          mode: 'stacked',
+          totalLabels: true,
+          title: 'Thời gian từ đặt hàng đến nhận theo vùng',
+          subtitle: 'Số ngày trung bình: xử lý rồi vận chuyển',
+          categories: regions.map(function (row) { return REGIONS[row.region] || row.region; }),
+          xTitle: 'Vùng',
+          valueFormat: dayUnit,
+          tickFormat: function (value) { return fmt.number(value, 0); },
+          series: [
+            { name: 'Xử lý đơn', color: 'series-1', values: pluck(regions, 'processing_days') },
+            { name: 'Vận chuyển', color: 'series-2', values: pluck(regions, 'delivery_days') }
+          ]
+        },
+        {
+          type: 'line',
+          title: 'Tỷ lệ hết hàng và tồn dư theo năm',
+          subtitle: '% lượt kiểm kê tháng bị gắn cờ; một lượt có thể dính cả hai',
+          x: years,
+          xKind: 'category',
+          xTitle: 'Năm',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: 'Có ngày hết hàng', color: 'series-1', values: pluck(inventory, 'stockout_rate_pct') },
+            { name: 'Tồn dư', color: 'series-2', values: pluck(inventory, 'overstock_rate_pct') }
+          ]
+        },
+        {
+          type: 'bar',
+          title: 'Số ngày tồn kho trung vị theo năm',
+          subtitle: 'Số ngày để bán hết lượng tồn với tốc độ bán hiện tại',
+          categories: years,
+          xTitle: 'Năm',
+          valueFormat: function (value) { return fmt.number(value) + ' ngày'; },
+          series: [{ name: 'Số ngày tồn kho', color: 'series-1', values: pluck(inventory, 'median_days_of_supply') }]
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 6 — Dự báo                                                    */
+  /* ------------------------------------------------------------------ */
+
+  function forecastFilters(state) {
+    return [
+      {
+        id: 'target',
+        legend: 'Biến mục tiêu',
+        value: state.target,
+        options: Object.keys(TARGETS).map(function (key) {
+          return { value: key, label: TARGETS[key].name };
+        })
+      },
+      {
+        id: 'fold',
+        legend: 'Fold kiểm định',
+        value: state.fold,
+        options: Object.keys(FOLDS).map(function (key) {
+          return { value: key, label: FOLDS[key] };
+        })
+      }
+    ];
+  }
+
+  function forecastPage(data, state) {
+    var forecast = data.forecast;
+    var summary = forecast.summary;
+    var target = TARGETS[state.target];
+    var key = target.key;
+    var history = data.revenue.monthly;
+    var future = forecast.monthly.filter(function (row) { return row.is_full_month; });
+    var months = pluck(history, 'year_month').concat(pluck(future, 'year_month'));
+    var blanks = function (count) { return Array.apply(null, Array(count)).map(function () { return null; }); };
+
+    var latestYear = String(summary.forecast_year - 1);
+    var nextYear = String(summary.forecast_year);
+    var latestTotal = sum(history.filter(function (row) { return row.year_month.slice(0, 4) === latestYear; }).map(function (row) { return row[key]; }));
+    var nextTotal = sum(forecast.monthly.filter(function (row) { return row.year_month.slice(0, 4) === nextYear; }).map(function (row) { return row[key]; }));
+
+    var metrics = forecast.metrics.filter(function (row) { return row.target === state.target; });
+    var metric = function (fold, model) {
+      return metrics.filter(function (row) { return row.fold === fold && row.model === model; })[0];
+    };
+    var chosen = metric(state.fold, 'ensemble_calibrated');
+    var naive = metric(state.fold, BASELINE.key);
+    var evaluation = summary.evaluation;
+    var coverage = summary.intervals.coverage;
+    var daily = forecast.daily;
+    var oof = forecast.oof[state.fold];
+    var actual = oof[state.target].actual;
+    var foldKeys = Object.keys(FOLDS);
+    var importance = forecast.importance
+      .filter(function (row) { return row.target === state.target; })
+      .sort(function (a, b) { return b.shap_share_pct - a.shap_share_pct; });
+
+    return {
+      kpis: [
+        {
+          label: target.name + ' dự báo năm ' + nextYear,
+          value: fmt.compact(nextTotal),
+          delta: delta((nextTotal / latestTotal - 1) * 100, 'so với thực tế ' + latestYear, state.target === 'Revenue' ? true : null)
+        },
+        {
+          label: 'MAE so với baseline',
+          value: fmt.percent(-chosen.skill_vs_naive_pct, 1, true),
+          note: 'Fold ' + FOLDS[state.fold] + ' · baseline "cùng ngày năm trước" có MAE ' + fmt.compact(naive.MAE, 1)
+        },
+        {
+          label: 'MAE mỗi ngày của ensemble',
+          value: fmt.compact(chosen.MAE, 1),
+          note: 'Fold ' + FOLDS[state.fold] + ' · bằng ' + fmt.percent((chosen.MAE / mean(actual)) * 100) + ' giá trị ngày trung bình'
+        },
+        {
+          label: 'R² của ensemble',
+          value: fmt.number(chosen.R2, 3),
+          note: 'LightGBM đơn lẻ trên cùng fold: ' + fmt.number(metric(state.fold, 'lightgbm').R2, 3)
+        }
+      ],
+      charts: [
+        {
+          type: 'line',
+          wide: true,
+          height: 300,
+          title: 'Lịch sử và dự báo theo tháng',
+          subtitle: target.name + ' tổng theo tháng · dự báo bắt đầu từ ' + fmt.monthLabel(future[0].year_month).toLowerCase(),
+          x: months,
+          xKind: 'month',
+          xTitle: 'Tháng',
+          tooltipTitle: fmt.monthLabel,
+          valueFormat: compact,
+          marker: { index: history.length, label: 'Bắt đầu dự báo' },
+          series: [
+            { name: 'Thực tế', color: 'series-1', values: pluck(history, key).concat(blanks(future.length)) },
+            { name: 'Dự báo', color: 'series-2', values: blanks(history.length).concat(pluck(future, key)) }
+          ]
+        },
+        {
+          type: 'line',
+          wide: true,
+          title: 'Dự báo theo ngày và khoảng dự báo 80%',
+          subtitle: target.name + ' mỗi ngày · ' + summary.horizon_days + ' ngày, ' + fmt.shortDate(summary.start) + ' → ' + fmt.shortDate(summary.end) + ' · tổng ' + fmt.compact(sum(daily[key])),
+          x: daily.date,
+          xKind: 'day',
+          xTitle: 'Ngày',
+          tooltipTitle: fmt.dateLabel,
+          valueFormat: compact,
+          series: [{ name: 'Dự báo', color: 'series-2', values: daily[key] }],
+          bands: [{
+            name: 'Khoảng dự báo 80%',
+            color: 'series-2',
+            lower: daily[key + '_lower_80'],
+            upper: daily[key + '_upper_80']
+          }],
+          note: 'Khoảng dự báo dựng từ sai số thực tế trong backtest. ' +
+            (summary.intervals.out_of_sample ? 'Kiểm chứng trên fold giữ lại' : 'Trên chính dữ liệu dùng để dựng khoảng') +
+            ': khoảng 80% chứa ' + fmt.percent(coverage['80'].min, 0) + '–' + fmt.percent(coverage['80'].max, 0) +
+            ' số ngày thực tế, khoảng 95% chứa ' + fmt.percent(coverage['95'].min, 0) + '–' + fmt.percent(coverage['95'].max, 0) +
+            '. Độ phủ cho phần xa hơn 12 tháng chưa được kiểm chứng.'
+        },
+        {
+          type: 'line',
+          wide: true,
+          title: 'Kiểm định trên dữ liệu mô hình chưa thấy',
+          subtitle: 'Fold ' + FOLDS[state.fold] + ': ' + target.lower + ' thực tế so với dự báo của ensemble, theo ngày',
+          x: oof.date,
+          xKind: 'day',
+          xTitle: 'Ngày',
+          tooltipTitle: fmt.dateLabel,
+          valueFormat: compact,
+          series: [
+            { name: 'Thực tế', color: 'series-1', values: actual },
+            { name: 'Ensemble', color: 'series-2', values: oof[state.target].ensemble_calibrated }
+          ]
+        },
+        {
+          type: 'bar',
+          title: 'Sai số MAE theo mô hình',
+          subtitle: target.name + ' · thấp hơn là tốt hơn · ba fold kiểm định',
+          categories: foldKeys.map(function (fold) { return FOLDS[fold]; }),
+          xTitle: 'Fold',
+          valueFormat: compact1,
+          series: SCORED.map(function (model) {
+            return {
+              name: model.name,
+              color: model.color,
+              values: foldKeys.map(function (fold) { return metric(fold, model.key).MAE; })
+            };
+          }),
+          note: evaluation.out_of_sample
+            ? 'Điểm ensemble của mỗi fold dùng trọng số chọn trên hai fold còn lại (leave-one-fold-out), nên không fold nào tự chấm điểm cho mình.'
+            : 'Trọng số ensemble được chọn trên fold A nên điểm ensemble ở fold A là lạc quan.',
+          table: {
+            columns: ['Fold · mô hình', 'MAE', 'RMSE', 'R²', 'MAE so với baseline'],
+            rows: metrics.map(function (row) {
+              var model = SCORED.filter(function (item) { return item.key === row.model; })[0];
+              return [
+                FOLDS[row.fold] + ' · ' + model.name, fmt.number(row.MAE), fmt.number(row.RMSE), fmt.number(row.R2, 3),
+                row.model === BASELINE.key ? '–' : fmt.percent(-row.skill_vs_naive_pct, 1, true)
+              ];
+            })
+          }
+        },
+        {
+          type: 'segmented',
+          title: 'Cấu hình ensemble',
+          subtitle: evaluation.out_of_sample
+            ? 'Trọng số trộn ba mô hình cho dự báo cuối, chọn theo MAE trên cả ba fold gộp lại'
+            : 'Trọng số trộn ba mô hình, chọn theo MAE trên fold A (năm 2022)',
+          rows: forecast.weights.map(function (row) {
+            return {
+              title: TARGETS[row.target].name,
+              note: 'Hệ số hiệu chỉnh mức: × ' + fmt.number(row.calibration, 3),
+              parts: MODELS.slice(0, 3).map(function (model) {
+                return { name: model.name, color: model.color, value: row[model.key] };
+              })
+            };
+          })
+        },
+        {
+          type: 'bar',
+          horizontal: true,
+          wide: true,
+          title: 'Mô hình dựa vào nhóm đặc trưng nào',
+          subtitle: 'LightGBM cho ' + target.lower + ': tỷ trọng gain khi huấn luyện và tỷ trọng SHAP trên giai đoạn dự báo',
+          categories: importance.map(function (row) { return forecast.group_labels[row.group] || row.group; }),
+          xTitle: 'Nhóm đặc trưng',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: 'Gain', color: 'series-1', values: pluck(importance, 'gain_share_pct') },
+            { name: 'SHAP', color: 'series-2', values: pluck(importance, 'shap_share_pct') }
+          ]
+        }
+      ]
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Trang 7 — Phương pháp và tài liệu tham khảo                         */
+  /* ------------------------------------------------------------------ */
+
+  var PIPELINE_STEPS = [
+    {
+      title: 'Kiểm định dữ liệu',
+      text: 'Kiểm tra schema, ngày trùng, giá trị thiếu và tính liên tục của chuỗi ngày. Pipeline dừng ngay nếu dữ liệu vi phạm giả định.',
+      command: 'validate'
+    },
+    {
+      title: 'Phân tích kinh doanh',
+      text: '13 bảng thô được gộp thành các bảng tổng hợp cho năm góc nhìn: doanh thu, khách hàng, sản phẩm, marketing, vận hành.',
+      command: 'analytics'
+    },
+    {
+      title: 'Dự báo',
+      text: 'Đặc trưng lịch → ba mô hình → kiểm định theo thời gian, so với baseline → trộn và hiệu chỉnh → huấn luyện lại trên toàn bộ lịch sử → khoảng dự báo.',
+      command: 'forecast'
+    },
+    {
+      title: 'Trình bày',
+      text: 'Bảng tổng hợp, kết quả dự báo và nhận định được đóng gói thành một tệp dữ liệu cho dashboard tĩnh này.',
+      command: 'dashboard'
+    }
+  ];
+
+  var TABLE_NOTES = {
+    sales: 'Doanh thu và giá vốn theo ngày — biến mục tiêu',
+    orders: 'Đơn hàng: ngày, khách, trạng thái, kênh, thiết bị',
+    order_items: 'Dòng sản phẩm của đơn: số lượng, đơn giá, giảm giá',
+    payments: 'Thanh toán: phương thức, giá trị, số kỳ',
+    products: 'Danh mục sản phẩm: nhóm, kích cỡ, giá, giá vốn',
+    customers: 'Khách hàng: ngày đăng ký, nhân khẩu, kênh thu hút',
+    geography: 'Mã bưu chính, thành phố, vùng',
+    promotions: 'Chương trình khuyến mãi: mức giảm, thời gian',
+    shipments: 'Giao hàng: ngày xuất kho, ngày nhận, phí',
+    returns: 'Trả hàng: lý do, số lượng, tiền hoàn',
+    reviews: 'Đánh giá sản phẩm, 1–5 sao',
+    inventory: 'Kiểm kê tồn kho cuối tháng theo sản phẩm',
+    web_traffic: 'Lưu lượng truy cập web theo ngày'
+  };
+
+  function panel(title, children) {
+    return html('section', { className: 'card panel' }, [
+      html('h3', { className: 'panel-title', text: title })
+    ].concat(children));
+  }
+
+  function methodPage(container, data) {
+    var forecast = data.forecast;
+
+    container.appendChild(html('h2', { className: 'section-title', text: 'Quy trình bốn bước' }));
+    container.appendChild(
+      html('ol', { className: 'steps' }, PIPELINE_STEPS.map(function (step) {
+        return html('li', { className: 'card step' }, [
+          html('h3', { className: 'step-title', text: step.title }),
+          html('p', { className: 'step-text', text: step.text }),
+          html('p', { className: 'step-text' }, [
+            html('code', { text: 'python -m retail_forecasting ' + step.command })
+          ])
+        ]);
+      }))
+    );
+
+    container.appendChild(html('h2', { className: 'section-title', text: 'Dữ liệu và mô hình' }));
+    var tables = Object.keys(data.meta.row_counts);
+    container.appendChild(
+      html('div', { className: 'two-col' }, [
+        panel('Dữ liệu đầu vào — ' + tables.length + ' bảng', [
+          RF.charts.buildTable({
+            columns: ['Bảng', 'Nội dung', 'Số dòng'],
+            rows: tables.map(function (name) {
+              return [name, TABLE_NOTES[name] || '', fmt.number(data.meta.row_counts[name])];
+            })
+          }, 'Các bảng dữ liệu đầu vào', 'mixed')
+        ]),
+        // minmax(0, 1fr): cột không nở theo bảng rộng nhất, nên bảng cuộn trong khung thay vì làm
+        // trang tràn ngang trên điện thoại.
+        html('div', { style: 'display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-content:start' }, [
+          panel('Baseline, ba mô hình thành phần và ensemble', [
+            RF.charts.buildTable({
+              columns: ['Mô hình', 'Mô tả'],
+              rows: SCORED.map(function (model) { return [model.name, forecast.models[model.key]]; })
+            }, 'Các mô hình', 'text')
+          ]),
+          panel('Ba fold kiểm định theo thời gian', [
+            RF.charts.buildTable({
+              columns: ['Fold', 'Huấn luyện đến', 'Kiểm định'],
+              rows: forecast.folds.map(function (fold) {
+                return [
+                  FOLDS[fold.name], fmt.shortDate(fold.train_end),
+                  fmt.shortDate(fold.valid_start) + ' → ' + fmt.shortDate(fold.valid_end)
+                ];
+              })
+            }, 'Các fold kiểm định', 'text'),
+            html('p', {
+              className: 'chart-note',
+              text: 'Không chia ngẫu nhiên: mỗi fold huấn luyện trên quá khứ và dự báo khoảng tương lai liền kề, đúng như điều kiện triển khai.'
+            })
+          ])
+        ])
+      ])
+    );
+
+    container.appendChild(
+      html('h2', { className: 'section-title', text: 'Nguyên tắc thiết kế và tài liệu tham khảo' })
+    );
+    data.principles.forEach(function (principle) {
+      container.appendChild(
+        html('section', { className: 'card principle' }, [
+          html('h3', { className: 'principle-name', text: principle.name }),
+          html('p', { className: 'principle-applied', text: principle.applied }),
+          html('ul', { className: 'source-list' }, principle.sources.map(function (source) {
+            return html('li', {}, [
+              html('a', {
+                href: source.url, target: '_blank', rel: 'noopener noreferrer',
+                text: source.publisher + ' — ' + source.title
+              })
+            ]);
+          }))
+        ])
+      );
+    });
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Danh mục trang                                                      */
+  /* ------------------------------------------------------------------ */
+
+  RF.pages = [
+    {
+      id: 'revenue',
+      tab: 'Tổng quan',
+      eyebrow: 'Góc nhìn 1 · Doanh thu và lợi nhuận',
+      title: 'Mười năm kinh doanh ra sao, lợi nhuận có bền vững?',
+      lead: 'Doanh thu, giá vốn và lợi nhuận gộp của toàn bộ đơn hàng trong giai đoạn lịch sử.',
+      build: revenuePage
+    },
+    {
+      id: 'customers',
+      tab: 'Khách hàng',
+      eyebrow: 'Góc nhìn 2 · Khách hàng',
+      title: 'Ai là khách hàng giá trị, ai đang rời đi?',
+      lead: 'Phân khúc RFM (độ gần, tần suất, giá trị mua) và tỷ lệ quay lại theo thế hệ khách. Không tính đơn bị huỷ.',
+      build: customersPage
+    },
+    {
+      id: 'products',
+      tab: 'Sản phẩm',
+      eyebrow: 'Góc nhìn 3 · Sản phẩm',
+      title: 'Bán gì hiệu quả, vì sao hàng bị trả?',
+      lead: 'Doanh thu và biên lợi nhuận theo danh mục, tỷ lệ và lý do trả hàng, các mã lãi nhất và lỗ nhất.',
+      build: productsPage
+    },
+    {
+      id: 'marketing',
+      tab: 'Marketing',
+      eyebrow: 'Góc nhìn 4 · Marketing',
+      title: 'Khuyến mãi có đáng không, kênh nào hiệu quả?',
+      lead: 'Tác động của khuyến mãi lên biên lợi nhuận và giá trị đơn, tỷ lệ chuyển đổi và cơ cấu kênh đặt hàng.',
+      build: marketingPage
+    },
+    {
+      id: 'operations',
+      tab: 'Vận hành',
+      eyebrow: 'Góc nhìn 5 · Vận hành',
+      title: 'Giao hàng và tồn kho có vấn đề gì?',
+      lead: 'Thời gian giao hàng theo vùng và sức khoẻ tồn kho qua các lượt kiểm kê cuối tháng.',
+      build: operationsPage
+    },
+    {
+      id: 'forecast',
+      tab: 'Dự báo',
+      eyebrow: 'Dự báo 548 ngày',
+      title: 'Doanh thu và giá vốn 18 tháng tới sẽ ra sao?',
+      lead: 'Ensemble ba mô hình trên 80 đặc trưng thuần lịch, kiểm định theo thời gian trên ba fold.',
+      defaults: { target: 'Revenue', fold: 'A_2022_primary' },
+      filters: forecastFilters,
+      build: forecastPage
+    },
+    {
+      id: 'method',
+      tab: 'Phương pháp',
+      eyebrow: 'Phương pháp và tài liệu tham khảo',
+      title: 'Dashboard này được xây dựng như thế nào?',
+      lead: 'Quy trình xử lý từ dữ liệu thô đến trang web, cách kiểm định mô hình và các nguyên tắc thiết kế đã áp dụng.',
+      render: methodPage
+    }
+  ];
+})(window);

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="description" content="Dashboard phân tích kinh doanh và dự báo doanh thu, giá vốn cho doanh nghiệp thời trang thương mại điện tử Việt Nam, giai đoạn 2012–2022.">
+  <title>Fashion Retail Forecasting</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='7' fill='%231b64be'/%3E%3Cpath d='M8 19v-4M14 19v-9M20 19v-6' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/styles.css">
+  <script>
+    // Áp dụng giao diện đã chọn trước khi trang được vẽ để tránh nháy màu.
+    try {
+      var savedTheme = localStorage.getItem('rf-theme');
+      if (savedTheme === 'light' || savedTheme === 'dark') {
+        document.documentElement.setAttribute('data-theme', savedTheme);
+      }
+    } catch (error) { /* không có localStorage: dùng thiết lập của hệ điều hành */ }
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#page">Bỏ qua điều hướng</a>
+
+  <header class="app-header">
+    <div class="container">
+      <div class="app-bar">
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="7" fill="currentColor" opacity="0.14"/>
+            <path d="M8 19v-4M14 19v-9M20 19v-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <div style="min-width:0">
+            <div class="brand-title">Fashion Retail Forecasting</div>
+            <div class="brand-subtitle">Phân tích kinh doanh và dự báo doanh thu · thời trang thương mại điện tử, 2012–2022</div>
+          </div>
+        </div>
+        <button type="button" class="ghost-button" id="theme-toggle" aria-label="Đổi giao diện sáng/tối"></button>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="Các trang của dashboard"></nav>
+    </div>
+  </header>
+
+  <main class="container" id="page" role="tabpanel" tabindex="-1">
+    <noscript>
+      <div class="card empty-state">Dashboard cần JavaScript để vẽ biểu đồ. Số liệu gốc nằm trong thư mục <code>data/processed/</code> và <code>outputs/</code>.</div>
+    </noscript>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container" id="footer"></div>
+  </footer>
+
+  <!-- Dữ liệu do pipeline sinh ra (python -m retail_forecasting dashboard), sau đó là mã giao diện. -->
+  <script src="data/dashboard-data.js"></script>
+  <script src="assets/js/format.js"></script>
+  <script src="assets/js/charts.js"></script>
+  <script src="assets/js/pages.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>

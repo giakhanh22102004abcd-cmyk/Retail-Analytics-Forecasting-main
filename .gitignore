@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.venv/
+venv/
+build/
+dist/
+
+# Trình soạn thảo và thư mục chỉ dùng trên máy
+.claude/
+.vscode/
+.idea/
+archive/
+career/
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db
+
+# Khoá bí mật và mật khẩu: không bao giờ đưa lên
+.env
+.env.*
+*.pem
+*.key
+
+# Dữ liệu và tài liệu của đơn vị ra đề không được phân phối lại (xem data/README.md).
+# revenue_daily.csv do pipeline sinh ra nhưng chép lại gần như nguyên vẹn bảng sales.csv.
+data/raw/
+docs/reading/
+data/processed/revenue_daily.csv

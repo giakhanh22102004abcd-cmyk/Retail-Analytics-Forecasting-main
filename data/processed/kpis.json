@@ -1,0 +1,57 @@
+{
+  "revenue": {
+    "latest_year": 2022,
+    "prior_year": 2021,
+    "revenue": 1169748831.69,
+    "revenue_yoy_pct": 12.148051270463277,
+    "gross_profit": 149328667.72,
+    "gross_profit_yoy_pct": 46.530377870419606,
+    "gross_margin_pct": 12.765874491557023,
+    "gross_margin_pp_delta": 2.995423013860739,
+    "cagr_pct": -3.796306594639598,
+    "cagr_from_year": 2013,
+    "cagr_periods": 9,
+    "peak_year": 2016,
+    "peak_revenue": 2104640677.54,
+    "decline_from_peak_pct": -44.42049684902718
+  },
+  "customers": {
+    "total_customers": 121930,
+    "active_customers": 48684,
+    "active_pct": 39.927827441974905,
+    "churn_rate_pct": 28.882965636020668,
+    "never_purchased_pct": 27.726564422209464,
+    "lost_pct": 20.500287049946692,
+    "avg_ltv": 161522.59487307514,
+    "repeat_buyer_pct": 74.2779977985316
+  },
+  "products": {
+    "products_sold": 1598,
+    "loss_making_products": 359,
+    "return_rate_pct": 3.410554712317503,
+    "avg_rating": 3.9360111315620294,
+    "low_rating_pct": 13.092795307835244,
+    "top_category": "Streetwear",
+    "top_category_share_pct": 79.920666234262
+  },
+  "marketing": {
+    "total_orders": 646945,
+    "promo_orders_pct": 38.371422609340826,
+    "avg_price_cut_pct": 18.840539816086675,
+    "avg_discount_pct": 30.023768238984438,
+    "aov": 24238.334426311358,
+    "aov_promo": 18894.78321827088,
+    "aov_no_promo": 27565.356894129214
+  },
+  "operations": {
+    "shipments": 566067,
+    "avg_delivery_days": 4.499209457537712,
+    "avg_processing_days": 1.4983844668563968,
+    "avg_lead_time_days": 5.997593924394109,
+    "slow_delivery_pct": 33.30330155264306,
+    "stockout_snapshot_pct": 67.34111242053547,
+    "overstock_snapshot_pct": 76.25607914087009,
+    "both_flags_pct": 50.61662821385298,
+    "fill_rate_pct": 96.13121035072285
+  }
+}

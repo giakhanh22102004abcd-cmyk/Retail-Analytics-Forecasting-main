@@ -1,0 +1,73 @@
+# Đưa dashboard tĩnh (thư mục web/) lên GitHub Pages.
+# Cần bật một lần: Settings → Pages → Build and deployment → Source: "GitHub Actions", rồi chạy
+# lại workflow này (Actions → Deploy dashboard → Run workflow). Khi Pages chưa bật, job `check`
+# chỉ ghi chú điều đó và bỏ qua bước triển khai, nên lần đẩy đầu tiên không bị báo lỗi.
+# Tệp dữ liệu web/data/dashboard-data.js được sinh bởi `python -m retail_forecasting run`
+# và lưu trong kho mã, nên bước triển khai không cần chạy pipeline.
+name: Deploy dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Kiểm tra GitHub Pages
+    runs-on: ubuntu-latest
+    permissions:
+      pages: read
+    outputs:
+      enabled: ${{ steps.pages.outputs.enabled }}
+    steps:
+      - id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          err="$RUNNER_TEMP/pages-error.txt"
+          hint="Vào Settings > Pages, chọn Source: GitHub Actions, rồi chạy lại workflow này (Actions > Deploy dashboard > Run workflow)."
+          if build_type=$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq '.build_type' 2>"$err"); then
+            if [ "$build_type" = "workflow" ]; then
+              echo "enabled=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "enabled=false" >> "$GITHUB_OUTPUT"
+              echo "::notice title=GitHub Pages chưa dùng GitHub Actions::$hint"
+            fi
+          elif grep -q "HTTP 404" "$err"; then
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=GitHub Pages chưa bật::$hint"
+          else
+            # Không đọc được trạng thái vì lý do khác: vẫn triển khai để lỗi thật (nếu có) hiện ra.
+            echo "::warning title=Không kiểm tra được GitHub Pages::$(head -c 300 "$err" | tr '\n' ' ')"
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.enabled == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web
+      - id: deployment
+        uses: actions/deploy-pages@v5
