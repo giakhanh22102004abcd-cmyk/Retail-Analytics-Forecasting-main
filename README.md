@@ -1,5 +1,3 @@
-<p align="center"><img src="docs/cover/cover.png" width="100%" alt="Project cover" /></p>
-
 # Retail Analytics & Forecasting
 
 > 🇬🇧 English summary: [README.en.md](README.en.md)
