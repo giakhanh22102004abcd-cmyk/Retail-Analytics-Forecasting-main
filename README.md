@@ -1,4 +1,79 @@
+<div align="center">
+
 # Retail Analytics & Forecasting
+
+**Phân tích kinh doanh và dự báo doanh thu, giá vốn theo ngày cho thương mại điện tử thời trang**
+
+[Bài viết đầy đủ trên Notion](https://www.notion.so/42dadf769ce081838bd7fa31f55e2b75) · [Hồ sơ tác giả](https://github.com/giakhanh22102004abcd-cmyk) · Vai trò: **Trưởng nhóm**
+
+| **548** | **−23%** | **0,73–0,80** | **115** |
+|:---:|:---:|:---:|:---:|
+| ngày được dự báo | sai số so với mốc | R² doanh thu | bài kiểm thử |
+
+</div>
+
+## Tóm tắt
+
+Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 triệu dòng, 646.945 đơn hàng) và dự báo doanh thu, giá vốn theo ngày cho 548 ngày. Mô hình là ensemble ba mô hình (Ridge, LightGBM, mô hình mùa vụ–lịch) trên 80 đặc trưng lịch biết trước, kiểm định theo thời gian trên ba fold và luôn được chấm cạnh baseline "cùng ngày năm trước". Ensemble có hiệu chỉnh giảm MAE doanh thu 23–24% so với baseline, R² 0,73–0,80.
+
+## 1. Giới thiệu
+
+**Bài toán.** Doanh nghiệp cần biết trước doanh thu và giá vốn từng ngày để lập kế hoạch nhập hàng, dòng tiền và khuyến mãi, trong bối cảnh doanh thu gãy năm 2019 và khuyến mãi bào mòn biên lợi nhuận.
+
+**Mục tiêu.**
+
+1. 32 bảng phân tích theo 5 góc nhìn kinh doanh.
+2. 8 câu hỏi viết lại bằng SQL, khớp với pandas.
+3. Dự báo 548 ngày, luôn so với baseline, không rò rỉ dữ liệu.
+4. Dashboard 7 trang chạy offline.
+
+## 2. Phương pháp và kiến trúc
+
+- **Đặc trưng:** 80 cột lịch biết trước: Fourier mùa vụ, chu kỳ tuần, vị trí trong tháng, Tết, ngày lễ, 6 chương trình khuyến mãi, giai đoạn.
+- **Mô hình:** Ridge (mỏ neo xu hướng), LightGBM (tương tác phi tuyến), mô hình mùa vụ–lịch (hình dạng năm).
+- **Ensemble:** trộn có trọng số rồi hiệu chỉnh mức; trọng số chọn theo leave-one-fold-out.
+- **Kiểm định:** 3 fold theo thời gian (2021, 2022, cửa sổ 12 tháng lệch pha), khoảng dự báo 80% và 95%.
+
+## 3. Kết quả
+
+| Hạng mục | Kết quả |
+|---|---|
+| MAE doanh thu so với baseline | −23,2% / −23,0% / −24,4% trên 3 fold |
+| R² doanh thu | 0,73 / 0,80 / 0,77 |
+| MAE giá vốn so với baseline | −25,9% / −18,1% / −17,3% |
+| Độ phủ khoảng 80% | 77–82% số ngày thực tế |
+
+## 4. Giới hạn và hướng tiếp theo
+
+**Giới hạn.**
+
+- Chỉ dùng đặc trưng lịch, không phản ứng với cú sốc ngoài lịch.
+- Mức dự báo nhạy với cách chọn cấu hình (chênh khoảng 6%).
+- Ba fold cùng nằm trong 2021–2022.
+
+**Hướng tiếp theo.**
+
+1. Bổ sung dữ liệu giá, tồn kho, chi phí quảng cáo.
+2. Dự báo đồng thời doanh thu và giá vốn.
+3. Kiểm chứng khoảng dự báo cho horizon xa hơn 12 tháng.
+
+## 5. Tài liệu tham khảo
+
+1. Hyndman R. J., Athanasopoulos G. (2021). *Forecasting: Principles and Practice*, 3rd ed. OTexts.
+2. Bergmeir C., Benítez J. M. (2012). *On the use of cross-validation for time series predictor evaluation.* Information Sciences.
+3. Ke G. et al. (2017). *LightGBM: A Highly Efficient Gradient Boosting Decision Tree.* NeurIPS.
+4. Hoerl A. E., Kennard R. W. (1970). *Ridge Regression: Biased Estimation for Nonorthogonal Problems.* Technometrics.
+5. Lundberg S. M., Lee S.-I. (2017). *A Unified Approach to Interpreting Model Predictions.* NeurIPS.
+
+Phương pháp chi tiết: [docs/04-phuong-phap-du-bao.md](docs/04-phuong-phap-du-bao.md) · Kết quả và giới hạn: [docs/05-ket-qua.md](docs/05-ket-qua.md).
+
+---
+
+## 6. Phụ lục kỹ thuật
+
+Cài đặt, cách dùng, cấu trúc mã nguồn và kiểm thử.
+
+### Tổng quan sản phẩm
 
 > 🇬🇧 English summary: [README.en.md](README.en.md)
 
@@ -19,7 +94,7 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
    giải thích mô hình.
 4. **Dashboard** — báo cáo web tương tác bảy trang, mở trực tiếp bằng trình duyệt, không cần máy chủ.
 
-## Kết quả chính
+### Kết quả chính
 
 | Phát hiện | Con số |
 |---|---|
@@ -34,7 +109,7 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 
 Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05-ket-qua.md).
 
-## Cách làm có gì đáng chú ý
+### Cách làm có gì đáng chú ý
 
 - **Mọi mô hình được chấm cạnh một baseline.** Sai số chỉ có nghĩa khi biết cách làm đơn giản nhất
   sai bao nhiêu; mỗi dòng kết quả có cột `skill_vs_naive_pct`.
@@ -51,7 +126,7 @@ Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05
   push lên nhánh `main` và mỗi pull request; 38 test còn lại đối chiếu với dữ liệu thật và chạy
   trên máy có `data/raw/`.
 
-## Bắt đầu nhanh
+### Bắt đầu nhanh
 
 Yêu cầu: Python 3.10 trở lên. Chạy các lệnh sau từ thư mục gốc của dự án.
 
@@ -85,7 +160,7 @@ duyệt. Trên mọi hệ điều hành, sau khi cài package bằng `python -m 
 `PYTHONPATH`; các lệnh `python -m retail_forecasting …` trong tài liệu đều giả định một trong hai
 cách này.
 
-## Pipeline
+### Pipeline
 
 ```text
 data/raw ──► validate ──┬──► analytics ──► data/processed ──┐
@@ -110,7 +185,7 @@ Mỗi giai đoạn chạy riêng được, ví dụ dựng lại dữ liệu cho
 $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 ```
 
-## Cấu trúc dự án
+### Cấu trúc dự án
 
 ```text
 .
@@ -144,7 +219,7 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 └── .github/workflows/          CI (lint + test) và triển khai dashboard lên GitHub Pages
 ```
 
-## Dashboard
+### Dashboard
 
 Bảy trang: *Tổng quan · Khách hàng · Sản phẩm · Marketing · Vận hành · Dự báo · Phương pháp*. Mỗi
 trang mở đầu bằng câu hỏi nó trả lời. Sáu trang đầu có hàng KPI, các biểu đồ và phần nhận định,
@@ -161,7 +236,7 @@ bày quy trình, dữ liệu, mô hình và tài liệu tham khảo.
 - Thiết kế dựa trên bảy nguyên tắc rút từ các tài liệu tham khảo công khai (IBM Carbon, Financial
   Times Visual Vocabulary, W3C WCAG 2.2, web.dev…); xem [docs/06-thiet-ke-dashboard.md](docs/06-thiet-ke-dashboard.md).
 
-## SQL
+### SQL
 
 Thư mục [sql/](sql/README.md) chứa tám truy vấn trả lời lại các câu hỏi chính bằng SQL thuần, chạy
 trên SQLite trong bộ nhớ (có sẵn trong Python):
@@ -172,7 +247,7 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting sql
 
 Mỗi truy vấn được test đối chiếu với bảng tương ứng của pandas.
 
-## Notebook
+### Notebook
 
 [notebooks/retail_analytics_report.ipynb](notebooks/retail_analytics_report.ipynb) là bản báo cáo
 đọc từ trên xuống, đã chạy sẵn kèm bảng và biểu đồ. Notebook chỉ gọi lại các hàm của package, không
@@ -182,7 +257,7 @@ chứa logic riêng. Chạy lại (cần `data/raw/`, khoảng một phút):
 python -m jupyter nbconvert --to notebook --execute --inplace notebooks/retail_analytics_report.ipynb
 ```
 
-## Kiểm thử và CI
+### Kiểm thử và CI
 
 ```powershell
 python -m pytest
@@ -203,7 +278,7 @@ nhánh `main` và mỗi pull request (kho mã không kèm dữ liệu thô nên 
 liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước lint tại chỗ bằng
 `python -m ruff check .`.
 
-## Tài liệu
+### Tài liệu
 
 | # | Tài liệu | Nội dung |
 |---|---|---|
@@ -215,7 +290,7 @@ liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước l
 | 6 | [Thiết kế dashboard](docs/06-thiet-ke-dashboard.md) | Bảy nguyên tắc thiết kế, hệ màu, khả năng tiếp cận, nguồn tham khảo |
 | — | [Lớp SQL](sql/README.md) | Tám truy vấn, kỹ thuật dùng trong từng truy vấn, cách đối chiếu |
 
-## Giới hạn cần biết
+### Giới hạn cần biết
 
 - Mô hình chỉ dùng đặc trưng lịch: nó nắm được hình dạng mùa vụ nhưng không biết trước năm tới là
   năm phục hồi hay suy giảm. Tổng doanh thu năm 2022 trong kiểm định bị dự báo thấp hơn thực tế 12%.
@@ -224,7 +299,7 @@ liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước l
   được kiểm chứng trên horizon 12 tháng.
 - Đơn vị tiền tệ không được ghi trong dữ liệu; báo cáo giữ nguyên con số gốc.
 
-## Ghi chú
+### Ghi chú
 
 - Không sửa các tệp trong `data/raw/`; mọi kết quả trung gian đều được sinh lại bằng pipeline.
 - Kết quả tái lập được: hạt giống ngẫu nhiên cố định, mọi hằng số nằm trong
