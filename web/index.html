@@ -4,9 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#f5f4f0" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f1114" media="(prefers-color-scheme: dark)">
   <meta name="description" content="Dashboard phân tích kinh doanh và dự báo doanh thu, giá vốn cho doanh nghiệp thời trang thương mại điện tử Việt Nam, giai đoạn 2012–2022.">
   <title>Fashion Retail Forecasting</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='7' fill='%231b64be'/%3E%3Cpath d='M8 19v-4M14 19v-9M20 19v-6' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect x='1' y='1' width='26' height='26' rx='8' fill='%231f5fbf'/%3E%3Cpath d='M8 19v-4M14 19v-9M20 19v-6' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <!-- Phông Be Vietnam Pro (thiết kế cho tiếng Việt). Không có mạng thì trang dùng phông hệ thống. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
   <link rel="stylesheet" href="assets/css/styles.css">
   <script>
     // Áp dụng giao diện đã chọn trước khi trang được vẽ để tránh nháy màu.
@@ -21,38 +27,66 @@
 <body>
   <a class="skip-link" href="#page">Bỏ qua điều hướng</a>
 
-  <header class="app-header">
-    <div class="container">
-      <div class="app-bar">
-        <div class="brand">
-          <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
-            <rect x="1" y="1" width="26" height="26" rx="7" fill="currentColor" opacity="0.14"/>
-            <path d="M8 19v-4M14 19v-9M20 19v-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+  <div class="app">
+    <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính">
+      <div class="sidebar-head">
+        <a class="brand" href="#summary">
+          <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true">
+            <rect x="1" y="1" width="26" height="26" rx="8" fill="currentColor"/>
+            <path d="M8 19v-4M14 19v-9M20 19v-6" stroke="var(--on-accent)" stroke-width="2.5" stroke-linecap="round"/>
           </svg>
-          <div style="min-width:0">
-            <div class="brand-title">Fashion Retail Forecasting</div>
-            <div class="brand-subtitle">Phân tích kinh doanh và dự báo doanh thu · thời trang thương mại điện tử, 2012–2022</div>
+          <span class="brand-text">
+            <span class="brand-title">Fashion Retail</span>
+            <span class="brand-subtitle">Phân tích &amp; dự báo</span>
+          </span>
+        </a>
+        <button type="button" class="icon-button sidebar-close" id="nav-close" aria-label="Đóng menu"></button>
+      </div>
+      <nav class="nav" id="nav" aria-label="Các trang của dashboard"></nav>
+      <div class="sidebar-foot" id="sidebar-foot"></div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <div class="main-col" id="main-col">
+      <header class="topbar">
+        <button type="button" class="icon-button menu-button" id="nav-open" aria-label="Mở menu điều hướng" aria-expanded="false" aria-controls="sidebar"></button>
+        <div class="search" id="search">
+          <label class="visually-hidden" for="search-input">Tìm trang, biểu đồ hoặc thuật ngữ</label>
+          <span class="search-icon" id="search-icon"></span>
+          <input type="search" id="search-input" class="search-input" placeholder="Tìm trang, biểu đồ, thuật ngữ…"
+            autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list"
+            aria-expanded="false" aria-controls="search-list" aria-describedby="search-hint">
+          <kbd class="search-kbd" id="search-hint" aria-label="Phím tắt Ctrl K">Ctrl K</kbd>
+          <div class="search-panel" id="search-panel" hidden>
+            <ul class="search-list" id="search-list" role="listbox" aria-label="Kết quả tìm kiếm"></ul>
+            <p class="search-empty" id="search-empty" hidden></p>
           </div>
         </div>
-        <button type="button" class="ghost-button" id="theme-toggle" aria-label="Đổi giao diện sáng/tối"></button>
-      </div>
-      <nav class="tabs" id="tabs" role="tablist" aria-label="Các trang của dashboard"></nav>
+        <div class="topbar-actions">
+          <button type="button" class="ghost-button" id="theme-toggle"></button>
+        </div>
+      </header>
+
+      <main class="content" id="page" tabindex="-1">
+        <noscript>
+          <div class="card empty-state">Dashboard cần JavaScript để vẽ biểu đồ. Số liệu gốc nằm trong thư mục <code>data/processed/</code> và <code>outputs/</code>.</div>
+        </noscript>
+      </main>
+
+      <footer class="app-footer">
+        <div class="content-width" id="footer"></div>
+      </footer>
     </div>
-  </header>
+  </div>
 
-  <main class="container" id="page" role="tabpanel" tabindex="-1">
-    <noscript>
-      <div class="card empty-state">Dashboard cần JavaScript để vẽ biểu đồ. Số liệu gốc nằm trong thư mục <code>data/processed/</code> và <code>outputs/</code>.</div>
-    </noscript>
-  </main>
-
-  <footer class="app-footer">
-    <div class="container" id="footer"></div>
-  </footer>
+  <div class="rf-popover" id="popover" role="status" aria-live="polite" hidden></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <!-- Dữ liệu do pipeline sinh ra (python -m retail_forecasting dashboard), sau đó là mã giao diện. -->
   <script src="data/dashboard-data.js"></script>
   <script src="assets/js/format.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/glossary.js"></script>
   <script src="assets/js/charts.js"></script>
   <script src="assets/js/pages.js"></script>
   <script src="assets/js/app.js"></script>

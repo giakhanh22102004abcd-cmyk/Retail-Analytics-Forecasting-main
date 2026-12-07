@@ -12,50 +12,61 @@ danh sách này.
 
 ## 6.1 Cấu trúc trang
 
-Bảy trang, mỗi trang trả lời một câu hỏi. Sáu trang đầu dùng chung một khung từ trên xuống; trang
-*Phương pháp* trình bày quy trình, dữ liệu, mô hình và tài liệu tham khảo theo bố cục riêng.
+Chín trang, mỗi trang trả lời một câu hỏi, chia bốn nhóm trên thanh bên bên trái. Trang *Tóm tắt* là
+điểm bắt đầu: bốn con số chính, xu hướng doanh thu kèm dự báo, kết luận của từng góc nhìn (mỗi thẻ
+dẫn tới trang chi tiết) và danh sách việc nên làm. Sáu trang phân tích và dự báo dùng chung một
+khung từ trên xuống; *Phương pháp* và *Thuật ngữ* là trang tài liệu với bố cục riêng.
 
 ```text
-┌──────────────────────────────────────────────────────────────┐
-│ Tiêu đề trang + câu hỏi trang trả lời                        │
-│ [Bộ lọc — chỉ ở trang Dự báo, một hàng, ngay trên nội dung]  │
-├───────────────┬───────────────┬───────────────┬──────────────┤
-│ KPI 1         │ KPI 2         │ KPI 3         │ KPI 4        │  ← đọc trong 5 giây
-├───────────────┴───────────────┴───────────────┴──────────────┤
-│ Biểu đồ trọn chiều ngang (chuỗi dài, heatmap nhiều cột)      │  ← khi cần nhiều chỗ
-├───────────────────────────────┬──────────────────────────────┤
-│ Biểu đồ                       │ Biểu đồ                      │  ← lưới hai cột
-├───────────────────────────────┴──────────────────────────────┤
-│ Nhận định: Mô tả · Chẩn đoán · Dự báo · Đề xuất              │  ← kết luận
-└──────────────────────────────────────────────────────────────┘
+┌───────────┬──────────────────────────────────────────────────┐
+│ Thanh bên │ [Tìm kiếm · Ctrl K]                   [Sáng/Tối] │
+│           ├──────────────────────────────────────────────────┤
+│ Tổng quan │ Tiêu đề trang = câu hỏi trang trả lời            │
+│ Phân tích │ [Bộ lọc — chỉ ở trang Dự báo]                    │
+│ Dự báo    ├───────────┬───────────┬───────────┬──────────────┤
+│ Tài liệu  │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
+│           ├───────────┴───────────┴───────────┴──────────────┤
+│           │ Điểm chính: Mô tả · Chẩn đoán · Dự báo · Đề xuất │  ← kết luận trước
+│           ├──────────────────────────────────────────────────┤
+│           │ Biểu đồ trọn chiều ngang (chuỗi dài, heatmap)    │  ← khi cần nhiều chỗ
+│           ├────────────────────────┬─────────────────────────┤
+│           │ Biểu đồ                │ Biểu đồ                 │  ← bằng chứng
+│           ├────────────────────────┴─────────────────────────┤
+│           │ ← Trang trước                 Trang tiếp theo →  │
+└───────────┴──────────────────────────────────────────────────┘
 ```
 
-Mỗi trang có 4–6 biểu đồ, xếp theo câu chuyện của trang. Biểu đồ cần nhiều chỗ chiếm trọn chiều
-ngang: chuỗi thời gian dài, heatmap nhiều cột, và hai biểu đồ cột ngang khép lại câu chuyện của
-trang (10 sản phẩm lãi nhất và 10 sản phẩm lỗ nhất, kèm nhãn giá trị; các nhóm đặc trưng mà mô hình
-dựa vào). Đây là lựa chọn cho từng biểu đồ (thuộc tính `wide` trong `web/assets/js/pages.js`), không
-phải quy tắc tự động theo độ dài nhãn. Còn lại xếp lưới hai cột:
-trang Tổng quan mở đầu bằng doanh thu và giá vốn theo tháng; trang Dự báo mở đầu bằng ba biểu đồ
-đường và kết thúc bằng biểu đồ cột ngang về các nhóm đặc trưng mà mô hình dựa vào; trang Khách hàng
-và Sản phẩm đặt biểu đồ rộng ở giữa hoặc cuối; trang Marketing và Vận hành chỉ dùng lưới hai cột.
+Thanh trên cùng luôn có ô tìm kiếm: gõ có dấu hay không dấu đều tìm được trang, biểu đồ và thuật
+ngữ (phím tắt `Ctrl K` hoặc `/`); chọn một biểu đồ sẽ mở đúng trang và cuộn tới biểu đồ đó. Mỗi
+trang và mỗi biểu đồ có địa chỉ riêng (`#forecast/chart-forecast-daily`) để gửi cho người khác.
 
-| Trang | Câu hỏi |
-|---|---|
-| Tổng quan | Mười năm kinh doanh ra sao, lợi nhuận có bền vững? |
-| Khách hàng | Ai là khách hàng giá trị, ai đang rời đi? |
-| Sản phẩm | Bán gì hiệu quả, vì sao hàng bị trả? |
-| Marketing | Khuyến mãi có đáng không, kênh nào hiệu quả? |
-| Vận hành | Giao hàng và tồn kho có vấn đề gì? |
-| Dự báo | Doanh thu và giá vốn 18 tháng tới sẽ ra sao? |
-| Phương pháp | Dashboard này được xây dựng như thế nào? (pipeline, nguồn dữ liệu, nguyên tắc thiết kế và tài liệu tham khảo) |
+Mỗi trang phân tích có 5–7 biểu đồ, xếp theo câu chuyện của trang. Biểu đồ cần nhiều chỗ chiếm trọn
+chiều ngang: chuỗi thời gian dài, heatmap nhiều cột, và các biểu đồ khép lại câu chuyện của trang
+(10 sản phẩm lãi nhất và 10 sản phẩm lỗ nhất; tác động của hết hàng lên tỷ lệ đáp ứng; các nhóm đặc
+trưng mà mô hình dựa vào). Đây là lựa chọn cho từng biểu đồ (thuộc tính `wide` trong
+`web/assets/js/pages.js`), không phải quy tắc tự động theo độ dài nhãn. Còn lại xếp lưới hai cột,
+và số biểu đồ hẹp trên mỗi trang là số chẵn để không còn ô trống ở hàng cuối.
+
+| Nhóm | Trang | Câu hỏi |
+|---|---|---|
+| Tổng quan | Tóm tắt | Bức tranh chung trong một trang |
+| Phân tích | Doanh thu | Mười năm kinh doanh ra sao, lợi nhuận có bền vững? |
+| Phân tích | Khách hàng | Ai là khách hàng giá trị, ai đang rời đi? |
+| Phân tích | Sản phẩm | Bán gì hiệu quả, vì sao hàng bị trả? |
+| Phân tích | Marketing | Khuyến mãi có đáng không, kênh nào hiệu quả? |
+| Phân tích | Vận hành | Giao hàng và tồn kho có vấn đề gì? |
+| Dự báo | Dự báo | Doanh thu và giá vốn 18 tháng tới sẽ ra sao? |
+| Tài liệu | Phương pháp | Dashboard này được xây dựng như thế nào? (pipeline, nguồn dữ liệu, nguyên tắc thiết kế và tài liệu tham khảo) |
+| Tài liệu | Thuật ngữ | Giải thích ngắn 30 thuật ngữ dùng trong dashboard (doanh thu, RFM, cohort, MAE, khoảng dự báo…) |
 
 ## 6.2 Bảy nguyên tắc và cách áp dụng
 
 ### 1. Mỗi trang trả lời một câu hỏi kinh doanh
 
-**Áp dụng.** Bảy trang, mỗi trang mở đầu bằng câu hỏi nó trả lời; sáu trang đầu đọc từ trên
-xuống theo thứ tự KPI → biểu đồ → nhận định. Người đọc nắm ý chính trong vài giây trước khi xem chi
-tiết.
+**Áp dụng.** Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Tài liệu),
+mỗi trang mở đầu bằng câu hỏi nó trả lời. Trang Tóm tắt gom bốn con số chính, xu hướng doanh thu và
+kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ trên xuống theo thứ tự KPI → điểm
+chính → biểu đồ. Người đọc nắm ý chính trong vài giây trước khi xem chi tiết.
 
 **Nguồn.**
 [TechTarget — 10 dashboard design principles and best practices](https://www.techtarget.com/data-technologies/tip/10-dashboard-design-principles-and-best-practices) ·
@@ -63,9 +74,11 @@ tiết.
 
 ### 2. Phân cấp thị giác: quan trọng nhất ở trên cùng, bên trái
 
-**Áp dụng.** Hàng KPI đặt ngay dưới tiêu đề trang, trước mọi biểu đồ; biểu đồ xếp lưới hai cột,
-biểu đồ cần nhiều chỗ (chuỗi thời gian dài, heatmap nhiều cột) chiếm trọn chiều ngang. Số lượng
-biểu đồ mỗi trang được giới hạn (4–6) để tránh quá tải.
+**Áp dụng.** Hàng KPI đặt ngay dưới tiêu đề trang, tiếp theo là phần điểm chính (kết luận đứng
+trước bằng chứng), rồi mới tới biểu đồ; biểu đồ xếp lưới hai cột, biểu đồ cần nhiều chỗ (chuỗi thời
+gian dài, heatmap nhiều cột) chiếm trọn chiều ngang. Mỗi trang có tối đa bảy biểu đồ, và giao diện
+chỉ dùng một màu nhấn (xanh dương) cho điều hướng và trạng thái đang chọn; mọi màu khác thuộc về dữ
+liệu.
 
 **Nguồn.**
 [IBM Carbon Design System — Dashboards](https://www.carbondesignsystem.com/building-blocks/data-visualization/dashboards) ·
@@ -121,8 +134,9 @@ nhất: luôn có chú giải, nhãn trực tiếp hoặc ký hiệu, và mỗi 
 
 ### 6. Giải phẫu biểu đồ nhất quán
 
-**Áp dụng.** Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung, phụ đề nêu đơn vị, chú giải phía
-trên, lưới mảnh, trục gọn, tooltip khi rê chuột. Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi
+**Áp dụng.** Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút ⓘ giải thích thuật ngữ,
+phụ đề nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip khi
+rê chuột, nút chuyển sang bảng số liệu và tải CSV. Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi
 điểm dữ liệu.
 
 **Nguồn.**
@@ -132,10 +146,11 @@ trên, lưới mảnh, trục gọn, tooltip khi rê chuột. Nét mảnh, khôn
 
 ### 7. Bố cục đáp ứng (responsive)
 
-**Áp dụng.** Lưới CSS co giãn: hai cột trên màn hình rộng, một cột trên điện thoại; biểu đồ vẽ lại
-theo chiều rộng thực tế; khi khung hẹp hơn lúc vẽ (ví dụ khi in) thì cả biểu đồ thu nhỏ theo
-`viewBox` thay vì bị cắt mép; thanh điều hướng cuộn ngang khi hẹp. Giao diện sáng/tối theo thiết
-lập hệ thống và có nút chuyển.
+**Áp dụng.** Lưới CSS co giãn theo chiều rộng của vùng nội dung (container query, vì thanh bên
+chiếm một phần màn hình): KPI bốn cột trên màn hình rộng và hai cột trên điện thoại, biểu đồ hai cột
+rồi một cột; biểu đồ vẽ lại theo chiều rộng thực tế; khi khung hẹp hơn lúc vẽ (ví dụ khi in) thì cả
+biểu đồ thu nhỏ theo `viewBox` thay vì bị cắt mép. Dưới 960 px thanh bên thành ngăn kéo mở bằng nút
+menu. Giao diện sáng/tối theo thiết lập hệ thống và có nút chuyển.
 
 **Nguồn.**
 [web.dev (Google) — Responsive web design basics](https://web.dev/articles/responsive-web-design-basics) ·
@@ -150,7 +165,7 @@ lập hệ thống và có nút chuyển.
 | Phân kỳ | Giá trị có dấu (biên lợi nhuận âm/dương) | Xanh cho dương, đỏ cho âm |
 | Chữ | Mọi nhãn, số, chú giải | Luôn dùng màu mực của giao diện, không bao giờ dùng màu của chuỗi dữ liệu |
 | Mốc so sánh | Baseline "cùng ngày năm trước" trên biểu đồ sai số | Màu xám trung tính của giao diện, không lấy một màu trong bảng phân loại: baseline là mốc để so, không phải một phương án ngang hàng với các mô hình |
-| Vùng bất định | Khoảng dự báo quanh đường dự báo | Cùng màu với đường dự báo ở độ đậm 18%, vẽ **sau** đường; chú giải, tooltip (cận dưới – cận trên) và bảng số liệu đều nêu tên khoảng, nên vùng mờ không phải là kênh duy nhất mang thông tin |
+| Vùng bất định | Khoảng dự báo quanh đường dự báo | Cùng màu với đường dự báo ở độ đậm 18%; bộ lọc *Khoảng dự báo* chọn 80%, 95% hoặc cả hai, và khi hiện cả hai thì khoảng 95% nằm ngoài, nhạt hơn (10%). Vùng mờ vẽ **sau** đường; chú giải, tooltip (cận dưới – cận trên) và bảng số liệu đều nêu tên khoảng, nên vùng mờ không phải là kênh duy nhất mang thông tin |
 
 Bảng màu phân loại (theo thứ tự sử dụng):
 
@@ -171,13 +186,13 @@ Giao diện tối là một bảng màu **được chọn riêng** trên nền t
 
 | Yêu cầu | Cách đáp ứng |
 |---|---|
-| Không truyền thông tin chỉ bằng màu | Biểu đồ từ hai chuỗi trở lên luôn có chú giải; chỉ báo tăng/giảm của KPI có mũi tên và nhãn chữ |
+| Không truyền thông tin chỉ bằng màu | Biểu đồ từ hai chuỗi trở lên luôn có chú giải; chuỗi bị ẩn có chữ gạch ngang và ô màu rỗng, không chỉ mờ đi; chỉ báo tăng/giảm của KPI có mũi tên và nhãn chữ |
 | Chữ đủ tương phản | Chữ trong ô heatmap là đen hoặc trắng, chọn theo độ sáng của ô; chữ trên thanh phân đoạn là màu gần đen. Cả hai đạt từ 4,5:1 ở giao diện sáng và tối |
-| Có phương án thay thế cho biểu đồ | Mỗi biểu đồ có nút chuyển sang **bảng số liệu** tương đương |
-| Dùng được bằng bàn phím | Thanh điều hướng là danh sách tab (phím mũi tên, Home, End); có liên kết "bỏ qua tới nội dung"; bộ lọc là nhóm nút radio |
+| Có phương án thay thế cho biểu đồ | Mỗi biểu đồ có nút chuyển sang **bảng số liệu** tương đương và nút tải CSV (số thô, mở được bằng Excel) |
+| Dùng được bằng bàn phím | Liên kết "bỏ qua tới nội dung"; thanh bên là danh sách liên kết, trang hiện tại đánh dấu `aria-current`; ô tìm kiếm là combobox theo mẫu ARIA (mũi tên, Enter, Esc); chú giải là nút bật/tắt có `aria-pressed`; bộ lọc là nhóm nút radio; ngăn kéo trên điện thoại đóng bằng Esc và trả tiêu điểm về nút menu |
 | Phân biệt được với người mù màu | Bảng màu được kiểm tra bằng công cụ mô phỏng mù màu (các cặp màu liền kề đều qua ngưỡng tách biệt); những cặp có tương phản thấp với nền được bù bằng chú giải và bảng số liệu |
-| Hỗ trợ trình đọc màn hình | Tài liệu khai báo `lang="vi"`; mỗi biểu đồ SVG có vai trò `img` và nhãn mô tả (`aria-label`); ký hiệu trang trí được ẩn bằng `aria-hidden` |
-| Tôn trọng thiết lập của người dùng | Giao diện sáng/tối theo `prefers-color-scheme`, lựa chọn thủ công được ghi nhớ |
+| Hỗ trợ trình đọc màn hình | Tài liệu khai báo `lang="vi"`; mỗi biểu đồ SVG có vai trò `img` và nhãn mô tả (`aria-label`); biểu tượng là SVG trang trí được ẩn bằng `aria-hidden`, nút chỉ có biểu tượng luôn có `aria-label`; thông báo (đã tải CSV) đọc qua vùng `role="status"` |
+| Tôn trọng thiết lập của người dùng | Giao diện sáng/tối theo `prefers-color-scheme`, lựa chọn thủ công được ghi nhớ; chuyển động tắt theo `prefers-reduced-motion` |
 
 ## 6.5 Lựa chọn kỹ thuật
 
@@ -185,7 +200,11 @@ Giao diện tối là một bảng màu **được chọn riêng** trên nền t
 |---|---|
 | HTML + CSS + JavaScript thuần, không framework | Một báo cáo tĩnh không cần trạng thái phức tạp; không có bước build, không có phụ thuộc phải cập nhật |
 | Biểu đồ SVG tự vẽ, không thư viện ngoài | Kiểm soát hoàn toàn giải phẫu biểu đồ và khả năng tiếp cận; chạy offline; không tải mã từ CDN |
+| Biểu tượng là SVG nội tuyến (`web/assets/js/icons.js`), không dùng emoji hay phông biểu tượng | Hiển thị giống nhau trên mọi hệ điều hành, đổi màu theo giao diện |
+| Phông Be Vietnam Pro | Thiết kế cho dấu tiếng Việt; tải từ Google Fonts khi có mạng, khi offline dùng phông hệ thống |
 | Dữ liệu là một tệp `.js` gán vào biến toàn cục | Mở được bằng cách nhấp đúp tệp HTML (trình duyệt chặn `fetch` trên `file://`) |
+| Điều hướng bằng `#trang/neo` trên địa chỉ | Nút quay lại của trình duyệt hoạt động; gửi được đường dẫn tới đúng một biểu đồ hoặc thuật ngữ |
+| Container query cho lưới | Bố cục theo chiều rộng vùng nội dung chứ không theo cửa sổ, vì thanh bên chiếm một phần màn hình |
 | Thuộc tính tuỳ biến CSS cho màu và khoảng cách | Đổi giao diện sáng/tối bằng một thuộc tính trên thẻ `<html>`; biểu đồ đọc màu từ CSS khi vẽ lại |
 | Câu chữ nhận định sinh từ Python | Con số trong câu chữ và trên biểu đồ cùng một nguồn, không thể lệch |
 
@@ -193,14 +212,18 @@ Giao diện tối là một bảng màu **được chọn riêng** trên nền t
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Hiển thị cả bảy trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
+| Hiển thị cả chín trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
 | Giao diện sáng và tối | Đạt |
-| Bộ lọc trang Dự báo (biến mục tiêu, fold) cập nhật KPI và biểu đồ | Đạt |
+| Bộ lọc trang Dự báo (biến mục tiêu, fold, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
 | Biểu đồ khoảng dự báo: vùng mờ, tooltip cận dưới – cận trên, hai cột cận trong bảng số liệu, giao diện sáng và tối | Đạt |
-| Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu | Đạt |
-| Chiều rộng 375 px (điện thoại), cả bảy trang, giao diện sáng và tối: không tràn ngang, không chữ nào bị cắt ở mép | Đạt |
+| Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu, bấm chú giải để ẩn/hiện chuỗi (luôn giữ ít nhất một chuỗi) | Đạt |
+| Tải CSV: đúng tên tệp, đủ dòng, có BOM cho Excel, hiện thông báo | Đạt |
+| Tìm kiếm không dấu (`ton kho` → "tồn kho"), chọn kết quả bằng bàn phím, mở đúng biểu đồ hoặc thuật ngữ | Đạt |
+| Nút ⓘ mở giải thích thuật ngữ, đóng bằng Esc hoặc bấm ra ngoài | Đạt |
+| Chiều rộng 390 px và 1024 px, cả chín trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
+| Ngăn kéo điều hướng ở 390 px: mở, đóng bằng Esc, phần nội dung phía sau bị khoá (`inert`) khi ngăn kéo mở | Đạt |
 | Tương phản chữ trong ô màu, đo trên trang ở giao diện sáng và tối | Đạt: thấp nhất 4,60:1 (ô heatmap) và 4,77:1 (thanh phân đoạn) |
 | Kiểm tra bảng màu cho người mù màu, giao diện sáng và tối | Đạt (có cảnh báo tương phản với nền ở một số màu, đã bù bằng chú giải và bảng số liệu) |
 
 Chưa thực hiện: kiểm thử với trình đọc màn hình thực tế và kiểm thử trên nhiều trình duyệt khác
-nhau.
+nhau (các kiểm tra trên chạy trên trình duyệt nhân Chromium).

@@ -38,8 +38,10 @@ class DesignPrinciple:
 DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
     DesignPrinciple(
         "Mỗi trang trả lời một câu hỏi kinh doanh",
-        "Bảy trang, mỗi trang mở đầu bằng câu hỏi nó trả lời; sáu trang đầu đọc từ trên xuống "
-        "theo thứ tự KPI → biểu đồ → nhận định. Người đọc nắm ý chính trong vài giây trước khi "
+        "Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Tài liệu), "
+        "mỗi trang mở đầu bằng câu hỏi nó trả lời. Trang Tóm tắt gom bốn con số chính, xu hướng "
+        "doanh thu và kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ trên xuống "
+        "theo thứ tự KPI → điểm chính → biểu đồ. Người đọc nắm ý chính trong vài giây trước khi "
         "xem chi tiết.",
         (
             Reference(
@@ -56,9 +58,10 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
     ),
     DesignPrinciple(
         "Phân cấp thị giác: quan trọng nhất ở trên cùng, bên trái",
-        "Hàng KPI đặt ngay dưới tiêu đề trang, trước mọi biểu đồ; biểu đồ xếp lưới hai cột, biểu "
-        "đồ cần nhiều chỗ (chuỗi thời gian dài, heatmap nhiều cột) chiếm trọn chiều ngang. Số "
-        "lượng biểu đồ mỗi trang được giới hạn (4–6) để tránh quá tải.",
+        "Hàng KPI đặt ngay dưới tiêu đề trang, tiếp theo là phần điểm chính (kết luận đứng trước "
+        "bằng chứng), rồi mới tới biểu đồ; biểu đồ xếp lưới hai cột, biểu đồ cần nhiều chỗ (chuỗi "
+        "thời gian dài, heatmap nhiều cột) chiếm trọn chiều ngang. Mỗi trang có tối đa bảy biểu "
+        "đồ, và giao diện chỉ dùng một màu nhấn cho điều hướng và trạng thái đang chọn.",
         (
             Reference(
                 "Dashboards — Data visualization",
@@ -166,8 +169,9 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
     ),
     DesignPrinciple(
         "Giải phẫu biểu đồ nhất quán",
-        "Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung, phụ đề nêu đơn vị, chú giải phía "
-        "trên, lưới mảnh, trục gọn, tooltip khi rê chuột. Nét mảnh, không hiệu ứng 3D, không "
+        "Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút giải thích thuật ngữ, phụ đề "
+        "nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip "
+        "khi rê chuột, nút chuyển sang bảng số liệu và tải CSV. Nét mảnh, không hiệu ứng 3D, không "
         "gắn số lên mọi điểm dữ liệu.",
         (
             Reference(
@@ -189,9 +193,10 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
     ),
     DesignPrinciple(
         "Bố cục đáp ứng (responsive)",
-        "Lưới CSS co giãn: hai cột trên màn hình rộng, một cột trên điện thoại; biểu đồ vẽ lại "
-        "theo chiều rộng thực tế; thanh điều hướng cuộn ngang khi hẹp. Giao diện sáng/tối theo "
-        "thiết lập hệ thống và có nút chuyển.",
+        "Lưới CSS co giãn theo chiều rộng của vùng nội dung (container query): KPI bốn cột trên "
+        "màn hình rộng và hai cột trên điện thoại, biểu đồ hai cột rồi một cột; biểu đồ vẽ lại "
+        "theo chiều rộng thực tế. Dưới 960 px thanh bên thành ngăn kéo mở bằng nút menu. Giao "
+        "diện sáng/tối theo thiết lập hệ thống và có nút chuyển.",
         (
             Reference(
                 "Responsive web design basics",

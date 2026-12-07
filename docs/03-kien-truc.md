@@ -87,7 +87,7 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 ├── web/                        # dashboard tĩnh
 │   ├── index.html
 │   ├── assets/css/styles.css
-│   ├── assets/js/              # format.js → charts.js → pages.js → app.js
+│   ├── assets/js/              # format.js → icons.js → glossary.js → charts.js → pages.js → app.js
 │   └── data/dashboard-data.js  # sinh ra bởi giai đoạn dashboard
 ├── notebooks/retail_analytics_report.ipynb
 ├── tests/                      # 115 test
@@ -135,16 +135,19 @@ trung gian hoặc bảng phụ để đối chiếu (ví dụ lưu lượng web 
 
 ## 3.5 Tầng trình bày
 
-Dashboard là một trang tĩnh: bốn tệp JavaScript thuần và một tệp CSS, **không dùng thư viện ngoài
-hay CDN**, nên mở được bằng cách nhấp đúp `web/index.html`, không cần máy chủ hay kết nối mạng.
+Dashboard là một trang tĩnh: sáu tệp JavaScript thuần và một tệp CSS, **không dùng thư viện ngoài
+hay CDN**, nên mở được bằng cách nhấp đúp `web/index.html`, không cần máy chủ hay kết nối mạng (phông
+Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì dùng phông hệ thống).
 
 | Tệp | Vai trò |
 |---|---|
 | `data/dashboard-data.js` | Toàn bộ dữ liệu, gán vào `window.DASHBOARD_DATA` (sinh bởi Python) |
 | `assets/js/format.js` | Định dạng số, tiền, phần trăm, ngày theo kiểu Việt Nam |
-| `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải và bảng số liệu |
-| `assets/js/pages.js` | Khai báo bảy trang: KPI và biểu đồ của sáu trang đầu, nội dung trang Phương pháp |
-| `assets/js/app.js` | Điều hướng, bộ lọc, giao diện sáng/tối, vẽ lại khi đổi kích thước |
+| `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải bật/tắt chuỗi, bảng số liệu và tải CSV |
+| `assets/js/icons.js` | Bộ biểu tượng SVG nội tuyến cho thanh bên, nút và cấp độ nhận định |
+| `assets/js/glossary.js` | 30 thuật ngữ chia bốn nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
+| `assets/js/pages.js` | Khai báo chín trang: KPI và biểu đồ của trang Tóm tắt và sáu trang phân tích, dự báo; nội dung trang Phương pháp và Thuật ngữ |
+| `assets/js/app.js` | Khung ứng dụng: thanh bên (ngăn kéo trên điện thoại), tìm kiếm, định tuyến `#trang/neo`, bộ lọc, hộp giải thích thuật ngữ, giao diện sáng/tối, vẽ lại khi đổi kích thước |
 
 Nhận định (phần chữ) được sinh trong Python (`reporting/insights.py`) từ chính số liệu của mart, nên
 con số trong câu chữ không thể lệch với con số trên biểu đồ.

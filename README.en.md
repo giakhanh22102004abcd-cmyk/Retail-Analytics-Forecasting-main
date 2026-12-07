@@ -5,7 +5,7 @@
 End-to-end analytics and forecasting project for a Vietnamese fashion e-commerce business:
 13 raw tables, about 3 million rows, 646,945 orders, covering 4 July 2012 – 31 December 2022.
 
-![Forecast page of the dashboard: daily forecast with an 80% prediction interval](docs/images/dashboard-forecast.png)
+![Forecast page of the dashboard: monthly history and forecast, daily forecast with an 80% prediction interval](docs/images/dashboard-forecast.png)
 
 ## What it does
 
@@ -15,7 +15,7 @@ End-to-end analytics and forecasting project for a Vietnamese fashion e-commerce
 | SQL cross-check | The eight main questions rewritten in plain SQL (CTEs, window functions, a recursive CTE); every result must match the pandas mart to floating-point precision |
 | Forecasting | Daily `Revenue` and `COGS` for 548 days (1 Jan 2023 – 1 Jul 2024): an ensemble of Ridge, LightGBM and a seasonal regression on 80 calendar-only features |
 | Evaluation | Three time-ordered folds, a seasonal-naive baseline, leave-one-fold-out scoring of the ensemble, empirical prediction intervals with measured coverage, grouped SHAP attribution |
-| Dashboard | Seven-page static report in vanilla HTML/CSS/JS with hand-written SVG charts; no CDN, opens from the file system |
+| Dashboard | Nine-page static report in vanilla HTML/CSS/JS with hand-written SVG charts: sidebar navigation, search (Ctrl K, accent-insensitive), a glossary, show/hide series, table view and CSV export for every chart, light/dark themes; no CDN, opens from the file system |
 | Engineering | Installable `src/` package with a CLI, 115 automated tests (the 77 that need no raw data run in CI), GitHub Actions for lint + tests and for deploying the dashboard to GitHub Pages |
 
 ## Key findings

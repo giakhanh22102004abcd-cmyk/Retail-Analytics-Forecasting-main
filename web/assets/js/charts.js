@@ -21,7 +21,17 @@
   var RF = (global.RF = global.RF || {});
   var fmt = RF.fmt;
   var SVG_NS = 'http://www.w3.org/2000/svg';
-  var FONT = '12px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+  var FALLBACK_FAMILY = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+  /**
+   * Chuỗi phông để đo chữ trên canvas, lấy đúng họ phông trang đang dùng (Be Vietnam Pro, hoặc phông hệ
+   * thống khi chưa tải được). Nhãn trục được đo trước khi vẽ để không bị cắt hay chồng lên nhau.
+   */
+  var family = null;
+  function font(size, weight) {
+    if (!family) family = (document.body && getComputedStyle(document.body).fontFamily) || FALLBACK_FAMILY;
+    return (weight ? weight + ' ' : '') + (size || '12px') + ' ' + family;
+  }
 
   /* ------------------------------------------------------------------ */
   /* Tiện ích DOM                                                        */
@@ -57,9 +67,9 @@
   }
 
   var measureContext = null;
-  function textWidth(text, font) {
+  function textWidth(text, fontString) {
     if (!measureContext) measureContext = document.createElement('canvas').getContext('2d');
-    measureContext.font = font || FONT;
+    measureContext.font = fontString || font();
     return measureContext.measureText(String(text)).width;
   }
 
@@ -406,7 +416,7 @@
 
     bands.forEach(function (band) {
       svg('path', {
-        class: 'series-band',
+        class: 'series-band' + (band.outer ? ' outer' : ''),
         d: bandPath(band.lower, band.upper, x, frame.y),
         style: 'fill:' + paint(band.color)
       }, root);
@@ -954,7 +964,7 @@
           // thì không (chỉ 2,0–4,1:1).
           style: 'flex:' + share + ' 0 0;background:' + paint(part.color) + ';color:#0b0b0b',
           // Khối quá hẹp thì không in số (số vẫn có trong chú giải, tooltip và bảng).
-          text: textWidth(text, '600 12.5px system-ui') + 18 <= blockWidth ? text : ''
+          text: textWidth(text, font('12.5px', 600)) + 18 <= blockWidth ? text : ''
         });
         ['pointermove', 'pointerdown'].forEach(function (type) {
           block.addEventListener(type, function (event) {
@@ -1025,25 +1035,52 @@
     // Vùng bất định luôn cần chú giải để phân biệt với đường dự báo điểm.
     if (spec.bands && spec.bands.length) {
       return spec.series.concat(spec.bands.map(function (band) {
-        return { name: band.name, color: band.color, band: true };
+        return { name: band.name, color: band.color, band: true, outer: band.outer };
       }));
     }
     // Một chuỗi duy nhất thì tiêu đề đã nói rõ đang vẽ gì — không cần chú giải.
     return spec.series && spec.series.length > 1 ? spec.series : [];
   }
 
-  function buildLegend(spec) {
+  /** Chú giải bấm được để ẩn/hiện từng chuỗi: chỉ với biểu đồ đường và cột có từ hai mục trở lên. */
+  function canToggle(spec) {
+    return !spec.legend && (spec.type === 'line' || spec.type === 'bar') && legendItems(spec).length > 1;
+  }
+
+  function swatch(spec, item) {
+    return html('span', {
+      className: 'swatch' + (item.band ? ' band' + (item.outer ? ' outer' : '') : spec.type === 'line' ? ' line' : ''),
+      style: 'background:' + paint(item.color),
+      'aria-hidden': 'true'
+    });
+  }
+
+  function buildLegend(spec, hidden, onToggle) {
     var items = legendItems(spec);
     if (!items.length) return null;
-    return html('ul', { className: 'legend' }, items.map(function (item) {
-      return html('li', {}, [
-        html('span', {
-          className: 'swatch' + (item.band ? ' band' : spec.type === 'line' ? ' line' : ''),
-          style: 'background:' + paint(item.color)
-        }),
-        html('span', { text: item.name })
-      ]);
-    }));
+    var interactive = canToggle(spec);
+    return html('ul', { className: 'legend', 'aria-label': interactive ? 'Chú giải, bấm để ẩn hoặc hiện chuỗi' : 'Chú giải' },
+      items.map(function (item) {
+        if (!interactive) {
+          return html('li', { className: 'legend-item' }, [
+            swatch(spec, item),
+            html('span', { className: 'legend-label', text: item.name })
+          ]);
+        }
+        var button = html('button', {
+          type: 'button', className: 'legend-item', 'aria-pressed': String(!hidden[item.name])
+        }, [swatch(spec, item), html('span', { className: 'legend-label', text: item.name })]);
+        button.addEventListener('click', function () { onToggle(item, button); });
+        return html('li', {}, [button]);
+      }));
+  }
+
+  /** Bản sao của `spec` chỉ còn các chuỗi và vùng đang hiện. */
+  function visibleSpec(spec, hidden) {
+    var copy = Object.assign({}, spec);
+    if (spec.series) copy.series = spec.series.filter(function (series) { return !hidden[series.name]; });
+    if (spec.bands) copy.bands = spec.bands.filter(function (band) { return !hidden[band.name]; });
+    return copy;
   }
 
   function tableData(spec) {
@@ -1075,20 +1112,101 @@
     var titleFor = spec.tooltipTitle || String;
     var values = spec.type === 'bar' ? barValues(spec) : spec.series.map(function (s) { return s.values; });
     var format = spec.mode === 'percent' ? function (v) { return fmt.percent(v); } : spec.valueFormat;
-    var names = spec.series.map(function (series) { return series.name; });
+    var columnNames = spec.series.map(function (series) { return series.name; });
     // Mỗi vùng thêm hai cột (cận dưới, cận trên) để bảng mang đủ thông tin như biểu đồ.
     (spec.bands || []).forEach(function (band) {
-      names.push(band.name + ' · cận dưới', band.name + ' · cận trên');
+      columnNames.push(band.name + ' · cận dưới', band.name + ' · cận trên');
       values = values.concat([band.lower, band.upper]);
     });
     return {
-      columns: [spec.xTitle || ''].concat(names),
+      columns: [spec.xTitle || ''].concat(columnNames),
       rows: keys.map(function (key, index) {
         return [titleFor(key)].concat(values.map(function (column) {
           return fmt.isNumber(column[index]) ? format(column[index]) : '–';
         }));
       })
     };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Tải số liệu dạng CSV                                                */
+  /* ------------------------------------------------------------------ */
+
+  function rawNumber(value) {
+    return fmt.isNumber(value) ? String(Number(value.toFixed(4))) : '';
+  }
+
+  /**
+   * Số liệu thô (chưa làm tròn kiểu "1,17 tỷ") để mở bằng Excel, Google Sheets hay pandas. Biểu đồ có bảng
+   * tự soạn (`spec.table`) thì dùng đúng bảng đó.
+   */
+  function csvData(spec) {
+    if (spec.csv) return spec.csv;
+    if (spec.table) return spec.table;
+    if (spec.type === 'heatmap') {
+      return {
+        columns: [spec.rowTitle + ' \\ ' + spec.colTitle].concat(spec.cols),
+        rows: spec.rows.map(function (row, r) { return [row].concat(spec.values[r].map(rawNumber)); })
+      };
+    }
+    if (spec.type === 'segmented') {
+      var names = legendItems(spec).map(function (item) { return item.name + ' (%)'; });
+      return {
+        columns: [''].concat(names),
+        rows: spec.rows.map(function (row) {
+          var total = row.parts.reduce(function (sum, part) { return sum + part.value; }, 0);
+          return [row.title].concat(row.parts.map(function (part) { return rawNumber((part.value / total) * 100); }));
+        })
+      };
+    }
+    var keys = spec.x || spec.categories;
+    var values = spec.type === 'bar' ? barValues(spec) : spec.series.map(function (s) { return s.values; });
+    var columnNames = spec.series.map(function (series) {
+      return series.name + (spec.mode === 'percent' ? ' (%)' : '');
+    });
+    (spec.bands || []).forEach(function (band) {
+      columnNames.push(band.name + ' - cận dưới', band.name + ' - cận trên');
+      values = values.concat([band.lower, band.upper]);
+    });
+    return {
+      columns: [spec.xTitle || ''].concat(columnNames),
+      rows: keys.map(function (key, index) {
+        return [String(key)].concat(values.map(function (column) { return rawNumber(column[index]); }));
+      })
+    };
+  }
+
+  function csvCell(value) {
+    var text = String(value === null || value === undefined ? '' : value);
+    return /[",\n\r]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+  }
+
+  function slug(text) {
+    return String(text)
+      .normalize('NFD')
+      .replace(/[̀-ͯ]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'D')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 60) || 'bieu-do';
+  }
+
+  function downloadCsv(spec) {
+    var table = csvData(spec);
+    var lines = [table.columns].concat(table.rows).map(function (row) {
+      return row.map(csvCell).join(',');
+    });
+    // BOM để Excel nhận đúng chữ tiếng Việt (UTF-8).
+    var blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var name = slug(spec.title) + '.csv';
+    var link = html('a', { href: URL.createObjectURL(blob), download: name });
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    global.setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+    if (RF.ui && RF.ui.toast) RF.ui.toast('Đã tải xuống ' + name);
   }
 
   function buildTable(data, caption, className) {
@@ -1110,7 +1228,26 @@
         }));
       }))
     );
-    return html('div', { className: 'table-wrap', tabindex: '0' }, [table]);
+    return html('div', { className: 'table-wrap', tabindex: '0', role: 'region', 'aria-label': caption || 'Bảng số liệu' }, [table]);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Nút giải thích thuật ngữ và thẻ biểu đồ                             */
+  /* ------------------------------------------------------------------ */
+
+  /** Nút ⓘ mở phần giải thích của thuật ngữ `key` (xem glossary.js); hộp giải thích do app.js quản lý. */
+  function termButton(key) {
+    var term = RF.glossary && RF.glossary.get(key);
+    if (!term) return null;
+    var button = html('button', {
+      type: 'button', className: 'term-button', 'aria-expanded': 'false',
+      'aria-label': 'Giải thích: ' + term.term
+    }, [RF.icon('info', 16)]);
+    button.addEventListener('click', function (event) {
+      event.stopPropagation();
+      if (RF.ui && RF.ui.toggleTerm) RF.ui.toggleTerm(button, key);
+    });
+    return button;
   }
 
   var RENDERERS = {
@@ -1120,43 +1257,76 @@
     segmented: renderSegmented
   };
 
-  var TABLE_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="2" y="3" width="12" height="10" rx="1.5"/><path d="M2 6.5h12M2 9.75h12M6.5 6.5V13"/></svg>';
-  var CHART_ICON = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 13.5h11M4.5 11V8M8 11V4M11.5 11V6.5"/></svg>';
-
-  var cardCount = 0;
-
   /**
    * Dựng một thẻ biểu đồ hoàn chỉnh từ `spec`.
    * Trả về `{ node, draw }`; gọi `draw()` mỗi khi chiều rộng hoặc giao diện sáng/tối thay đổi.
+   *
+   * Thẻ gồm: tiêu đề (kèm nút giải thích thuật ngữ nếu có `spec.term`), công tắc Biểu đồ / Bảng, nút tải
+   * CSV, chú giải bấm được để ẩn/hiện chuỗi, vùng vẽ và ghi chú. `spec.id` đặt mã cho thẻ (`chart-<id>`)
+   * để ô tìm kiếm và liên kết `#trang/chart-<id>` mở đúng biểu đồ.
    */
   function card(spec) {
-    var titleId = 'chart-title-' + ++cardCount;
-    var toggleLabel = html('span', { text: 'Bảng số liệu' });
-    var toggle = html('button', { type: 'button', className: 'ghost-button', 'aria-pressed': 'false' });
-    var icon = html('span', { style: 'display:inline-flex' });
-    icon.innerHTML = TABLE_ICON; // hằng số tĩnh, không chứa dữ liệu
-    toggle.appendChild(icon);
-    toggle.appendChild(toggleLabel);
+    var titleId = 'chart-title-' + spec.id;
+    var hidden = {};
+    var showingTable = false;
 
-    var legend = buildLegend(spec);
+    var chartButton = html('button', {
+      type: 'button', className: 'tool-button', 'aria-pressed': 'true', title: 'Xem biểu đồ'
+    }, [RF.icon('chart', 16), html('span', { className: 'visually-hidden', text: 'Biểu đồ' })]);
+    var tableButton = html('button', {
+      type: 'button', className: 'tool-button', 'aria-pressed': 'false', title: 'Xem bảng số liệu'
+    }, [RF.icon('table', 16), html('span', { text: 'Bảng' })]);
+    var downloadButton = html('button', {
+      type: 'button', className: 'tool-button', title: 'Tải số liệu (CSV)',
+      'aria-label': 'Tải số liệu dạng CSV: ' + spec.title
+    }, [RF.icon('download', 16)]);
+
     var body = html('div', { className: 'chart-body' });
+    var legend = null;
+
+    function renderLegend() {
+      var next = buildLegend(spec, hidden, function (item, button) {
+        var willHide = !hidden[item.name];
+        if (willHide && !item.band) {
+          // Luôn giữ ít nhất một chuỗi dữ liệu trên biểu đồ.
+          var shown = spec.series.filter(function (series) { return !hidden[series.name]; }).length;
+          if (shown <= 1) {
+            if (RF.ui && RF.ui.toast) RF.ui.toast('Cần giữ ít nhất một chuỗi trên biểu đồ');
+            return;
+          }
+        }
+        hidden[item.name] = willHide;
+        button.setAttribute('aria-pressed', String(!willHide));
+        draw();
+      });
+      if (legend && next) legend.replaceWith(next);
+      legend = next;
+    }
+    renderLegend();
+
     var node = html('figure', {
       className: 'card chart-card' + (spec.wide ? ' wide' : ''),
+      id: 'chart-' + spec.id,
       'aria-labelledby': titleId
     }, [
       html('div', { className: 'chart-head' }, [
-        html('figcaption', {}, [
-          html('h3', { className: 'chart-title', id: titleId, text: spec.title }),
+        html('figcaption', { className: 'chart-heading' }, [
+          // Tiêu đề và nút ⓘ nằm trong một hàng flex: nút luôn đứng cạnh tiêu đề, không rơi xuống dòng riêng.
+          html('div', { className: 'chart-title-row' }, [
+            html('h3', { className: 'chart-title', id: titleId, text: spec.title }),
+            spec.term ? termButton(spec.term) : null
+          ]),
           spec.subtitle ? html('p', { className: 'chart-subtitle', text: spec.subtitle }) : null
         ]),
-        toggle
+        html('div', { className: 'chart-tools' }, [
+          html('div', { className: 'view-switch', role: 'group', 'aria-label': 'Cách hiển thị' }, [chartButton, tableButton]),
+          downloadButton
+        ])
       ]),
       legend,
       body,
       spec.note ? html('p', { className: 'chart-note', text: spec.note }) : null
     ]);
-
-    var showingTable = false;
 
     function draw() {
       if (showingTable) return;
@@ -1165,19 +1335,23 @@
       var width = Math.floor(body.getBoundingClientRect().width);
       if (width < 40) return;
       body.replaceChildren();
-      RENDERERS[spec.type](body, spec, width);
+      RENDERERS[spec.type](body, visibleSpec(spec, hidden), width);
     }
 
-    toggle.addEventListener('click', function () {
-      showingTable = !showingTable;
-      toggle.setAttribute('aria-pressed', String(showingTable));
-      toggleLabel.textContent = showingTable ? 'Biểu đồ' : 'Bảng số liệu';
-      icon.innerHTML = showingTable ? CHART_ICON : TABLE_ICON;
-      if (legend) legend.hidden = showingTable;
+    function setView(table) {
+      if (table === showingTable) return;
+      showingTable = table;
+      chartButton.setAttribute('aria-pressed', String(!table));
+      tableButton.setAttribute('aria-pressed', String(table));
+      if (legend) legend.hidden = table;
       hideTooltip();
-      if (showingTable) body.replaceChildren(buildTable(tableData(spec), spec.title));
+      if (table) body.replaceChildren(buildTable(tableData(spec), spec.title));
       else draw();
-    });
+    }
+
+    chartButton.addEventListener('click', function () { setView(false); });
+    tableButton.addEventListener('click', function () { setView(true); });
+    downloadButton.addEventListener('click', function () { downloadCsv(spec); });
 
     return { node: node, draw: draw };
   }
@@ -1186,6 +1360,7 @@
     card: card,
     sparkline: sparkline,
     buildTable: buildTable,
+    termButton: termButton,
     html: html,
     hideTooltip: hideTooltip
   };

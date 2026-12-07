@@ -51,7 +51,7 @@ và "con số dự báo có thể lệch bao nhiêu" — cần thêm hai thướ
 
 | Góc nhìn | Câu hỏi | Nơi trả lời |
 |---|---|---|
-| Doanh thu và lợi nhuận | Doanh nghiệp đang tăng trưởng hay suy giảm, lãi dày hay mỏng? | Trang *Tổng quan* |
+| Doanh thu và lợi nhuận | Doanh nghiệp đang tăng trưởng hay suy giảm, lãi dày hay mỏng? | Trang *Doanh thu* |
 | Khách hàng | Ai tạo ra doanh thu, và nguồn khách mới còn khoẻ không? | Trang *Khách hàng* |
 | Sản phẩm | Danh mục nào gánh doanh thu, sản phẩm nào đang lỗ, vì sao bị trả hàng? | Trang *Sản phẩm* |
 | Marketing | Khuyến mãi có tạo ra lợi nhuận không, lưu lượng web có thành đơn hàng không? | Trang *Marketing* |
@@ -68,6 +68,6 @@ và "con số dự báo có thể lệch bao nhiêu" — cần thêm hai thướ
 | Giải thích mô hình | `outputs/explain/feature_group_importance.csv` | Đóng góp của từng nhóm đặc trưng |
 | Bảng phân tích | `data/processed/` | 32 bảng mart (CSV) và `kpis.json` do pipeline sinh ra; kho mã kèm 31 bảng (không có `revenue_daily.csv`, xem `data/README.md`) |
 | Truy vấn SQL | `sql/`, `outputs/sql/` | Tám câu hỏi kinh doanh viết lại bằng SQL, kết quả khớp với các bảng mart |
-| Dashboard | `web/index.html` | Báo cáo tương tác bảy trang, chạy trực tiếp trên trình duyệt |
+| Dashboard | `web/index.html` | Báo cáo tương tác chín trang (có trang Tóm tắt và Thuật ngữ), chạy trực tiếp trên trình duyệt |
 | Notebook báo cáo | `notebooks/retail_analytics_report.ipynb` | Bản báo cáo tuyến tính, đã chạy sẵn kèm kết quả |
 | Mã nguồn | `src/retail_forecasting/` | Package Python sinh ra mọi thứ ở trên bằng một lệnh |

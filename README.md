@@ -25,7 +25,7 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 1. 32 bảng phân tích theo 5 góc nhìn kinh doanh.
 2. 8 câu hỏi viết lại bằng SQL, khớp với pandas.
 3. Dự báo 548 ngày, luôn so với baseline, không rò rỉ dữ liệu.
-4. Dashboard 7 trang chạy offline.
+4. Dashboard 9 trang chạy offline.
 
 ## 2. Phương pháp và kiến trúc
 
@@ -81,7 +81,7 @@ Phân tích kinh doanh và dự báo doanh thu, giá vốn cho một doanh nghi�
 tử tại Việt Nam, từ dữ liệu vận hành giai đoạn 04/07/2012 – 31/12/2022 (13 bảng, gần 3 triệu dòng,
 646.945 đơn hàng).
 
-![Trang Dự báo của dashboard: dự báo theo ngày kèm khoảng dự báo 80%](docs/images/dashboard-forecast.png)
+![Trang Dự báo của dashboard: lịch sử và dự báo theo tháng, dự báo theo ngày kèm khoảng dự báo 80%](docs/images/dashboard-forecast.png)
 
 Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 
@@ -92,7 +92,7 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 3. **Dự báo** — `Revenue` và `COGS` theo ngày cho 548 ngày (01/01/2023 – 01/07/2024) bằng ensemble
    ba mô hình trên đặc trưng lịch, so với baseline, kiểm định theo thời gian, kèm khoảng dự báo và
    giải thích mô hình.
-4. **Dashboard** — báo cáo web tương tác bảy trang, mở trực tiếp bằng trình duyệt, không cần máy chủ.
+4. **Dashboard** — báo cáo web tương tác chín trang, mở trực tiếp bằng trình duyệt, không cần máy chủ.
 
 ### Kết quả chính
 
@@ -221,18 +221,22 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 
 ### Dashboard
 
-Bảy trang: *Tổng quan · Khách hàng · Sản phẩm · Marketing · Vận hành · Dự báo · Phương pháp*. Mỗi
-trang mở đầu bằng câu hỏi nó trả lời. Sáu trang đầu có hàng KPI, các biểu đồ và phần nhận định,
-mỗi nhận định gắn một trong bốn cấp độ (mô tả, chẩn đoán, dự báo, đề xuất); trang Phương pháp trình
-bày quy trình, dữ liệu, mô hình và tài liệu tham khảo.
+Chín trang trên thanh bên, chia bốn nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
+Marketing · Vận hành* · *Dự báo* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính, xu
+hướng doanh thu kèm dự báo, kết luận của từng góc nhìn và việc nên làm. Mỗi trang phân tích mở đầu
+bằng câu hỏi nó trả lời, rồi đến hàng KPI, phần điểm chính (mỗi nhận định gắn một trong bốn cấp độ:
+mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm bằng chứng.
 
-| Tổng quan | Marketing |
+| Tóm tắt | Marketing |
 |---|---|
-| ![Trang Tổng quan](docs/images/dashboard-overview.png) | ![Trang Marketing](docs/images/dashboard-marketing.png) |
+| ![Trang Tóm tắt](docs/images/dashboard-overview.png) | ![Trang Marketing](docs/images/dashboard-marketing.png) |
 
-- Không dùng thư viện ngoài hay CDN — chạy offline; biểu đồ là SVG tự viết.
-- Giao diện sáng/tối, bố cục co giãn cho điện thoại.
-- Mỗi biểu đồ có tooltip và có thể chuyển sang bảng số liệu.
+- Không dùng thư viện JavaScript ngoài hay CDN — chạy offline; biểu đồ và biểu tượng là SVG tự
+  viết (phông Be Vietnam Pro tải từ Google Fonts khi có mạng).
+- Tìm kiếm trang, biểu đồ và thuật ngữ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
+- Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ; trang Thuật ngữ gom đủ 30 định nghĩa.
+- Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu, tải CSV.
+- Giao diện sáng/tối; trên điện thoại thanh bên thành ngăn kéo, KPI xếp hai cột.
 - Thiết kế dựa trên bảy nguyên tắc rút từ các tài liệu tham khảo công khai (IBM Carbon, Financial
   Times Visual Vocabulary, W3C WCAG 2.2, web.dev…); xem [docs/06-thiet-ke-dashboard.md](docs/06-thiet-ke-dashboard.md).
 
