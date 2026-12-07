@@ -1,0 +1,8 @@
+by,group,skus,wape
+pattern,erratic,47,0.8659
+pattern,intermittent,536,0.9471
+pattern,lumpy,179,0.8944
+pattern,smooth,25,0.5068
+abc,A,150,0.7778
+abc,B,202,0.7956
+abc,C,435,1.1247

@@ -1083,6 +1083,348 @@
   /* ------------------------------------------------------------------ */
   /* Danh mục trang (thứ tự ở đây là thứ tự trên thanh điều hướng)       */
   /* ------------------------------------------------------------------ */
+  /* Ứng dụng 1 — Khách ưu tiên                                          */
+  /* ------------------------------------------------------------------ */
+
+  var CUSTOMER_ACTIONS = {
+    keep: 'Giữ chân, ưu đãi riêng',
+    nurture: 'Chăm sóc định kỳ',
+    reactivate: 'Kích hoạt có chọn lọc',
+    low_cost: 'Kênh chi phí thấp'
+  };
+  RF.customerActions = CUSTOMER_ACTIONS; // dùng lại ở công cụ Xếp hạng khách (tools.js)
+
+  function groupName(decile) { return 'Nhóm ' + decile; }
+
+  function signedPercent(value) { return fmt.percent(value, 1, true); }
+
+  function priorityPage(data) {
+    var p = data.priority;
+    var backtest = p.backtest;
+    var latest = backtest[backtest.length - 1];
+    var plan = p.plan;
+    var check = p.check;
+    var nextYear = latest.year + 1;
+    var groups = plan.map(function (row) { return groupName(row.decile); });
+    var years = pluck(backtest, 'year').map(String);
+    var expected = sum(pluck(plan, 'expected_revenue'));
+
+    return {
+      kpis: [
+        {
+          label: '10% khách đầu bảng',
+          term: 'customer_rank',
+          value: fmt.percent(latest.rfm_10 * 100),
+          note: 'doanh thu khách cũ năm ' + latest.year + ', xếp hạng bằng dữ liệu đến ' + (latest.year - 1)
+        },
+        {
+          label: '30% khách đầu bảng',
+          term: 'customer_rank',
+          value: fmt.percent(latest.rfm_30 * 100),
+          note: 'doanh thu khách cũ năm ' + latest.year
+        },
+        {
+          label: 'Mua lại ở nhóm 1',
+          value: fmt.percent(latest.top_buyer_rate * 100),
+          note: 'Nhóm 10: ' + fmt.percent(latest.bottom_buyer_rate * 100) + ' · năm ' + latest.year
+        },
+        {
+          label: 'Dự kiến ' + nextYear + ' từ khách cũ',
+          value: fmt.compact(expected),
+          note: fmt.number(sum(pluck(plan, 'expected_buyers'))) + ' khách mua lại · năm ' + latest.year +
+            ' cách tính này lệch ' + signedPercent(latest.rule_revenue_error * 100)
+        }
+      ],
+      charts: [
+        {
+          id: 'priority-backtest',
+          term: 'customer_rank',
+          type: 'bar',
+          wide: true,
+          title: 'Kiểm chứng ' + backtest.length + ' năm: phần doanh thu năm sau từ 10% khách được chọn',
+          subtitle: 'Chọn khách bằng dữ liệu trước năm đó, đo bằng doanh thu thực tế của năm đó',
+          categories: years,
+          xTitle: 'Năm',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: 'Xếp hạng của dashboard', color: 'series-1', values: backtest.map(function (row) { return row.rfm_10 * 100; }) },
+            { name: 'Chỉ theo lần mua gần nhất', color: 'series-2', values: backtest.map(function (row) { return row.recency_10 * 100; }) },
+            { name: 'Chọn ngẫu nhiên', color: 'ink-2', values: backtest.map(function () { return 10; }) }
+          ]
+        },
+        {
+          id: 'priority-check',
+          type: 'bar',
+          title: 'Dự kiến so với thực tế năm ' + latest.year,
+          subtitle: 'Doanh thu theo nhóm; dự kiến lấy kết quả năm ' + (latest.year - 1) + ' của từng nhóm',
+          categories: check.map(function (row) { return String(row.decile); }),
+          xTitle: 'Nhóm',
+          tooltipTitle: function (value) { return 'Nhóm ' + value; },
+          valueFormat: compact,
+          series: [
+            { name: 'Dự kiến', color: 'series-2', values: pluck(check, 'predicted_revenue') },
+            { name: 'Thực tế', color: 'series-1', values: pluck(check, 'revenue') }
+          ]
+        },
+        {
+          id: 'priority-buyers',
+          type: 'bar',
+          valueLabels: true,
+          title: 'Tỷ lệ mua lại năm ' + latest.year + ' theo nhóm',
+          subtitle: 'Phần khách của nhóm có ít nhất một đơn trong năm',
+          categories: check.map(function (row) { return String(row.decile); }),
+          xTitle: 'Nhóm',
+          tooltipTitle: function (value) { return 'Nhóm ' + value; },
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [{ name: 'Tỷ lệ mua lại', color: 'series-1', values: check.map(function (row) { return row.buyer_rate * 100; }) }]
+        },
+        {
+          id: 'priority-plan',
+          type: 'bar',
+          wide: true,
+          valueLabels: true,
+          title: 'Kế hoạch ' + nextYear + ': doanh thu dự kiến từ khách cũ theo nhóm',
+          subtitle: 'Xếp hạng bằng dữ liệu đến ' + fmt.shortDate(data.meta.history_end),
+          categories: groups,
+          xTitle: 'Nhóm',
+          valueFormat: compact,
+          series: [{ name: 'Doanh thu dự kiến', color: 'series-1', values: pluck(plan, 'expected_revenue') }],
+          table: {
+            columns: ['Nhóm', 'Số khách', 'Khả năng mua lại', 'Khách mua lại dự kiến', 'Doanh thu dự kiến', 'Tỷ trọng', 'Việc nên làm'],
+            rows: plan.map(function (row) {
+              return [
+                groupName(row.decile), fmt.number(row.customers), fmt.percent(row.buy_probability * 100),
+                fmt.number(row.expected_buyers), fmt.compact(row.expected_revenue, 1),
+                fmt.percent(row.revenue_share * 100), CUSTOMER_ACTIONS[row.action] || row.action
+              ];
+            })
+          }
+        }
+      ],
+      extra: function (container) {
+        container.appendChild(RF.tools.section('Áp dụng cho dữ liệu của bạn', 'priority-apply', null, [
+          html('div', { className: 'card panel apply-panel' }, [
+            html('p', { className: 'apply-text', text: 'Lập danh sách khách theo 10 nhóm từ tệp đơn hàng của doanh nghiệp, kèm kiểm chứng trên chính dữ liệu đó.' }),
+            html('a', { className: 'button', href: '#customer-tool', text: 'Mở công cụ Xếp hạng khách' })
+          ])
+        ]));
+      }
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Ứng dụng 2 — Mã hàng ưu tiên                                        */
+  /* ------------------------------------------------------------------ */
+
+  var PATTERNS = ['smooth', 'erratic', 'intermittent', 'lumpy'];
+  var PATTERN_LABELS = {
+    smooth: 'Bán đều',
+    erratic: 'Dao động mạnh',
+    intermittent: 'Ngắt quãng',
+    lumpy: 'Ngắt quãng, dao động mạnh'
+  };
+  var PATTERN_SHORT = { smooth: 'Đều', erratic: 'Dao động', intermittent: 'Ngắt quãng', lumpy: 'Ngắt quãng + dao động' };
+
+  function skuAction(abc, pattern) {
+    if (abc === 'A') return pattern === 'smooth' || pattern === 'erratic' ? 'Giữ đủ hàng, đặt định kỳ theo dự báo' : 'Giữ tồn nhỏ, đặt theo đơn thực tế';
+    if (abc === 'B') return 'Theo dõi hằng tháng';
+    return 'Hạn chế nhập thêm';
+  }
+
+  function skuRows(skus) {
+    return skus.rank.map(function (rank, i) {
+      return {
+        rank: rank, id: skus.product_id[i], name: skus.product_name[i], category: skus.category[i],
+        size: skus.size[i], color: skus.color[i], abc: skus.abc[i], pattern: skus.pattern[i],
+        revenue: skus.revenue[i], share: skus.revenue_share[i], weeks: skus.selling_weeks[i],
+        stockout: skus.stockout_days[i]
+      };
+    });
+  }
+
+  function skuList(container, rows, year) {
+    var state = { abc: 'A' };
+    var body = html('div', { className: 'sku-list' });
+    var columns = ['Hạng', 'Sản phẩm', 'Nhóm', 'Nhịp bán', 'Doanh thu ' + year, 'Tỷ trọng', 'Ngày hết hàng', 'Việc nên làm'];
+    function picked() {
+      return rows.filter(function (row) { return state.abc === 'all' || row.abc === state.abc; });
+    }
+    function draw() {
+      var list = picked();
+      var shown = list.slice(0, 50);
+      body.replaceChildren(
+        RF.tools.dataTable('Danh sách mã', columns, shown.map(function (row) {
+          return [
+            String(row.rank), row.name + ' · ' + row.size + ' · ' + row.color, row.abc,
+            PATTERN_LABELS[row.pattern] || row.pattern, fmt.compact(row.revenue, 1), fmt.percent(row.share, 2),
+            row.stockout === null ? '–' : fmt.number(row.stockout), skuAction(row.abc, row.pattern)
+          ];
+        })),
+        html('p', { className: 'panel-note', text: list.length > shown.length ? 'Hiện ' + shown.length + '/' + list.length + ' mã · tải CSV để có đủ' : list.length + ' mã' })
+      );
+    }
+    var filter = RF.tools.segmented('Nhóm', 'sku-abc', [
+      { value: 'A', label: 'Nhóm A' },
+      { value: 'B', label: 'Nhóm B' },
+      { value: 'C', label: 'Nhóm C' },
+      { value: 'all', label: 'Tất cả' }
+    ], state.abc, function (value) { state.abc = value; draw(); });
+    var download = RF.tools.button('Tải danh sách (CSV)', 'download', function () {
+      var list = picked();
+      RF.tools.downloadCsv('ma-hang-uu-tien-' + (year + 1) + (state.abc === 'all' ? '' : '-nhom-' + state.abc.toLowerCase()) + '.csv',
+        ['Hạng', 'Mã', 'Sản phẩm', 'Cỡ', 'Màu', 'Danh mục', 'Nhóm', 'Nhịp bán', 'Doanh thu ' + year, 'Tỷ trọng (%)', 'Số tuần có bán', 'Ngày hết hàng ' + year, 'Việc nên làm'],
+        list.map(function (row) {
+          return [row.rank, row.id, row.name, row.size, row.color, row.category, row.abc, PATTERN_LABELS[row.pattern] || row.pattern,
+            RF.tools.rawNumber(row.revenue), RF.tools.rawNumber(row.share), row.weeks, row.stockout === null ? '' : row.stockout,
+            skuAction(row.abc, row.pattern)];
+        }));
+    });
+    container.appendChild(RF.tools.section('Danh sách mã cho năm ' + (year + 1), 'assortment-list', null, [
+      html('div', { className: 'card panel' }, [
+        html('div', { className: 'list-toolbar' }, [filter, download]),
+        body
+      ])
+    ]));
+    draw();
+  }
+
+  function assortmentPage(data) {
+    var a = data.assortment;
+    var rows = skuRows(a.skus);
+    var persistence = a.persistence;
+    var latest = persistence[persistence.length - 1];
+    var year = latest.next_year;
+    var stock = {};
+    a.stockouts.forEach(function (row) { stock[row.abc] = row; });
+    var byPattern = {};
+    a.forecastability.filter(function (row) { return row.by === 'pattern'; }).forEach(function (row) { byPattern[row.group] = row; });
+    var aRows = rows.filter(function (row) { return row.abc === 'A'; });
+    var top = rows.slice(0, 15);
+    var classes = ['A', 'B', 'C'];
+    var counts = classes.map(function (abc) {
+      return PATTERNS.map(function (pattern) {
+        return rows.filter(function (row) { return row.abc === abc && row.pattern === pattern; }).length;
+      });
+    });
+    var others = PATTERNS.slice(1).map(function (key) { return byPattern[key] ? byPattern[key].wape * 100 : null; })
+      .filter(function (value) { return value !== null; });
+
+    return {
+      kpis: [
+        {
+          label: 'Mã nhóm A năm ' + year,
+          term: 'abc',
+          value: fmt.number(aRows.length),
+          note: fmt.percent(aRows.length / rows.length * 100) + ' số mã có bán · 80% doanh thu'
+        },
+        {
+          label: 'Nhóm A năm trước giữ được',
+          value: fmt.percent(latest.next_year_share * 100),
+          note: 'doanh thu ' + year + ' · ' + persistence.length + ' năm thử: ' +
+            fmt.percent(Math.min.apply(null, pluck(persistence, 'next_year_share')) * 100) + '–' +
+            fmt.percent(Math.max.apply(null, pluck(persistence, 'next_year_share')) * 100)
+        },
+        {
+          label: 'Ngày hết hàng mỗi mã nhóm A',
+          term: 'stockout',
+          value: fmt.number(stock.A.stockout_days, 1) + ' ngày',
+          note: 'Nhóm C: ' + fmt.number(stock.C.stockout_days, 1) + ' ngày · năm ' + year
+        },
+        {
+          label: 'Lệch dự báo mã bán đều',
+          term: 'demand_pattern',
+          value: fmt.percent(byPattern.smooth.wape * 100),
+          note: 'Mã ngắt quãng, dao động: ' + fmt.percent(Math.min.apply(null, others)) + '–' + fmt.percent(Math.max.apply(null, others))
+        }
+      ],
+      charts: [
+        {
+          id: 'assortment-persistence',
+          term: 'abc',
+          type: 'bar',
+          wide: true,
+          title: 'Kiểm chứng ' + persistence.length + ' năm: nhóm A năm trước tạo bao nhiêu doanh thu năm sau',
+          subtitle: 'Nhóm A chọn theo doanh thu năm trước; so với phần số mã của nhóm đó',
+          categories: persistence.map(function (row) { return row.year + '→' + row.next_year; }),
+          xTitle: 'Năm',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [
+            { name: '% doanh thu năm sau', color: 'series-1', values: persistence.map(function (row) { return row.next_year_share * 100; }) },
+            { name: '% số mã', color: 'series-2', values: persistence.map(function (row) { return row.a_sku_share * 100; }) }
+          ]
+        },
+        {
+          id: 'assortment-stockouts',
+          term: 'stockout',
+          type: 'bar',
+          valueLabels: true,
+          title: 'Số ngày hết hàng năm ' + year + ' theo nhóm',
+          subtitle: 'Trung bình mỗi mã, cộng 12 lần kiểm kê cuối tháng',
+          categories: a.stockouts.map(function (row) { return 'Nhóm ' + row.abc; }),
+          xTitle: 'Nhóm',
+          valueFormat: function (value) { return fmt.number(value, 1) + ' ngày'; },
+          series: [{ name: 'Ngày hết hàng', color: 'series-1', values: pluck(a.stockouts, 'stockout_days') }]
+        },
+        {
+          id: 'assortment-forecastability',
+          term: 'demand_pattern',
+          type: 'bar',
+          horizontal: true,
+          valueLabels: true,
+          title: 'Sai lệch dự báo năm ' + year + ' theo nhịp bán',
+          subtitle: 'Dự báo = trung bình tháng năm trước; |thực tế − dự báo| / thực tế',
+          categories: PATTERNS.filter(function (key) { return byPattern[key]; }).map(function (key) { return PATTERN_LABELS[key]; }),
+          xTitle: 'Nhịp bán',
+          valueFormat: percent,
+          tickFormat: percentTick,
+          series: [{ name: 'Sai lệch', color: 'series-1', values: PATTERNS.filter(function (key) { return byPattern[key]; }).map(function (key) { return byPattern[key].wape * 100; }) }]
+        },
+        {
+          id: 'assortment-matrix',
+          term: 'demand_pattern',
+          type: 'heatmap',
+          wide: true,
+          title: 'Số mã theo nhóm và nhịp bán, năm ' + year,
+          subtitle: 'Nhịp bán đo theo tuần',
+          rows: classes.map(function (abc) { return 'Nhóm ' + abc; }),
+          cols: PATTERNS.map(function (key) { return PATTERN_SHORT[key]; }),
+          values: counts,
+          rowTitle: 'Nhóm',
+          colTitle: 'nhịp bán',
+          valueName: 'số mã',
+          valueFormat: whole,
+          showValues: true,
+          cellHeight: 44
+        },
+        {
+          id: 'assortment-top',
+          term: 'abc',
+          type: 'bar',
+          horizontal: true,
+          wide: true,
+          valueLabels: true,
+          title: top.length + ' mã tạo doanh thu cao nhất năm ' + year,
+          subtitle: 'Kèm nhịp bán và số ngày hết hàng trong bảng số liệu',
+          categories: top.map(function (row) { return row.name + ' · ' + row.size + ' · ' + row.color; }),
+          valueFormat: compact1,
+          series: [{ name: 'Doanh thu', color: 'series-1', values: pluck(top, 'revenue') }],
+          table: {
+            columns: ['Sản phẩm', 'Danh mục', 'Nhịp bán', 'Doanh thu', 'Tỷ trọng', 'Ngày hết hàng'],
+            rows: top.map(function (row) {
+              return [row.name + ' · ' + row.size + ' · ' + row.color, row.category, PATTERN_LABELS[row.pattern],
+                fmt.compact(row.revenue, 1), fmt.percent(row.share, 2), row.stockout === null ? '–' : fmt.number(row.stockout)];
+            })
+          }
+        }
+      ],
+      extra: function (container) { skuList(container, rows, year); }
+    };
+  }
+
+  /* ------------------------------------------------------------------ */
 
   RF.pages = [
     {
@@ -1177,6 +1519,38 @@
       defaults: { target: 'Revenue', interval: '80' },
       filters: forecastFilters,
       build: forecastPage
+    },
+    {
+      id: 'priority',
+      nav: 'Khách ưu tiên',
+      icon: 'target',
+      group: 'Ứng dụng',
+      title: 'Năm tới nên chăm sóc khách nào trước?',
+      build: priorityPage,
+      caveats: function (data) {
+        var backtest = data.priority.backtest;
+        var worst = backtest.reduce(function (a, b) { return (b.rule_revenue_error || 0) > (a.rule_revenue_error || 0) ? b : a; });
+        return [
+          'Số dự kiến lấy kết quả năm vừa qua của từng nhóm. Năm có biến động lớn thì lệch nhiều: năm ' + worst.year + ' lệch ' + fmt.percent(worst.rule_revenue_error * 100, 1, true) + '.',
+          'Trang chỉ tính khách đã từng mua. Khách mới thường tạo ' + fmt.percent((1 - backtest[backtest.length - 1].existing_share) * 100) + ' doanh thu mỗi năm và không nằm trong các nhóm.',
+          'Khả năng mua lại là tỷ lệ của cả nhóm, không phải của từng người. Dùng để chia việc và ngân sách, không dùng để đánh giá riêng một khách.'
+        ];
+      }
+    },
+    {
+      id: 'assortment',
+      nav: 'Mã hàng ưu tiên',
+      icon: 'tag',
+      group: 'Ứng dụng',
+      title: 'Năm tới nên giữ hàng cho mã nào trước?',
+      build: assortmentPage,
+      caveats: function () {
+        return [
+          'Nhóm A, B, C xếp theo doanh thu, chưa tính lãi gộp hay chi phí giữ hàng. Một mã doanh thu cao vẫn có thể lỗ.',
+          'Ngày hết hàng lấy từ kiểm kê cuối tháng của dữ liệu gốc, không có số theo ngày.',
+          'Sai lệch dự báo đo bằng cách dự báo đơn giản nhất (trung bình tháng năm trước), để so các nhịp bán với nhau; dự báo của trang Dự báo là cho tổng doanh thu, không cho từng mã.'
+        ];
+      }
     }
   ];
 })(window);

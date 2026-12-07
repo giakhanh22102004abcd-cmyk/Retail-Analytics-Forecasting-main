@@ -18,7 +18,7 @@ trước ghi ra, nên có thể chạy lại riêng một giai đoạn.
         ▼                               ▼
  ┌──────────────┐                ┌──────────────┐
  │ 2. analytics │                │ 3. forecast  │  đặc trưng lịch → backtest 3 fold
- │ 32 bảng mart │                │              │  → ensemble → dự báo 548 ngày → SHAP
+ │ 40 bảng mart │                │              │  → ensemble → dự báo 548 ngày → SHAP
  └──────┬───────┘                └──────┬───────┘
         │ data/processed/               │ outputs/backtest | forecast | explain
         └───────────────┬───────────────┘
@@ -38,7 +38,7 @@ dashboard; nó tồn tại để cùng một câu hỏi được trả lời b�
 | Lệnh | Việc làm | Đầu ra |
 |---|---|---|
 | `validate` | Đọc và kiểm định `sales.csv`, `sample_submission.csv` | Báo cáo trên màn hình |
-| `analytics` | 13 bảng thô → 32 bảng mart theo năm góc nhìn | `data/processed/*.csv`, `kpis.json` |
+| `analytics` | 13 bảng thô → 40 bảng mart theo năm góc nhìn | `data/processed/*.csv`, `kpis.json` |
 | `forecast` | Backtest (baseline + ba mô hình) → ensemble → dự báo kèm khoảng → giải thích | `outputs/backtest/`, `outputs/forecast/`, `outputs/explain/` |
 | `dashboard` | Đóng gói dữ liệu cho giao diện web | `web/data/dashboard-data.js` |
 | `run` | Cả bốn giai đoạn theo thứ tự | Tất cả ở trên |
@@ -60,7 +60,7 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 ├── .github/workflows/          # CI (lint + test) và triển khai dashboard lên GitHub Pages
 ├── data/
 │   ├── raw/                    # dữ liệu gốc (chỉ đọc; không kèm trong kho mã, xem data/README.md)
-│   └── processed/              # 32 bảng mart + kpis.json (sinh ra; kho mã kèm 31 bảng)
+│   └── processed/              # 40 bảng mart + kpis.json (sinh ra; kho mã kèm 38 bảng)
 ├── src/retail_forecasting/     # mã nguồn
 │   ├── config.py               # đường dẫn, fold, lịch Tết/lễ/khuyến mãi, siêu tham số
 │   ├── data/                   # đọc và kiểm định dữ liệu
@@ -71,7 +71,7 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 │   ├── forecasting.py          # huấn luyện lại và dự báo cuối
 │   ├── explain.py              # gain và SHAP theo nhóm đặc trưng
 │   ├── artifacts.py            # đọc/ghi bộ kết quả dự báo
-│   ├── analytics/              # bảng fact và mart theo năm góc nhìn
+│   ├── analytics/              # bảng fact và mart theo năm góc nhìn; customer_value.py, assortment.py
 │   ├── sql.py                  # nạp dữ liệu thô vào SQLite và chạy các truy vấn trong sql/
 │   ├── reporting/              # nhận định, gói dữ liệu dashboard, biểu đồ notebook
 │   ├── pipeline.py             # điều phối bốn giai đoạn
@@ -87,10 +87,11 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 ├── web/                        # dashboard tĩnh
 │   ├── index.html
 │   ├── assets/css/styles.css
-│   ├── assets/js/              # format.js → icons.js → glossary.js → charts.js → pages.js → app.js
+│   ├── assets/js/              # format.js → icons.js → glossary.js → charts.js → pages.js →
+│   │                           # forecast-core.js → customer-core.js → tools.js → app.js
 │   └── data/dashboard-data.js  # sinh ra bởi giai đoạn dashboard
 ├── notebooks/retail_analytics_report.ipynb
-├── tests/                      # 120 test
+├── tests/                      # 123 test
 └── docs/                       # bộ tài liệu này
 ```
 
@@ -108,7 +109,7 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 | `ensemble` | Tìm trọng số và hệ số hiệu chỉnh | `optimize_blend`, `median_ratio_calibration`, `apply_blend` |
 | `forecasting` | Huấn luyện lại trên toàn bộ lịch sử, dự báo 548 ngày | `fit_predict_submission` → `ForecastResult` |
 | `explain` | Mô hình dựa vào nhóm đặc trưng nào | `explain_models`, `grouped_shap_importance` |
-| `analytics` | Bảng fact dùng chung và mart theo góc nhìn | `build_marts` → `AnalyticsMarts` |
+| `analytics` | Bảng fact dùng chung và mart theo góc nhìn; khách ưu tiên (`customer_value.py`) và mã hàng ưu tiên (`assortment.py`) kèm kiểm chứng ngoài mẫu | `build_marts` → `AnalyticsMarts`; `customer_value.backtest`, `customer_value.priority`, `assortment.classify`, `assortment.persistence` |
 | `sql` | Trả lời lại các câu hỏi chính bằng SQL để đối chiếu với `analytics` | `build_database`, `load_queries`, `run_queries` |
 | `reporting` | Biến số liệu thành nội dung trình bày | `build_insights`, `build_payload`, `figures`, `DESIGN_PRINCIPLES` |
 | `pipeline`, `cli` | Điều phối và giao diện dòng lệnh | `run_pipeline`, `run_sql`, `main` |
@@ -121,21 +122,21 @@ Hai bảng *fact* được dựng một lần rồi dùng chung cho mọi góc n
   vốn và lợi nhuận gộp của từng dòng.
 - **Fact đơn hàng** — mỗi đơn một dòng, kèm giá trị thanh toán, tỷ lệ giảm giá và cờ khuyến mãi.
 
-Từ đó sinh ra 32 bảng mart, mỗi bảng trả lời một câu hỏi cụ thể và được ghi ra `data/processed/`
+Từ đó sinh ra 40 bảng mart, mỗi bảng trả lời một câu hỏi cụ thể và được ghi ra `data/processed/`
 để tra cứu. Dashboard dùng phần lớn trong số đó cho biểu đồ, KPI và nhận định; số còn lại là bảng
 trung gian hoặc bảng phụ để đối chiếu (ví dụ lưu lượng web theo tháng, thời gian giao theo nhóm):
 
 | Góc nhìn | Số mart | Ví dụ |
 |---|---:|---|
 | Doanh thu | 7 | `revenue_annual`, `revenue_monthly`, `revenue_category_share`, `seasonality_month` |
-| Khách hàng | 5 | `customer_segments` (RFM), `customer_cohort_by_year`, `customer_activity_by_year` |
-| Sản phẩm | 5 | `product_category_performance`, `product_ranking`, `product_return_matrix` |
+| Khách hàng | 9 | `customer_segments` (RFM), `customer_cohort_by_year`, `customer_priority_backtest`, `customer_priority_plan` |
+| Sản phẩm | 9 | `product_category_performance`, `product_ranking`, `product_abc_persistence`, `product_sku_plan` |
 | Marketing | 7 | `marketing_promo_margin_by_year`, `marketing_promo_campaigns`, `marketing_conversion_by_year` |
 | Vận hành | 8 | `operations_delivery_by_region`, `operations_inventory_by_year`, `operations_stockout_impact` |
 
 ## 3.5 Tầng trình bày
 
-Dashboard là một trang tĩnh: sáu tệp JavaScript thuần và một tệp CSS, **không dùng thư viện ngoài
+Dashboard là một trang tĩnh: chín tệp JavaScript thuần và một tệp CSS, **không dùng thư viện ngoài
 hay CDN**, nên mở được bằng cách nhấp đúp `web/index.html`, không cần máy chủ hay kết nối mạng (phông
 Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì dùng phông hệ thống).
 
@@ -145,10 +146,11 @@ Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì d�
 | `assets/js/format.js` | Định dạng số, tiền, phần trăm, ngày theo kiểu Việt Nam |
 | `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải bật/tắt chuỗi, bảng số liệu và tải CSV |
 | `assets/js/icons.js` | Bộ biểu tượng SVG nội tuyến cho thanh bên, nút và cấp độ nhận định |
-| `assets/js/glossary.js` | 26 thuật ngữ chia năm nhóm, dùng cho nút ⓘ |
-| `assets/js/pages.js` | Khai báo bảy trang: KPI, điểm chính, biểu đồ và lưu ý của trang Tóm tắt và sáu trang phân tích, dự báo |
+| `assets/js/glossary.js` | 29 thuật ngữ chia năm nhóm, dùng cho nút ⓘ |
+| `assets/js/pages.js` | Khai báo chín trang: KPI, điểm chính, biểu đồ và lưu ý của trang Tóm tắt, sáu trang phân tích, dự báo và hai trang ứng dụng (khách ưu tiên, mã hàng ưu tiên, có danh sách mã lọc và tải CSV được) |
 | `assets/js/forecast-core.js` | Lõi tính chạy trong trình duyệt: đọc CSV (dấu phân cách, số và ngày kiểu Việt Nam), kiểm tra dữ liệu, mô hình lịch rút gọn trộn với số năm trước, thử dự báo lại năm cuối, dự báo kèm khoảng; sai lệch theo tháng cho kịch bản kế hoạch |
-| `assets/js/tools.js` | Hai trang công cụ: *Lập kế hoạch* và *Dự báo dữ liệu riêng* (biểu mẫu, kiểm tra tệp, kết quả, tải CSV) |
+| `assets/js/customer-core.js` | Lõi tính của công cụ xếp hạng khách: đoán cột (mã khách, ngày, số tiền, trạng thái), bỏ đơn huỷ, gộp đơn cùng ngày, điểm RFM cộng hạng, 10 nhóm, kiểm chứng trên 12 tháng cuối, thử lại số dự kiến; cùng cách tính với `analytics/customer_value.py` |
+| `assets/js/tools.js` | Ba trang công cụ: *Lập kế hoạch*, *Dự báo dữ liệu riêng* và *Xếp hạng khách* (biểu mẫu, kiểm tra tệp, kết quả, tải CSV) |
 | `assets/js/app.js` | Khung ứng dụng: thanh bên (ngăn kéo trên điện thoại), tìm kiếm, định tuyến `#trang/neo`, bộ lọc, hộp giải thích thuật ngữ, giao diện sáng/tối, vẽ lại khi đổi kích thước |
 
 Nhận định (phần chữ) được sinh trong Python (`reporting/insights.py`) từ chính số liệu của mart, nên
@@ -171,7 +173,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 
 ## 3.7 Kiểm thử
 
-120 test trong `tests/`, chia theo tầng:
+123 test trong `tests/`, chia theo tầng:
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -184,7 +186,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 | `test_reporting.py` | Định dạng số, nhãn, tài liệu tham khảo có nguồn và khớp với `docs/06`, gói dữ liệu là JSON hợp lệ |
 | `test_figures.py` | Mỗi biểu đồ của notebook vẽ được và giữ đúng màu theo thực thể |
 | `test_cli.py` | Mã thoát 0 / 1 / 2 cho từng tình huống |
-| `test_web_tools.py` | Chạy `forecast-core.js` bằng Node: đọc CSV kiểu Việt Nam, dự báo có cận đúng thứ tự và sát hơn số năm trước trên chuỗi tự sinh, tệp quá ngắn bị từ chối kèm lý do, kịch bản theo thứ tự; khoá thuật ngữ không trùng và mọi thuật ngữ trang dùng đều có định nghĩa (bỏ qua nếu máy không có Node) |
+| `test_web_tools.py` | Chạy `forecast-core.js` bằng Node: đọc CSV kiểu Việt Nam, dự báo có cận đúng thứ tự và sát hơn số năm trước trên chuỗi tự sinh, tệp quá ngắn bị từ chối kèm lý do, kịch bản theo thứ tự; khoá thuật ngữ không trùng và mọi thuật ngữ trang dùng đều có định nghĩa; `customer-core.js` cho đúng từng nhóm khách, tỷ lệ mua lại và phần doanh thu như `customer_value.py` trên đơn hàng tự sinh, tệp dưới 2 năm chỉ xếp hạng (bỏ qua nếu máy không có Node) |
 
 Các test cần dữ liệu thật được đánh dấu `data` và tự bỏ qua nếu thiếu `data/raw`.
 

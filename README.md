@@ -6,7 +6,7 @@
 
 [Bài viết đầy đủ trên Notion](https://www.notion.so/42dadf769ce081838bd7fa31f55e2b75) · [Hồ sơ tác giả](https://github.com/giakhanh22102004abcd-cmyk) · Vai trò: **Trưởng nhóm**
 
-| **548** | **−23%** | **0,73–0,80** | **120** |
+| **548** | **−23%** | **0,73–0,80** | **123** |
 |:---:|:---:|:---:|:---:|
 | ngày được dự báo | sai số so với mốc | R² doanh thu | bài kiểm thử |
 
@@ -15,6 +15,7 @@
 ## Tóm tắt
 
 Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 triệu dòng, 646.945 đơn hàng) và dự báo doanh thu, giá vốn theo ngày cho 548 ngày. Mô hình là ensemble ba mô hình (Ridge, LightGBM, mô hình mùa vụ–lịch) trên 80 đặc trưng lịch biết trước, kiểm định theo thời gian trên ba fold và luôn được chấm cạnh baseline "cùng ngày năm trước". Ensemble có hiệu chỉnh giảm MAE doanh thu 23–24% so với baseline, R² 0,73–0,80.
+Hai phân tích ứng dụng có kiểm chứng ngoài mẫu: xếp hạng khách theo RFM (10% khách đầu bảng mang lại 30,1–34,1% doanh thu khách cũ của năm sau, đúng ở cả 7 năm thử 2016–2022) và phân nhóm mã hàng ABC theo nhịp bán (nhóm A của một năm giữ 66,6–75,0% doanh thu năm sau trong 9 năm thử).
 
 ## 1. Giới thiệu
 
@@ -22,10 +23,10 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 
 **Mục tiêu.**
 
-1. 32 bảng phân tích theo 5 góc nhìn kinh doanh.
+1. 40 bảng phân tích theo 5 góc nhìn kinh doanh, kèm hai phân tích ứng dụng (khách ưu tiên, mã hàng ưu tiên).
 2. 8 câu hỏi viết lại bằng SQL, khớp với pandas.
 3. Dự báo 548 ngày, luôn so với baseline, không rò rỉ dữ liệu.
-4. Dashboard 9 trang chạy offline, chỉ trình bày kết quả, có hai công cụ dùng thật: lập kế hoạch nhập hàng và dự báo từ tệp CSV của doanh nghiệp.
+4. Dashboard 12 trang chạy offline, chỉ trình bày kết quả, có ba công cụ dùng thật: lập kế hoạch nhập hàng, dự báo từ tệp CSV doanh thu và xếp hạng khách từ tệp đơn hàng của doanh nghiệp.
 
 ## 2. Phương pháp và kiến trúc
 
@@ -33,6 +34,8 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 - **Mô hình:** Ridge (mỏ neo xu hướng), LightGBM (tương tác phi tuyến), mô hình mùa vụ–lịch (hình dạng năm).
 - **Ensemble:** trộn có trọng số rồi hiệu chỉnh mức; trọng số chọn theo leave-one-fold-out.
 - **Kiểm định:** 3 fold theo thời gian (2021, 2022, cửa sổ 12 tháng lệch pha), khoảng dự báo 80% và 95%.
+- **Khách ưu tiên:** điểm RFM cộng hạng phần trăm, chia 10 nhóm (Fader, Hardie & Lee, 2005, *Journal of Marketing Research*); kiểm chứng mỗi năm 2016–2022 bằng dữ liệu trước năm đó, so với chọn ngẫu nhiên, chọn theo lần mua gần nhất và BG/NBD + Gamma–Gamma (Fader, Hardie & Lee, 2005, *Marketing Science*; Fader & Hardie, 2013).
+- **Mã hàng ưu tiên:** ABC theo doanh thu và nhịp bán theo tuần (ADI 1,32 · CV² 0,49, Syntetos, Boylan & Croston, 2005); ABC chỉ dùng để chọn chỗ chú ý trước, không đặt mức phục vụ chung cho cả nhóm (Teunter, Babai & Syntetos, 2010).
 
 ## 3. Kết quả
 
@@ -42,6 +45,8 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 | R² doanh thu | 0,73 / 0,80 / 0,77 |
 | MAE giá vốn so với baseline | −25,9% / −18,1% / −17,3% |
 | Độ phủ khoảng 80% | 77–82% số ngày thực tế |
+| 10% khách đầu bảng (RFM), 7 năm thử | 30,1–34,1% doanh thu khách cũ năm sau, gấp 3,0–3,4 lần chọn ngẫu nhiên |
+| Nhóm A năm trước, 9 năm thử | 66,6–75,0% doanh thu năm sau từ 17,8–25,8% số mã |
 
 ## 4. Giới hạn và hướng tiếp theo
 
@@ -50,6 +55,8 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 - Chỉ dùng đặc trưng lịch, không phản ứng với cú sốc ngoài lịch.
 - Mức dự báo nhạy với cách chọn cấu hình (chênh khoảng 6%).
 - Ba fold cùng nằm trong 2021–2022.
+- Số dự kiến theo nhóm khách lấy kết quả năm trước của nhóm đó: lệch +2,5% (2021), −10,0% (2022), +69,0% ở năm gãy 2019; với tệp đơn hàng ngắn (3 năm) số này dễ cao hơn thực tế.
+- Xếp hạng khách và nhóm mã chọn đúng chỗ cần chú ý, nhưng chưa đo được hiệu quả của việc chăm sóc hay giữ hàng (cần thử nghiệm có nhóm đối chứng).
 
 **Hướng tiếp theo.**
 
@@ -64,6 +71,11 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 3. Ke G. et al. (2017). [*LightGBM: A Highly Efficient Gradient Boosting Decision Tree.*](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) NeurIPS.
 4. Hoerl A. E., Kennard R. W. (1970). [*Ridge Regression: Biased Estimation for Nonorthogonal Problems.*](https://doi.org/10.1080/00401706.1970.10488634) Technometrics 12(1), 55–67.
 5. Lundberg S. M., Lee S.-I. (2017). [*A Unified Approach to Interpreting Model Predictions.*](https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html) NeurIPS.
+6. Fader P. S., Hardie B. G. S., Lee K. L. (2005). [*"Counting Your Customers" the Easy Way: An Alternative to the Pareto/NBD Model.*](https://doi.org/10.1287/mksc.1040.0098) Marketing Science 24(2), 275–284.
+7. Fader P. S., Hardie B. G. S., Lee K. L. (2005). [*RFM and CLV: Using Iso-Value Curves for Customer Base Analysis.*](https://doi.org/10.1509/jmkr.2005.42.4.415) Journal of Marketing Research 42(4), 415–430.
+8. Fader P. S., Hardie B. G. S. (2013). [*The Gamma-Gamma Model of Monetary Value.*](https://www.brucehardie.com/notes/025/gamma_gamma.pdf) Ghi chú kỹ thuật.
+9. Syntetos A. A., Boylan J. E., Croston J. D. (2005). [*On the categorization of demand patterns.*](https://doi.org/10.1057/palgrave.jors.2601841) Journal of the Operational Research Society 56(5), 495–503.
+10. Teunter R. H., Babai M. Z., Syntetos A. A. (2010). [*ABC Classification: Service Levels and Inventory Costs.*](https://doi.org/10.1111/j.1937-5956.2009.01098.x) Production and Operations Management 19(3), 343–352.
 
 Phương pháp chi tiết: [docs/04-phuong-phap-du-bao.md](docs/04-phuong-phap-du-bao.md) · Kết quả và giới hạn: [docs/05-ket-qua.md](docs/05-ket-qua.md).
 
@@ -85,15 +97,16 @@ tử tại Việt Nam, từ dữ liệu vận hành giai đoạn 04/07/2012 – 
 
 Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 
-1. **Phân tích kinh doanh** — 13 bảng dữ liệu thô được tổng hợp thành 32 bảng phân tích theo năm góc
-   nhìn: doanh thu, khách hàng, sản phẩm, marketing, vận hành.
+1. **Phân tích kinh doanh** — 13 bảng dữ liệu thô được tổng hợp thành 40 bảng phân tích theo năm góc
+   nhìn: doanh thu, khách hàng, sản phẩm, marketing, vận hành; trong đó có hai phân tích ứng dụng
+   kiểm chứng ngoài mẫu (khách ưu tiên, mã hàng ưu tiên).
 2. **Lớp SQL đối chiếu** — tám câu hỏi chính được viết lại bằng SQL thuần (CTE, hàm cửa sổ, CTE đệ
    quy); kết quả phải khớp với phần pandas tới sai số làm tròn.
 3. **Dự báo** — `Revenue` và `COGS` theo ngày cho 548 ngày (01/01/2023 – 01/07/2024) bằng ensemble
    ba mô hình trên đặc trưng lịch, so với baseline, kiểm định theo thời gian, kèm khoảng dự báo và
    giải thích mô hình.
-4. **Dashboard** — báo cáo web tương tác chín trang chỉ trình bày kết quả, mở trực tiếp bằng trình duyệt, không cần máy chủ;
-   có hai trang công cụ để doanh nghiệp dùng ngay (xem mục *Dashboard*).
+4. **Dashboard** — báo cáo web tương tác 12 trang chỉ trình bày kết quả, mở trực tiếp bằng trình duyệt, không cần máy chủ;
+   có ba trang công cụ để doanh nghiệp dùng ngay trên dữ liệu của mình (xem mục *Dashboard*).
 
 ### Kết quả chính
 
@@ -107,6 +120,8 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 | Dự báo năm 2023 | Doanh thu khoảng 1,14 tỷ, gần như đi ngang so với 2022 (−2,8%) |
 | Mô hình so với cách làm đơn giản | MAE thấp hơn baseline "cùng ngày năm trước" 17–26% trên cả ba fold (doanh thu: MAE 542–644 nghìn/ngày, R² 0,73–0,80) |
 | Độ tin cậy của khoảng dự báo | Khoảng 80% chứa 77–82% số ngày thực tế, khoảng 95% chứa 91–97% (đo trên fold giữ lại) |
+| Nên chăm sóc khách nào trước | Xếp khách bằng dữ liệu đến hết năm trước: 10% đầu bảng mang lại 30,1–34,1% doanh thu khách cũ năm sau (7/7 năm thử), chọn theo lần mua gần nhất chỉ được 19,7–21,6%; nhóm 1 mua lại 64,8%, nhóm 10 5,9% (2022) |
+| Nên giữ hàng cho mã nào trước | 131 mã nhóm A (18,0% số mã) tạo 80% doanh thu 2022; nhóm A năm trước giữ 66,6–75,0% doanh thu năm sau; mã nhóm A hết hàng trung bình 13,2 ngày/năm, gấp 2,8 lần nhóm C |
 
 Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05-ket-qua.md).
 
@@ -123,7 +138,7 @@ Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05
 - **Ghi lại cả giới hạn và thử nghiệm không thành.** Mô hình giỏi về hình dạng mùa vụ nhưng không
   đoán được mức của cả năm; xem [docs/04](docs/04-phuong-phap-du-bao.md), mục 4.11–4.12 và
   [docs/05](docs/05-ket-qua.md), mục B.3.
-- **120 test tự động.** Lint và 82 test không cần dữ liệu thô chạy trên GitHub Actions ở mỗi lần
+- **123 test tự động.** Lint và 85 test không cần dữ liệu thô chạy trên GitHub Actions ở mỗi lần
   push lên nhánh `main` và mỗi pull request; 38 test còn lại đối chiếu với dữ liệu thật và chạy
   trên máy có `data/raw/`.
 
@@ -173,7 +188,7 @@ data/raw ──► validate ──┬──► analytics ──► data/processe
 | Lệnh | Việc làm | Đầu ra |
 |---|---|---|
 | `validate` | Kiểm định dữ liệu thô, dừng ngay nếu sai | Báo cáo trên màn hình |
-| `analytics` | Dựng 32 bảng phân tích và bộ KPI | `data/processed/` |
+| `analytics` | Dựng 40 bảng phân tích và bộ KPI | `data/processed/` |
 | `forecast` | Backtest ba fold (baseline + ba mô hình) → ensemble → dự báo 548 ngày kèm khoảng → giải thích | `outputs/backtest/`, `outputs/forecast/`, `outputs/explain/` |
 | `dashboard` | Đóng gói dữ liệu cho giao diện web | `web/data/dashboard-data.js` |
 | `run` | Bốn giai đoạn trên theo thứ tự | Tất cả ở trên |
@@ -192,7 +207,7 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 .
 ├── data/
 │   ├── raw/                    Dữ liệu gốc — chỉ đọc; không kèm trong kho mã (xem data/README.md)
-│   └── processed/              32 bảng phân tích + kpis.json (sinh ra; kho mã kèm 31 bảng, xem data/README.md)
+│   └── processed/              40 bảng phân tích + kpis.json (sinh ra; kho mã kèm 38 bảng, xem data/README.md)
 ├── src/retail_forecasting/     Mã nguồn
 │   ├── config.py               Đường dẫn, fold, lịch Tết/lễ/khuyến mãi, siêu tham số
 │   ├── data/                   Đọc và kiểm định dữ liệu
@@ -202,7 +217,7 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 │   ├── ensemble.py             Trộn có trọng số và hiệu chỉnh mức
 │   ├── forecasting.py          Huấn luyện lại và dự báo cuối
 │   ├── explain.py              Đóng góp của từng nhóm đặc trưng (SHAP)
-│   ├── analytics/              Bảng phân tích theo năm góc nhìn
+│   ├── analytics/              Bảng phân tích theo năm góc nhìn; khách ưu tiên, mã hàng ưu tiên
 │   ├── sql.py                  Nạp dữ liệu vào SQLite và chạy các truy vấn
 │   ├── reporting/              Nhận định, dữ liệu dashboard, biểu đồ notebook
 │   ├── pipeline.py             Điều phối các giai đoạn
@@ -215,15 +230,16 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 │   └── sql/                    Kết quả của từng truy vấn
 ├── web/                        Dashboard tĩnh (HTML, CSS, JavaScript thuần)
 ├── notebooks/                  Notebook báo cáo, đã chạy sẵn
-├── tests/                      120 test
+├── tests/                      123 test
 ├── docs/                       Tài liệu
 └── .github/workflows/          CI (lint + test) và triển khai dashboard lên GitHub Pages
 ```
 
 ### Dashboard
 
-Chín trang trên thanh bên, chia bốn nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
-Marketing · Vận hành* · *Dự báo* · *Lập kế hoạch · Dự báo dữ liệu riêng*. Trang Tóm tắt gom bốn con
+Mười hai trang trên thanh bên, chia năm nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
+Marketing · Vận hành* · *Dự báo* · *Khách ưu tiên · Mã hàng ưu tiên* · *Lập kế hoạch · Dự báo dữ
+liệu riêng · Xếp hạng khách*. Trang Tóm tắt gom bốn con
 số chính, xu hướng doanh thu kèm dự báo và kết luận của từng góc nhìn. Mỗi trang phân tích mở đầu
 bằng câu hỏi nó trả lời, rồi đến hàng KPI, phần điểm chính (mỗi nhận định gắn một trong bốn cấp độ:
 mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm bằng chứng.
@@ -236,6 +252,10 @@ mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm b�
 |---|---|
 | ![Trang Lập kế hoạch: doanh thu kế hoạch, ngân sách nhập hàng và cảnh báo tháng lỗ gộp](docs/images/dashboard-plan.png) | ![Trang Dự báo dữ liệu riêng: mức tin cậy, dự báo 12 tháng kèm vùng dao động](docs/images/dashboard-own-data.png) |
 
+| Khách ưu tiên | Xếp hạng khách (dữ liệu mẫu tự sinh) |
+|---|---|
+| ![Trang Khách ưu tiên: kiểm chứng 7 năm, dự kiến so với thực tế, kế hoạch 2023 theo nhóm](docs/images/dashboard-priority.png) | ![Trang Xếp hạng khách: kết luận kiểm chứng trên 12 tháng cuối, KPI, cảnh báo số dự kiến, biểu đồ so với chọn ngẫu nhiên](docs/images/dashboard-customer-tool.png) |
+
 - Không dùng thư viện JavaScript ngoài hay CDN — chạy offline; biểu đồ và biểu tượng là SVG tự
   viết (phông Be Vietnam Pro tải từ Google Fonts khi có mạng).
 - Tìm kiếm trang và biểu đồ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
@@ -244,6 +264,13 @@ mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm b�
   tải CSV hoặc in.
 - **Dự báo dữ liệu riêng:** chọn tệp CSV doanh thu theo ngày của doanh nghiệp; trình duyệt kiểm tra
   tệp, cho biết dự báo đáng tin tới đâu, dự báo 3–12 tháng tới và cho tải về. Tệp không rời khỏi máy.
+- **Khách ưu tiên · Mã hàng ưu tiên:** kết quả kiểm chứng nhiều năm trên dữ liệu của dự án, kế hoạch
+  theo nhóm cho năm 2023 và danh sách mã tải về được (danh sách khách chỉ có trong `data/processed/`,
+  không đưa lên web).
+- **Xếp hạng khách:** chọn tệp đơn hàng (mã khách, ngày mua, số tiền, trạng thái nếu có); trình duyệt
+  chia khách thành 10 nhóm, thử cách xếp trên 12 tháng cuối của chính tệp đó (so với chọn ngẫu nhiên
+  và chọn theo lần mua gần nhất), thử lại số dự kiến khi tệp đủ 3 năm, rồi cho tải danh sách khách
+  kèm việc nên làm. Cách tính giống hệt `analytics/customer_value.py` (có test đối chiếu).
 - Trang web chỉ trình bày kết quả (con số, điểm chính, biểu đồ, bảng, mức thấp – cao, mức tin cậy);
   không có đoạn dẫn giải, dòng nguồn, lệnh hay đường dẫn tệp. Lưu ý khi đọc số gập sẵn ở cuối trang.
   Phương pháp, nguồn dữ liệu và đánh giá kỹ thuật nằm ở [docs/](docs/) và `outputs/backtest/`.
@@ -280,8 +307,8 @@ python -m jupyter nbconvert --to notebook --execute --inplace notebooks/retail_a
 python -m pytest
 ```
 
-120 test, khoảng 40 giây trên máy phát triển (phần lớn thời gian là các test chạy trên dữ liệu thật).
-Các test cần dữ liệu thật tự bỏ qua nếu thiếu `data/raw`; khi đó còn 82 test, khoảng 15 giây.
+123 test; phần lớn thời gian chạy là của các test trên dữ liệu thật. Các test cần dữ liệu thật tự
+bỏ qua nếu thiếu `data/raw`; khi đó còn 85 test.
 
 Nếu pytest dừng ngay khi khởi động với lỗi `ModuleNotFoundError` nhắc tới một plugin (plugin của
 gói khác trong môi trường Python bị hỏng, không liên quan tới dự án), hãy tắt tự nạp plugin:
@@ -291,7 +318,7 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"; python -m pytest
 ```
 
 Hai workflow trong `.github/workflows/`: `ci.yml` chạy `ruff check` và `pytest` ở mỗi lần push lên
-nhánh `main` và mỗi pull request (kho mã không kèm dữ liệu thô nên CI chạy 82 test không cần dữ
+nhánh `main` và mỗi pull request (kho mã không kèm dữ liệu thô nên CI chạy 85 test không cần dữ
 liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước lint tại chỗ bằng
 `python -m ruff check .`.
 
@@ -315,6 +342,8 @@ liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước l
 - Ba fold kiểm định cùng nằm trong giai đoạn 2021–2022 và chồng nhau một phần; khoảng dự báo mới
   được kiểm chứng trên horizon 12 tháng.
 - Đơn vị tiền tệ không được ghi trong dữ liệu; báo cáo giữ nguyên con số gốc.
+- Xếp hạng khách và nhóm mã hàng được kiểm chứng về khả năng chọn đúng chỗ, chưa đo được hiệu quả
+  của hành động chăm sóc hay giữ hàng; số dự kiến theo nhóm khách lệch tới +69% ở năm gãy 2019.
 
 ### Ghi chú
 

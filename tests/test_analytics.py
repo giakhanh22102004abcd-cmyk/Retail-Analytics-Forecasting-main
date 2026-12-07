@@ -34,7 +34,7 @@ def test_fact_tables_keep_every_order_and_line(raw_tables):
 
 
 def test_every_mart_is_non_empty(marts):
-    assert len(marts.tables) == 32
+    assert len(marts.tables) == 40
     for name, table in marts.tables.items():
         assert len(table) > 0, f"mart {name} rỗng"
 

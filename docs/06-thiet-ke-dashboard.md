@@ -13,12 +13,13 @@ Notion, không đưa lên trang.
 
 ## 6.1 Cấu trúc trang
 
-Chín trang chia bốn nhóm trên thanh bên bên trái: Tổng quan · Phân tích · Dự báo · Công cụ. Trang
+Mười hai trang chia năm nhóm trên thanh bên bên trái: Tổng quan · Phân tích · Dự báo · Ứng dụng ·
+Công cụ. Trang
 *Tóm tắt* là điểm bắt đầu: bốn con số chính, xu hướng doanh thu kèm dự báo, và kết luận của từng góc
 nhìn (mỗi thẻ dẫn tới trang chi tiết).
 
-Sáu trang phân tích và dự báo dùng chung một khung từ trên xuống; hai trang *Công cụ* (mục 6.6) đi
-theo thứ tự thiết lập → kết quả → tải về. Trang chỉ trình bày kết quả: không có đoạn dẫn giải, không
+Sáu trang phân tích, dự báo và hai trang *Ứng dụng* dùng chung một khung từ trên xuống; ba trang
+*Công cụ* (mục 6.6) đi theo thứ tự thiết lập → kết quả → tải về. Trang chỉ trình bày kết quả: không có đoạn dẫn giải, không
 có dòng nguồn hay tên bảng dưới biểu đồ, không có lệnh hay đường dẫn tệp.
 
 ```text
@@ -28,8 +29,8 @@ có dòng nguồn hay tên bảng dưới biểu đồ, không có lệnh hay đ
 │ Tổng quan │ Tiêu đề trang = câu hỏi trang trả lời            │
 │ Phân tích │ [Bộ lọc — chỉ ở trang Dự báo]                    │
 │ Dự báo    ├───────────┬───────────┬───────────┬──────────────┤
-│ Công cụ   │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
-│           ├───────────┴───────────┴───────────┴──────────────┤
+│ Ứng dụng  │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
+│ Công cụ   ├───────────┴───────────┴───────────┴──────────────┤
 │           │ Điểm chính: Mô tả · Chẩn đoán · Dự báo · Đề xuất │  ← kết luận trước
 │           ├──────────────────────────────────────────────────┤
 │           │ Biểu đồ trọn chiều ngang (chuỗi dài, heatmap)    │  ← khi cần nhiều chỗ
@@ -42,8 +43,8 @@ có dòng nguồn hay tên bảng dưới biểu đồ, không có lệnh hay đ
 └───────────┴──────────────────────────────────────────────────┘
 ```
 
-Năm trang phân tích kết thúc bằng mục **Lưu ý khi đọc số** (thuộc tính `caveats` của trang trong
-`web/assets/js/pages.js`), hai trang công cụ có mục **Lưu ý khi dùng**: số liệu gồm gì, chưa gồm gì,
+Năm trang phân tích và hai trang ứng dụng kết thúc bằng mục **Lưu ý khi đọc số** (thuộc tính
+`caveats` của trang trong `web/assets/js/pages.js`), ba trang công cụ có mục **Lưu ý khi dùng**: số liệu gồm gì, chưa gồm gì,
 đừng rút kết luận gì, viết bằng lời thường. Mục này gập sẵn (`<details>`, hàm `RF.ui.caveats`), chỉ
 hiện tiêu đề và số ý; ai cần thì bấm để mở. Định nghĩa cột và số kiểm chứng của từng lưu ý
 được đánh giá chi tiết trên Notion (mục 7.4 và 7.7), không đưa lên trang.
@@ -68,8 +69,11 @@ và số biểu đồ hẹp trên mỗi trang là số chẵn để không còn 
 | Phân tích | Marketing | Khuyến mãi có đáng không, kênh nào hiệu quả? |
 | Phân tích | Vận hành | Giao hàng và tồn kho có vấn đề gì? |
 | Dự báo | Dự báo | Doanh thu và giá vốn 18 tháng tới sẽ ra sao? |
+| Ứng dụng | Khách ưu tiên | Năm tới nên chăm sóc khách nào trước? |
+| Ứng dụng | Mã hàng ưu tiên | Năm tới nên giữ hàng cho mã nào trước? |
 | Công cụ | Lập kế hoạch | Lập kế hoạch doanh thu và nhập hàng |
 | Công cụ | Dự báo dữ liệu riêng | Dự báo từ dữ liệu bán hàng của bạn |
+| Công cụ | Xếp hạng khách | Xếp hạng khách từ tệp đơn hàng của bạn |
 
 Thuật ngữ (doanh thu, RFM, cohort, khoảng dự báo…) được giải thích tại chỗ bằng nút ⓘ cạnh KPI,
 tiêu đề biểu đồ và ô nhập; không có trang thuật ngữ riêng.
@@ -78,10 +82,11 @@ tiêu đề biểu đồ và ô nhập; không có trang thuật ngữ riêng.
 
 ### 1. Mỗi trang trả lời một câu hỏi kinh doanh
 
-**Áp dụng.** Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Công cụ),
+**Áp dụng.** Mười hai trang chia năm nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Ứng dụng ·
+Công cụ),
 mỗi trang mở đầu bằng câu hỏi nó trả lời hoặc việc nó giúp làm. Trang Tóm tắt gom bốn
 con số chính, xu hướng doanh thu và kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ
-trên xuống theo thứ tự KPI → điểm chính → biểu đồ; hai trang công cụ đi theo thứ tự thiết lập → kết
+trên xuống theo thứ tự KPI → điểm chính → biểu đồ; ba trang công cụ đi theo thứ tự thiết lập → kết
 quả → tải về. Người đọc nắm ý chính trong vài giây trước khi xem chi tiết.
 
 **Nguồn.**
@@ -223,7 +228,7 @@ Giao diện tối là một bảng màu **được chọn riêng** trên nền t
 | Thuộc tính tuỳ biến CSS cho màu và khoảng cách | Đổi giao diện sáng/tối bằng một thuộc tính trên thẻ `<html>`; biểu đồ đọc màu từ CSS khi vẽ lại |
 | Câu chữ nhận định sinh từ Python | Con số trong câu chữ và trên biểu đồ cùng một nguồn, không thể lệch |
 
-## 6.6 Hai trang công cụ và nội dung dành cho người dùng
+## 6.6 Trang ứng dụng, trang công cụ và nội dung dành cho người dùng
 
 **Trang web chỉ chứa thứ người dùng cần để dùng.** Con số, mức thấp – mức cao, mức tin cậy nói
 bằng lời thường ("thử dự báo lại 24 tháng, mỗi tháng lệch trung bình 10,5%") và khi nào cần tự điều
@@ -253,7 +258,26 @@ Kết quả: mức tin cậy (tốt / trung bình / thấp), bốn KPI, biểu �
 vùng dao động, biểu đồ thử dự báo lại 12 tháng gần nhất, bảng dự báo theo tháng và nút tải dự báo
 theo ngày. Tệp không rời khỏi máy: mọi phép tính chạy trong `web/assets/js/forecast-core.js`.
 
-Lõi tính của trang này là bản rút gọn chạy được trong trình duyệt: trung bình đều của số cùng ngày
+**Khách ưu tiên** (`#priority`) và **Mã hàng ưu tiên** (`#assortment`). Hai trang trả lời câu hỏi
+"năm tới làm gì trước" và đặt bằng chứng kiểm chứng ngay cạnh: xếp khách bằng dữ liệu đến hết năm
+trước rồi xem năm sau ai mua (7 năm thử, so với chọn ngẫu nhiên và chọn theo lần mua gần nhất); nhóm
+A chọn theo năm trước giữ bao nhiêu doanh thu năm sau (9 năm thử). Mỗi trang kết thúc bằng phần dùng
+được ngay: kế hoạch theo 10 nhóm khách cho năm 2023 kèm việc nên làm, và danh sách mã lọc theo nhóm
+A / B / C, tải CSV được. Danh sách từng khách không đưa lên web (dữ liệu cá nhân); trang Khách ưu
+tiên dẫn sang công cụ *Xếp hạng khách* để doanh nghiệp tự lập danh sách trên dữ liệu của mình.
+
+**Xếp hạng khách** (`#customer-tool`). Người dùng chọn tệp đơn hàng (mã khách, ngày mua, số tiền; cột
+trạng thái nếu có để bỏ đơn huỷ, trả lại). Trình duyệt tự đoán cột và cho đổi lại, gộp nhiều đơn
+cùng ngày của một khách thành một lần mua, báo dòng lỗi kèm số dòng, cần ít nhất 50 khách. Kết quả:
+kết luận "dùng được / có ích nhưng chưa tách rõ / chưa tốt hơn ngẫu nhiên" dựa trên phép thử trên 12
+tháng cuối của chính tệp; bốn KPI; biểu đồ phần doanh thu của 10% / 20% / 30% khách đầu bảng cạnh
+chọn ngẫu nhiên và chọn theo lần mua gần nhất; tỷ lệ mua lại theo nhóm; khi tệp đủ 3 năm, thử lại số
+dự kiến một năm trước (cảnh báo nếu lệch quá 15%); kế hoạch theo nhóm và danh sách khách lọc theo
+việc nên làm, tải CSV. Tệp dưới 2 năm vẫn được xếp hạng nhưng không có kiểm chứng và số dự kiến.
+Cách tính nằm trong `web/assets/js/customer-core.js`, giống hệt `analytics/customer_value.py`; dữ liệu
+mẫu do máy tự sinh (2.353 khách, 2020–2022) và được ghi rõ là không phải số thật.
+
+Lõi tính của trang *Dự báo dữ liệu riêng* là bản rút gọn chạy được trong trình duyệt: trung bình đều của số cùng ngày
 năm trước và một hồi quy Ridge trên 34 đặc trưng lịch (mùa vụ Fourier, thứ trong tuần, đầu – cuối
 tháng, 10 ngày lễ, 4 giai đoạn quanh Tết), mức doanh thu lấy theo 365 ngày gần nhất. Cách kiểm tra
 và giới hạn của lõi này được đánh giá chi tiết trên Notion; `tests/test_web_tools.py` chạy đúng tệp
@@ -263,19 +287,21 @@ và giới hạn của lõi này được đánh giá chi tiết trên Notion; `
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Hiển thị cả chín trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
+| Hiển thị cả 12 trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
 | Trang chỉ hiện kết quả: không có mã, lệnh, đường dẫn tệp hay dòng nguồn; mục lưu ý gập sẵn; địa chỉ cũ `#method`, `#glossary` mở trang Tóm tắt | Đạt |
 | Giao diện sáng và tối | Đạt |
 | Bộ lọc trang Dự báo (chỉ tiêu, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
 | Lập kế hoạch: đổi kỳ, kịch bản, dự phòng, đặt hàng trước cập nhật ngay; dự phòng 80% hiện lỗi ngay dưới ô, kết quả mờ đi, nút tải và in bị khoá | Đạt |
 | Lập kế hoạch: hàng tồn đầu kỳ 150 triệu trừ đủ tháng 1–2 và một phần tháng 3/2023, ngân sách giảm đúng phần đó, cột *Lấy từ hàng tồn* hiện trong bảng và CSV; số âm báo lỗi ngay dưới ô | Đạt |
 | Dự báo dữ liệu riêng: dữ liệu mẫu 730 ngày cho mức tin cậy, KPI, hai biểu đồ, bảng tháng và tệp tải về; tệp 3 dòng bị từ chối kèm lý do và số dòng lỗi | Đạt |
+| Xếp hạng khách: dữ liệu mẫu tự nhận đúng bốn cột, bỏ 412 đơn huỷ, cho kết luận, KPI, bốn biểu đồ, cảnh báo số dự kiến, danh sách lọc theo nhóm; tệp CSV tải về đủ 2.353 khách; tệp 2 khách bị từ chối kèm lý do | Đạt |
+| Khách ưu tiên, Mã hàng ưu tiên: biểu đồ kiểm chứng, kế hoạch theo nhóm, danh sách mã lọc A / B / C và tải CSV | Đạt |
 | Biểu đồ khoảng dự báo: vùng mờ, tooltip cận dưới – cận trên, hai cột cận trong bảng số liệu, giao diện sáng và tối | Đạt |
 | Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu, bấm chú giải để ẩn/hiện chuỗi (luôn giữ ít nhất một chuỗi) | Đạt |
 | Tải CSV: đúng tên tệp, đủ dòng, có BOM cho Excel, hiện thông báo | Đạt |
 | Tìm kiếm không dấu (`ton kho` → "tồn kho"), chọn kết quả bằng bàn phím, mở đúng biểu đồ | Đạt |
 | Nút ⓘ mở giải thích thuật ngữ, đóng bằng Esc hoặc bấm ra ngoài | Đạt |
-| Chiều rộng 390 px và 1024 px, cả chín trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
+| Chiều rộng 390 px và 1024 px, cả 12 trang (hai trang công cụ đọc tệp chạy với dữ liệu mẫu), giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
 | Ngăn kéo điều hướng ở 390 px: mở, đóng bằng Esc, phần nội dung phía sau bị khoá (`inert`) khi ngăn kéo mở | Đạt |
 | Tương phản chữ trong ô màu, đo trên trang ở giao diện sáng và tối | Đạt: thấp nhất 4,60:1 (ô heatmap) và 4,77:1 (thanh phân đoạn) |
 | Kiểm tra bảng màu cho người mù màu, giao diện sáng và tối | Đạt (có cảnh báo tương phản với nền ở một số màu, đã bù bằng chú giải và bảng số liệu) |

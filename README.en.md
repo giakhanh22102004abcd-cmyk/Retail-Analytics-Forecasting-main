@@ -11,12 +11,13 @@ End-to-end analytics and forecasting project for a Vietnamese fashion e-commerce
 
 | Part | Summary |
 |---|---|
-| Business analytics | 13 raw tables → 32 analytical marts across revenue, customers, products, marketing and operations (pandas) |
+| Business analytics | 13 raw tables → 40 analytical marts across revenue, customers, products, marketing and operations (pandas) |
+| Applied analyses | Customer priority (RFM rank-sum deciles, Fader, Hardie & Lee 2005; back-tested 2016–2022 against random, recency-only and BG/NBD + Gamma–Gamma) and SKU priority (ABC by revenue plus weekly demand pattern, Syntetos, Boylan & Croston 2005; back-tested 2013–2022) |
 | SQL cross-check | The eight main questions rewritten in plain SQL (CTEs, window functions, a recursive CTE); every result must match the pandas mart to floating-point precision |
 | Forecasting | Daily `Revenue` and `COGS` for 548 days (1 Jan 2023 – 1 Jul 2024): an ensemble of Ridge, LightGBM and a seasonal regression on 80 calendar-only features |
 | Evaluation | Three time-ordered folds, a seasonal-naive baseline, leave-one-fold-out scoring of the ensemble, empirical prediction intervals with measured coverage, grouped SHAP attribution |
-| Dashboard | Eleven-page static report in vanilla HTML/CSS/JS with hand-written SVG charts, including two working tools (a revenue and purchasing planner, and a forecast from the user's own CSV computed in the browser): sidebar navigation, search (Ctrl K, accent-insensitive), a glossary, show/hide series, table view and CSV export for every chart, light/dark themes; no CDN, opens from the file system |
-| Engineering | Installable `src/` package with a CLI, 120 automated tests (the 82 that need no raw data run in CI), GitHub Actions for lint + tests and for deploying the dashboard to GitHub Pages |
+| Dashboard | Twelve-page static report in vanilla HTML/CSS/JS with hand-written SVG charts, including three working tools (a revenue and purchasing planner, a forecast from the user's own daily revenue CSV, and a customer ranking from the user's own order file that verifies itself on the file's last 12 months, all computed in the browser): sidebar navigation, search (Ctrl K, accent-insensitive), a glossary, show/hide series, table view and CSV export for every chart, light/dark themes; no CDN, opens from the file system |
+| Engineering | Installable `src/` package with a CLI, 123 automated tests (the 85 that need no raw data run in CI), GitHub Actions for lint + tests and for deploying the dashboard to GitHub Pages |
 
 ## Key findings
 
@@ -30,17 +31,19 @@ End-to-end analytics and forecasting project for a Vietnamese fashion e-commerce
 | 2023 outlook | Revenue ≈ 1.14 bn, essentially flat on 2022 (−2.8%) |
 | Model vs a naive baseline | MAE 17–26% below "same day last year" on all three folds (revenue MAE 542–644 k per day, R² 0.73–0.80) |
 | Prediction intervals | The 80% interval contains 77–82% of actual days and the 95% interval 91–97%, measured on held-out folds |
+| Which customers first | Ranked with data up to the previous year-end, the top 10% bring 30.1–34.1% of next year's revenue from existing customers in all 7 test years (recency alone: 19.7–21.6%); 64.8% of decile 1 bought again in 2022 vs 5.9% of decile 10 |
+| Which SKUs first | 131 A-class SKUs (18.0%) make 80% of 2022 revenue; last year's A class keeps 66.6–75.0% of next year's revenue over 9 test years; A-class SKUs were out of stock 13.2 days a year, 2.8× the C class |
 
 The currency unit is not stated in the source data; figures are reported as recorded.
 
 ## Run it
 
 Python 3.10+ from the project root. The raw source tables (`data/raw/`) are not redistributed in
-this repository. Derived data is included: aggregated tables, the names of 369 products, and daily
+this repository. Derived data is included: aggregated tables, the names of 369 products (and 2022 revenue of the 727 SKUs sold that year), and daily
 revenue and COGS actuals for 2020–2022 (the backtest file holds the 2021–2022 actuals and the "same
 day last year" baseline, which repeats the 2020 values; the dashboard keeps only 2021–2022, rounded
 to whole units); [data/README.md](data/README.md) lists what is where. Every result, the executed
-notebook and the dashboard are in the repository, and 82 of the 120 tests run without the raw data.
+notebook and the dashboard are in the repository, and 85 of the 123 tests run without the raw data.
 Only the `python -m retail_forecasting` commands (including `sql`) and re-executing the notebook
 need it.
 
@@ -80,7 +83,7 @@ src/retail_forecasting/   package: data, features, models, evaluation, analytics
 sql/                      eight analytical queries with their own README
 web/                      static dashboard
 notebooks/                executed report notebook
-tests/                    120 tests (the 38 data-dependent ones skip when data/raw is absent)
+tests/                    123 tests (the 38 data-dependent ones skip when data/raw is absent)
 docs/                     problem, data, architecture, forecasting method, results, dashboard design
 .github/workflows/        CI and GitHub Pages deployment
 ```

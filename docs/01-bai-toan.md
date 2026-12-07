@@ -81,8 +81,8 @@ việc nên làm rút từ dữ liệu và giới hạn cần biết trước kh
 | Khoảng dự báo | `outputs/forecast/forecast_intervals.csv` | Cận dưới và cận trên mức 80% và 95% cho từng ngày |
 | Kết quả kiểm định | `outputs/backtest/` | Sai số của baseline và từng mô hình trên từng fold, cấu hình ensemble theo fold, độ phủ của khoảng dự báo, dự báo ngoài mẫu |
 | Giải thích mô hình | `outputs/explain/feature_group_importance.csv` | Đóng góp của từng nhóm đặc trưng |
-| Bảng phân tích | `data/processed/` | 32 bảng mart (CSV) và `kpis.json` do pipeline sinh ra; kho mã kèm 31 bảng (không có `revenue_daily.csv`, xem `data/README.md`) |
+| Bảng phân tích | `data/processed/` | 40 bảng mart (CSV) và `kpis.json` do pipeline sinh ra; kho mã kèm 38 bảng (không có `revenue_daily.csv` và danh sách từng khách `customer_priority_list.csv`, xem `data/README.md`) |
 | Truy vấn SQL | `sql/`, `outputs/sql/` | Tám câu hỏi kinh doanh viết lại bằng SQL, kết quả khớp với các bảng mart |
-| Dashboard | `web/index.html` | Báo cáo tương tác chín trang chỉ trình bày kết quả (có trang Tóm tắt), trong đó hai công cụ dùng thật: lập kế hoạch doanh thu – nhập hàng và dự báo từ tệp CSV của doanh nghiệp; chạy trực tiếp trên trình duyệt |
+| Dashboard | `web/index.html` | Báo cáo tương tác 12 trang chỉ trình bày kết quả (có trang Tóm tắt): bảy trang phân tích và dự báo, hai trang ứng dụng có kiểm chứng (khách ưu tiên, mã hàng ưu tiên) và ba công cụ dùng thật: lập kế hoạch doanh thu – nhập hàng, dự báo từ tệp CSV doanh thu, xếp hạng khách từ tệp đơn hàng của doanh nghiệp; chạy trực tiếp trên trình duyệt |
 | Notebook báo cáo | `notebooks/retail_analytics_report.ipynb` | Bản báo cáo tuyến tính, đã chạy sẵn kèm kết quả |
 | Mã nguồn | `src/retail_forecasting/` | Package Python sinh ra mọi thứ ở trên bằng một lệnh |

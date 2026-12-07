@@ -75,6 +75,10 @@
           text: 'Tổng số tiền một khách đã chi trong suốt thời gian mua hàng, tính trên những khách đã từng mua.'
         },
         {
+          key: 'customer_rank', term: 'Nhóm khách 1–10',
+          text: 'Khách được xếp theo ba điều: mua gần đây đến mức nào, đã mua bao nhiêu lần và đã chi bao nhiêu, rồi chia thành 10 nhóm bằng nhau. Nhóm 1 là 10% khách đứng đầu.'
+        },
+        {
           key: 'conversion', term: 'Tỷ lệ chuyển đổi',
           text: 'Phần lượt truy cập dẫn tới mua hàng. Dashboard đo bằng số đơn trên 100 phiên truy cập web, nên đây là con số xấp xỉ cho toàn trang.'
         }
@@ -102,6 +106,14 @@
         {
           key: 'days_of_supply', term: 'Số ngày tồn kho',
           text: 'Số ngày cần để bán hết lượng hàng đang tồn nếu giữ nguyên tốc độ bán hiện tại.'
+        },
+        {
+          key: 'abc', term: 'Nhóm A, B, C',
+          text: 'Xếp mã theo doanh thu trong năm. Nhóm A là các mã đứng đầu cộng lại đủ 80% doanh thu, nhóm B tới 95%, nhóm C là phần còn lại.'
+        },
+        {
+          key: 'demand_pattern', term: 'Nhịp bán',
+          text: 'Mã bán đều tuần nào cũng có đơn với lượng gần nhau; dao động mạnh là tuần nào cũng bán nhưng lượng chênh lớn; ngắt quãng là nhiều tuần không bán được cái nào.'
         },
         {
           key: 'sell_through', term: 'Tỷ lệ bán hết (sell-through)',

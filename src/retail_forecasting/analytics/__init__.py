@@ -13,7 +13,15 @@ from pathlib import Path
 
 import pandas as pd
 
-from retail_forecasting.analytics import customers, marketing, operations, products, revenue
+from retail_forecasting.analytics import (
+    assortment,
+    customer_value,
+    customers,
+    marketing,
+    operations,
+    products,
+    revenue,
+)
 from retail_forecasting.analytics.facts import build_order_lines, build_orders
 from retail_forecasting.data import RawTables
 
@@ -60,6 +68,15 @@ def build_marts(tables: RawTables) -> AnalyticsMarts:
     # 5. Vận hành
     shipment_facts = operations.shipment_facts(tables.shipments, orders, tables.geography)
 
+    # 6. Ứng dụng: khách và mã hàng nên ưu tiên năm tới, kèm kiểm chứng ngoài mẫu.
+    # Năm đầu (2012) không trọn năm nên các phép kiểm chứng theo năm bắt đầu từ năm kế tiếp.
+    tx = customer_value.transactions(orders)
+    first_year = int(orders["order_date"].min().year) + 1
+    last_year = int(orders["order_date"].max().year)
+    next_start = pd.Timestamp(year=last_year + 1, month=1, day=1)
+    priority_list, priority_plan = customer_value.priority(tx, tables.customers, next_start)
+    sku_classes = assortment.classify(order_lines, last_year)
+
     marts = {
         "revenue_daily": daily,
         "revenue_monthly": revenue.monthly_summary(daily),
@@ -93,6 +110,18 @@ def build_marts(tables: RawTables) -> AnalyticsMarts:
         "operations_inventory_by_year": operations.inventory_by_year(tables.inventory),
         "operations_inventory_by_category": operations.inventory_by_category(tables.inventory),
         "operations_stockout_impact": operations.stockout_impact(tables.inventory),
+        "customer_priority_backtest": customer_value.backtest(tx, list(range(last_year - 6, last_year + 1))),
+        "customer_priority_check": customer_value.last_year_check(tx, last_year),
+        "customer_priority_plan": priority_plan,
+        # Danh sách từng khách: chỉ ghi ra data/processed/ (không đưa lên web, không commit).
+        "customer_priority_list": priority_list[[
+            "customer_id", "decile", "action", "buy_probability", "expected_revenue", "purchases",
+            "spend", "first", "last", "recency_days", "city", "acquisition_channel",
+        ]],
+        "product_abc_persistence": assortment.persistence(order_lines, list(range(first_year, last_year))),
+        "product_forecastability": assortment.forecastability(order_lines, last_year - 1),
+        "product_stockout_by_class": assortment.stockouts_by_class(sku_classes, tables.inventory, last_year),
+        "product_sku_plan": assortment.sku_plan(order_lines, tables.products, tables.inventory, last_year),
     }
     kpis = {
         "revenue": revenue.revenue_kpis(annual),

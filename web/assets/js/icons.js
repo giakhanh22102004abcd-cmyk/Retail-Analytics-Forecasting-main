@@ -20,6 +20,8 @@
       '<path d="M7.5 15l1.4 4.5"/>',
     operations: '<path d="M3 6.5h10.5v9.5H3z"/><path d="M13.5 9.5h4l3 3.2V16h-7"/>' +
       '<circle cx="7" cy="17.6" r="1.7"/><circle cx="17" cy="17.6" r="1.7"/>',
+    target: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="0.8"/>',
+    tag: '<path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3-8.7 8.7z"/><circle cx="8" cy="8" r="1.4"/>',
     forecast: '<path d="M3.5 3.5v17h17"/><path d="M7 15l3.2-3.4 3 2.2 3-3.8"/><path d="M17.6 8.6l2.4-2.1" stroke-dasharray="1.4 2.2"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.8v1.9M12 19.3v1.9M2.8 12h1.9M19.3 12h1.9M5.5 5.5l1.3 1.3M17.2 17.2l1.3 1.3M5.5 18.5l1.3-1.3M17.2 6.8l1.3-1.3"/>',

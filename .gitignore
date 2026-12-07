@@ -32,3 +32,5 @@ Thumbs.db
 data/raw/
 docs/reading/
 data/processed/revenue_daily.csv
+# Danh sách từng khách: dữ liệu cá nhân hoá từ bảng gốc, chỉ dùng nội bộ.
+data/processed/customer_priority_list.csv

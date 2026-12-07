@@ -160,3 +160,128 @@ console.log(JSON.stringify({{ keys }}));
     assert len(keys) == len(set(keys)), "một khoá thuật ngữ bị khai báo hai lần"
     used = {key for text in sources.values() for key in re.findall(r"term: '([a-z_0-9]+)'", text)}
     assert used <= set(keys), f"thuật ngữ chưa có định nghĩa: {sorted(used - set(keys))}"
+
+
+# ---------------------------------------------------------------------------------------------------
+# Công cụ Xếp hạng khách: customer-core.js phải cho đúng kết quả của analytics/customer_value.py.
+# ---------------------------------------------------------------------------------------------------
+
+
+def _synthetic_orders():
+    """Đơn hàng tự sinh 2019–2021 (số tiền nguyên để tổng không lệch do làm tròn), có đơn huỷ và
+    nhiều đơn cùng ngày của một khách."""
+    import numpy as np
+    import pandas as pd
+
+    rng = np.random.default_rng(7)
+    rows = []
+    start, stop = pd.Timestamp("2019-01-01"), pd.Timestamp("2021-12-31")
+    for i in range(400):
+        customer = f"C{i:04d}"
+        day = start + pd.Timedelta(days=int(rng.integers(0, 900)))
+        gap = 20 + rng.gamma(1.0, 80.0)
+        while day <= stop:
+            rows.append((customer, day, "delivered", int(rng.integers(50, 600)) * 1000))
+            if rng.random() < 0.05:
+                rows.append((customer, day, "cancelled", int(rng.integers(50, 600)) * 1000))
+            if rng.random() < 0.05:
+                rows.append((customer, day, "delivered", int(rng.integers(10, 90)) * 1000))
+            if rng.random() < 0.2:
+                break
+            day += pd.Timedelta(days=int(1 + rng.exponential(gap)))
+    return pd.DataFrame(rows, columns=["customer_id", "order_date", "order_status", "payment_value"])
+
+
+def test_customer_ranking_matches_python(tmp_path):
+    import pandas as pd
+
+    from retail_forecasting.analytics import customer_value as cv
+
+    orders = _synthetic_orders()
+    csv = tmp_path / "orders.csv"
+    shuffled = orders.sample(frac=1.0, random_state=1)
+    shuffled.assign(order_date=shuffled["order_date"].dt.strftime("%d/%m/%Y")).to_csv(csv, index=False)
+
+    tx = cv.transactions(orders)
+    scored, new_value = cv.scored_with_outcome(tx, pd.Timestamp("2021-01-01"))
+    outcomes = cv.decile_outcomes(scored)
+    recency = -(pd.Timestamp("2021-01-01") - scored["last"]).dt.days.astype(float)
+
+    out = run_node(
+        f"""
+const core = require({core_path()});
+const cu = require({json.dumps(str(WEB / "customer-core.js"))});
+const table = core.parseCsv(require('fs').readFileSync({json.dumps(str(csv))}, 'utf8'));
+const mapping = cu.guessColumns(table);
+const data = cu.readOrders(table, mapping);
+const s = cu.scoredWithOutcome(data, core.dayNumber(2021, 1, 1), core.dayNumber(2022, 1, 1));
+const scores = s.rows.map(r => r.score), actual = s.rows.map(r => r.nextValue), rec = s.rows.map(r => -r.recency);
+console.log(JSON.stringify({{
+  mapping, ok: data.ok, cancelled: data.cancelled, purchases: data.purchases, newValue: s.newValue,
+  deciles: Object.fromEntries(s.rows.map(r => [r.id, r.decile])),
+  scores: Object.fromEntries(s.rows.map(r => [r.id, r.score])),
+  outcomes: cu.decileOutcomes(s.rows),
+  capture: [0.1, 0.2, 0.3].map(x => cu.capture(scores, actual, x)),
+  recency: cu.capture(rec, actual, 0.1)
+}}));
+"""
+    )
+    assert out["mapping"] == {"customer": 0, "date": 1, "value": 3, "status": 2}
+    assert out["ok"]
+    assert out["cancelled"] == int((orders["order_status"] == "cancelled").sum())
+    assert out["purchases"] == len(tx)
+    assert out["newValue"] == pytest.approx(new_value)
+    # Cùng điểm và cùng nhóm cho từng khách (kể cả cách xếp khi bằng điểm).
+    assert out["deciles"] == {key: int(value) for key, value in scored["decile"].items()}
+    for key, value in scored["score"].items():
+        assert out["scores"][key] == pytest.approx(value, abs=1e-12)
+    for row in out["outcomes"]:
+        expected = outcomes.loc[row["decile"]]
+        assert row["customers"] == expected["customers"]
+        assert row["buyers"] == expected["buyers"]
+        assert row["revenue"] == pytest.approx(expected["revenue"])
+        assert row["buyerRate"] == pytest.approx(expected["buyer_rate"])
+    for share, value in zip((0.1, 0.2, 0.3), out["capture"]):
+        assert value == pytest.approx(cv._capture(scored["score"], scored["next_value"], share))
+    assert out["recency"] == pytest.approx(cv._capture(recency, scored["next_value"], 0.1))
+
+
+def test_customer_tool_on_sample_and_short_file():
+    out = run_node(
+        f"""
+const core = require({core_path()});
+const cu = require({json.dumps(str(WEB / "customer-core.js"))});
+const table = core.parseCsv(cu.sampleCsv());
+const data = cu.readOrders(table, cu.guessColumns(table));
+const result = cu.analyse(data);
+const short = core.parseCsv(table.header.join(',') + '\\n' + table.rows.filter(r => r[2] >= '2022-01-01').map(r => r.join(',')).join('\\n'));
+const shortData = cu.readOrders(short, cu.guessColumns(short));
+const shortResult = cu.analyse(shortData);
+const orderLike = core.parseCsv('order_id,order_date,customer_id,zip,order_status,payment_method,payment_value\\n1,2020-01-01,5,1,delivered,cod,100');
+console.log(JSON.stringify({{
+  same: cu.sampleCsv() === cu.sampleCsv(),
+  ok: data.ok, verifiable: data.verifiable, customers: data.customers.length,
+  ranking: result.verify.ranking, outcomes: result.verify.outcomes.map(o => o.buyerRate),
+  plan: result.plan.map(p => [p.customers, p.buyProbability]), listLength: result.list.length,
+  hasRule: result.ruleCheck !== null,
+  shortOk: shortData.ok, shortVerifiable: shortData.verifiable, shortVerify: shortResult.verify,
+  shortWarnings: shortData.warnings.length,
+  orderLike: cu.guessColumns(orderLike),
+  tooFew: cu.readOrders(core.parseCsv('khach,ngay,tien\\nA,2022-01-01,10\\nB,2022-01-02,20'), {{customer: 0, date: 1, value: 2, status: -1}}).errors
+}}));
+"""
+    )
+    assert out["same"], "dữ liệu mẫu phải cố định"
+    assert out["ok"] and out["verifiable"] and out["hasRule"]
+    assert out["listLength"] == out["customers"]
+    # Nhóm đầu bảng mua lại nhiều hơn hẳn nhóm cuối; 10% khách đầu bảng tạo hơn 10% doanh thu.
+    assert out["outcomes"][0] > out["outcomes"][-1]
+    assert out["ranking"][0] > 0.2
+    # Khả năng mua lại của từng nhóm lấy đúng từ kết quả kiểm chứng của nhóm đó.
+    assert [rate for _, rate in out["plan"]] == out["outcomes"]
+    assert sum(count for count, _ in out["plan"]) == out["customers"]
+    # Tệp dưới 2 năm: vẫn xếp hạng, không kiểm chứng, có cảnh báo.
+    assert out["shortOk"] and not out["shortVerifiable"] and out["shortVerify"] is None
+    assert out["shortWarnings"] >= 1
+    assert out["orderLike"] == {"customer": 2, "date": 1, "value": 6, "status": 4}
+    assert out["tooFew"] and "50" in out["tooFew"][0]

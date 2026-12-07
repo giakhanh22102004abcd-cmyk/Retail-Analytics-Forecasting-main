@@ -1,5 +1,5 @@
 /**
- * Hai trang công cụ dùng thật, chạy hoàn toàn trong trình duyệt (nhóm "Công cụ" trên thanh điều hướng).
+ * Ba trang công cụ dùng thật, chạy hoàn toàn trong trình duyệt (nhóm "Công cụ" trên thanh điều hướng).
  *
  *   1. Lập kế hoạch: chọn kỳ, kịch bản, mức dự phòng và thời gian đặt hàng trước; nhận kế hoạch theo
  *      tháng gồm doanh thu, giá vốn, lợi nhuận gộp, ngân sách nhập hàng và tiền chi nhập hàng từng tháng.
@@ -7,8 +7,10 @@
  *      định mà mô hình chưa thấy (forecast.oof).
  *   2. Dự báo từ dữ liệu của bạn: tải tệp CSV doanh thu theo ngày; trình duyệt kiểm tra dữ liệu, chấm dự
  *      báo rút gọn trên năm cuối so với số cùng ngày năm trước rồi dự báo kỳ tới. Tệp không rời khỏi máy.
+ *   3. Xếp hạng khách: tải tệp đơn hàng; trình duyệt chia khách thành 10 nhóm, kiểm chứng cách xếp trên 12
+ *      tháng cuối của chính tệp đó, ước tính doanh thu 12 tháng tới theo nhóm và cho tải danh sách khách.
  *
- * Phần tính toán nằm trong forecast-core.js; tệp này chỉ dựng giao diện. Trạng thái của từng công cụ được
+ * Phần tính toán nằm trong forecast-core.js và customer-core.js; tệp này chỉ dựng giao diện. Trạng thái của từng công cụ được
  * giữ trong bộ nhớ khi chuyển trang, nên quay lại vẫn thấy kết quả vừa làm.
  */
 (function (global) {
@@ -1055,8 +1057,420 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /* Công cụ 3: Xếp hạng khách từ tệp đơn hàng                           */
+  /* ------------------------------------------------------------------ */
+
+  var custState = { fileName: null, table: null, mapping: null, sample: false, group: 'keep' };
+  var CUSTOMER_SAMPLE = 'mau-don-hang-2020-2022.csv';
+  var CUSTOMER_GROUPS = [
+    { value: 'keep', label: 'Nhóm 1', test: function (d) { return d === 1; } },
+    { value: 'nurture', label: 'Nhóm 2–3', test: function (d) { return d >= 2 && d <= 3; } },
+    { value: 'reactivate', label: 'Nhóm 4–6', test: function (d) { return d >= 4 && d <= 6; } },
+    { value: 'low_cost', label: 'Nhóm 7–10', test: function (d) { return d >= 7; } },
+    { value: 'all', label: 'Tất cả', test: function () { return true; } }
+  ];
+
+  function customerToolPage(container) {
+    var cu = RF.customers;
+    var state = custState;
+    var actions = RF.customerActions;
+    var cards = [];
+    var pct = function (value, digits) { return fmt.percent(value * 100, digits); };
+    var day = function (n) { return core.viDate(n); };
+    var groupLabel = function (decile) { return 'Nhóm ' + decile; };
+
+    /* ---- Bước 1: chọn tệp ---- */
+
+    var input = html('input', { type: 'file', accept: '.csv,.txt,text/csv,text/plain', className: 'visually-hidden', id: 'cust-file' });
+    var dropTitle = html('span', { className: 'dropzone-title', text: 'Kéo thả tệp đơn hàng (CSV) vào đây' });
+    var dropHint = html('span', { className: 'dropzone-hint', text: 'hoặc bấm để chọn tệp trên máy · tối đa 30 MB' });
+    var dropzone = html('label', { className: 'dropzone', for: 'cust-file' }, [
+      icon('upload', 22),
+      html('span', { className: 'dropzone-text' }, [dropTitle, dropHint]),
+      input
+    ]);
+    var fileError = html('p', { className: 'field-error', role: 'alert' });
+    fileError.hidden = true;
+    var fileChip = html('div', { className: 'file-chip' });
+    fileChip.hidden = true;
+
+    var sampleButton = button('Dùng dữ liệu mẫu', 'file', function () {
+      loadText(cu.sampleCsv(), CUSTOMER_SAMPLE, true);
+    });
+    var templateButton = button('Tải tệp mẫu', 'download', function () {
+      var blob = new Blob(['﻿' + cu.sampleCsv()], { type: 'text/csv;charset=utf-8' });
+      var link = html('a', { href: URL.createObjectURL(blob), download: CUSTOMER_SAMPLE });
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      global.setTimeout(function () { URL.revokeObjectURL(link.href); }, 4000);
+      RF.ui.toast('Đã tải xuống ' + CUSTOMER_SAMPLE);
+    });
+
+    var upload = html('div', { className: 'card upload-card' }, [
+      html('div', { className: 'upload-main' }, [dropzone, fileError, fileChip]),
+      html('div', { className: 'upload-aside' }, [
+        html('h3', { className: 'panel-title', text: 'Tệp cần có' }),
+        noteList([
+          'Mỗi dòng một đơn: mã khách, ngày mua, số tiền.',
+          'Có cột trạng thái thì đơn huỷ, trả lại được bỏ ra.',
+          'Từ 2 năm trở lên để kiểm chứng; từ 3 năm để thử lại số dự kiến.'
+        ]),
+        dataTable('Ví dụ định dạng tệp', ['Mã khách', 'Ngày mua', 'Thành tiền'], [
+          ['KH00012', '2022-12-30', '459.000'],
+          ['KH00381', '31/12/2022', '1.250.000']
+        ]),
+        html('div', { className: 'upload-actions' }, [sampleButton, templateButton]),
+        html('p', { className: 'privacy-note' }, [
+          icon('lock', 15),
+          html('span', { text: 'Tệp chỉ được đọc trên máy bạn, không gửi đi.' })
+        ])
+      ])
+    ]);
+
+    var checkSection = html('section', { className: 'section', 'aria-labelledby': 'cust-check' });
+    var resultSection = html('section', { className: 'section tool-results', 'aria-labelledby': 'cust-result', 'aria-live': 'polite' });
+    checkSection.hidden = true;
+    resultSection.hidden = true;
+
+    container.appendChild(section('1. Chọn tệp đơn hàng', 'cust-file-title', null, [upload]));
+    container.appendChild(checkSection);
+    container.appendChild(resultSection);
+
+    function setFileError(message) {
+      fileError.hidden = !message;
+      fileError.replaceChildren();
+      if (message) fileError.append(icon('error', 15), html('span', { text: message }));
+    }
+
+    function setBusy(busy, label) {
+      dropzone.classList.toggle('is-busy', busy);
+      dropzone.setAttribute('aria-busy', String(busy));
+      dropTitle.textContent = busy ? label : 'Kéo thả tệp đơn hàng (CSV) vào đây';
+      dropHint.textContent = busy ? 'Thường chỉ mất vài giây' : 'hoặc bấm để chọn tệp trên máy · tối đa 30 MB';
+      input.disabled = busy;
+    }
+
+    function readFile(file) {
+      if (!file) return;
+      setFileError('');
+      if (file.size > MAX_BYTES) {
+        setFileError('Tệp nặng ' + fmt.number(file.size / 1048576, 1) + ' MB, vượt giới hạn 30 MB. Hãy chỉ giữ các cột mã khách, ngày mua, số tiền, trạng thái rồi tải lại.');
+        return;
+      }
+      setBusy(true, 'Đang đọc ' + file.name + '…');
+      file.arrayBuffer().then(function (buffer) {
+        var text = decodeFile(buffer);
+        global.setTimeout(function () {
+          setBusy(false);
+          loadText(text, file.name, false);
+        }, 30);
+      }).catch(function (error) {
+        setBusy(false);
+        setFileError(error && error.message ? error.message : 'Không đọc được tệp này.');
+      });
+    }
+
+    function loadText(text, name, sample) {
+      setFileError('');
+      var table = core.parseCsv(text);
+      if (table.header.length < 3) {
+        setFileError('Tệp chỉ có ' + table.header.length + ' cột. Cần ít nhất ba cột: mã khách, ngày mua và số tiền, ngăn cách bằng dấu phẩy, chấm phẩy hoặc tab.');
+        return;
+      }
+      state.fileName = name;
+      state.table = table;
+      state.sample = sample;
+      state.mapping = cu.guessColumns(table);
+      renderAll(true);
+    }
+
+    input.addEventListener('change', function () {
+      readFile(input.files && input.files[0]);
+      input.value = '';
+    });
+    ['dragenter', 'dragover'].forEach(function (type) {
+      dropzone.addEventListener(type, function (event) {
+        event.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(function (type) {
+      dropzone.addEventListener(type, function (event) {
+        event.preventDefault();
+        dropzone.classList.remove('is-dragover');
+      });
+    });
+    dropzone.addEventListener('drop', function (event) {
+      readFile(event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]);
+    });
+
+    function renderChip() {
+      fileChip.hidden = !state.table;
+      if (!state.table) return;
+      fileChip.replaceChildren(
+        icon('file', 18),
+        html('span', { className: 'file-chip-text' }, [
+          html('span', { className: 'file-chip-name', text: state.fileName }),
+          html('span', { className: 'file-chip-meta', text: fmt.number(state.table.rows.length) + ' dòng · ' + state.table.header.length + ' cột' })
+        ]),
+        html('label', { className: 'ghost-button small', for: 'cust-file', text: 'Đổi tệp' })
+      );
+    }
+
+    /* ---- Bước 2: kiểm tra ---- */
+
+    function columnSelect(label, key, optional) {
+      var options = [{ value: '-1', label: optional ? '— Không có —' : '— Chọn cột —' }]
+        .concat(state.table.header.map(function (name, index) { return { value: String(index), label: name || 'Cột ' + (index + 1) }; }));
+      var control = select(options, String(state.mapping[key]));
+      control.addEventListener('change', function () {
+        state.mapping[key] = Number(control.value);
+        renderAll(false);
+      });
+      return field(label, control).node;
+    }
+
+    function checkItem(tone, text) {
+      var icons = { good: 'check', warn: 'warning', bad: 'error', info: 'info' };
+      var words = { good: 'Đạt', warn: 'Lưu ý', bad: 'Lỗi', info: 'Thông tin' };
+      return html('li', { className: 'check', 'data-tone': tone }, [
+        icon(icons[tone], 17),
+        html('span', { className: 'visually-hidden', text: words[tone] + ': ' }),
+        html('span', { text: text })
+      ]);
+    }
+
+    function renderCheck(orders) {
+      var items = [];
+      if (orders.customers.length) {
+        items.push(checkItem('good', 'Đọc được ' + fmt.number(orders.purchases) + ' lần mua của ' + fmt.number(orders.customers.length) +
+          ' khách, từ ' + day(orders.first) + ' đến ' + day(orders.last) + '.'));
+      }
+      if (state.sample) items.push(checkItem('info', 'Dữ liệu mẫu do máy tự sinh ngẫu nhiên, không phải số thật của doanh nghiệp nào.'));
+      orders.errors.forEach(function (text) { items.push(checkItem('bad', text)); });
+      orders.warnings.forEach(function (text) { items.push(checkItem('warn', text)); });
+      orders.notes.forEach(function (text) { items.push(checkItem('info', text)); });
+      checkSection.replaceChildren(
+        sectionHead('2. Kiểm tra dữ liệu', 'cust-check'),
+        html('div', { className: 'card tool-form' }, [
+          html('div', { className: 'tool-form-row columns four' }, [
+            columnSelect('Cột mã khách', 'customer'),
+            columnSelect('Cột ngày mua', 'date'),
+            columnSelect('Cột số tiền', 'value'),
+            columnSelect('Cột trạng thái (không bắt buộc)', 'status', true)
+          ]),
+          html('ul', { className: 'check-list', 'aria-label': 'Kết quả kiểm tra dữ liệu' }, items)
+        ])
+      );
+      checkSection.hidden = false;
+    }
+
+    function renderAll(scroll) {
+      renderChip();
+      var orders = cu.readOrders(state.table, state.mapping);
+      renderCheck(orders);
+      renderResults(orders);
+      if (scroll) checkSection.scrollIntoView({ block: 'start', behavior: 'auto' });
+    }
+
+    /* ---- Bước 3: kết quả ---- */
+
+    function customerList(result) {
+      var body = html('div', { className: 'sku-list' });
+      var verified = !!result.verify;
+      var columns = ['Hạng', 'Mã khách', 'Nhóm', 'Số lần mua', 'Đã chi', 'Mua gần nhất'].concat(verified ? ['Khả năng mua lại'] : []).concat(['Việc nên làm']);
+      function picked() {
+        var group = CUSTOMER_GROUPS.filter(function (item) { return item.value === state.group; })[0] || CUSTOMER_GROUPS[0];
+        return result.list.filter(function (row) { return group.test(row.decile); });
+      }
+      function draw() {
+        var list = picked();
+        var shown = list.slice(0, 20);
+        body.replaceChildren(
+          dataTable('Danh sách khách', columns, shown.map(function (row) {
+            return [String(row.rank), row.id, String(row.decile), fmt.number(row.purchases), compact(row.spend), day(row.last)]
+              .concat(verified ? [pct(row.buyProbability, 0)] : [])
+              .concat([actions[row.action]]);
+          })),
+          html('p', { className: 'panel-note', text: list.length > shown.length ? 'Hiện ' + shown.length + '/' + fmt.number(list.length) + ' khách · tải CSV để có đủ' : fmt.number(list.length) + ' khách' })
+        );
+      }
+      var filter = segmented('Nhóm', 'cust-group', CUSTOMER_GROUPS.map(function (item) {
+        return { value: item.value, label: item.label };
+      }), state.group, function (value) { state.group = value; draw(); });
+      var download = button('Tải danh sách (CSV)', 'download', function () {
+        var list = picked();
+        var base = String(state.fileName).replace(/\.[^.]+$/, '').replace(/[^\w-]+/g, '-').slice(0, 40) || 'du-lieu';
+        downloadCsv('khach-uu-tien-' + base + (state.group === 'all' ? '' : '-' + state.group) + '.csv',
+          ['Hạng', 'Mã khách', 'Nhóm', 'Điểm (0-3)', 'Số lần mua', 'Tổng chi', 'Lần mua đầu', 'Lần mua gần nhất', 'Số ngày từ lần mua gần nhất',
+            'Khả năng mua lại 12 tháng (%)', 'Doanh thu dự kiến 12 tháng', 'Việc nên làm'],
+          list.map(function (row) {
+            return [row.rank, row.id, row.decile, Math.round(row.score * 1000) / 1000, row.purchases, rawNumber(row.spend),
+              core.isoDate(row.first), core.isoDate(row.last), row.recency,
+              verified ? rawNumber(row.buyProbability * 100) : '', verified ? rawNumber(row.expectedRevenue) : '', actions[row.action]];
+          }));
+      }, true);
+      draw();
+      return section('Danh sách khách', 'cust-list', 'Xếp theo điểm, tính đến ' + day(result.end - 1), [
+        html('div', { className: 'card panel' }, [html('div', { className: 'list-toolbar' }, [filter, download]), body])
+      ]);
+    }
+
+    function renderResults(orders) {
+      RF.ui.unregisterCards(cards);
+      cards = [];
+      if (!orders.ok) {
+        resultSection.hidden = true;
+        resultSection.replaceChildren();
+        return;
+      }
+      var result = cu.analyse(orders);
+      var v = result.verify;
+      var rule = result.ruleCheck;
+      var children = [sectionHead('3. Kết quả', 'cust-result', fmt.number(result.list.length) + ' khách, chia 10 nhóm bằng nhau')];
+      var groups = result.plan.map(function (row) { return String(row.decile); });
+
+      if (v) {
+        var period = day(v.split) + ' – ' + day(v.end - 1);
+        var lift = v.ranking[0] / 0.1;
+        var said = 'Thử trên 12 tháng cuối (' + period + '): xếp hạng chỉ bằng dữ liệu trước ' + day(v.split) + ', rồi xem ai thực sự mua. ' +
+          '10% khách đầu bảng mang lại ' + pct(v.ranking[0]) + ' doanh thu của khách cũ, gấp ' + fmt.number(lift, 1) + ' lần chọn ngẫu nhiên.';
+        children.push(lift >= 2
+          ? callout('good', 'Xếp hạng dùng được cho dữ liệu này', said)
+          : lift >= 1.2
+            ? callout('info', 'Xếp hạng có ích nhưng chưa tách rõ', said + ' Nên dùng kèm hiểu biết riêng về khách.')
+            : callout('bad', 'Xếp hạng chưa tốt hơn chọn ngẫu nhiên', said + ' Kiểm tra lại cột mã khách và số tiền.'));
+
+        children.push(html('div', { className: 'kpi-grid' }, [
+          { label: '10% khách đầu bảng', term: 'customer_rank', value: pct(v.ranking[0]), note: 'doanh thu 12 tháng cuối từ khách cũ · ngẫu nhiên: 10%' },
+          { label: '30% khách đầu bảng', term: 'customer_rank', value: pct(v.ranking[2]), note: 'ngẫu nhiên: 30%' },
+          { label: 'Mua lại ở nhóm 1', value: pct(v.outcomes[0].buyerRate), note: 'Nhóm 10: ' + pct(v.outcomes[9].buyerRate) + ' · 12 tháng cuối' },
+          {
+            label: 'Dự kiến 12 tháng tới từ khách cũ',
+            value: compact(result.expected),
+            note: rule ? 'thử lại năm trước: lệch ' + fmt.percent(rule.revenueError * 100, 1, true) : 'chưa thử lại được (cần 3 năm dữ liệu)'
+          }
+        ].map(RF.ui.kpiTile)));
+        if (rule && Math.abs(rule.revenueError) > 0.15) {
+          children.push(callout('warn', 'Số dự kiến chỉ nên dùng làm mức tham khảo',
+            'Thử lại cách tính này cho 12 tháng cuối, tổng dự kiến lệch ' + fmt.percent(rule.revenueError * 100, 1, true) +
+            ' so với thực tế. Phần kiểm chứng xếp hạng ở trên không bị ảnh hưởng: dùng xếp hạng để chia việc, còn số tiền thì điều chỉnh theo mức lệch này.'));
+        }
+
+        var labels = v.shares.map(function (share) { return Math.round(share * 100) + '% khách'; });
+        var charts = [
+          chartCard({
+            id: 'cust-capture',
+            term: 'customer_rank',
+            type: 'bar',
+            title: 'Kiểm chứng: doanh thu 12 tháng cuối từ nhóm khách được chọn',
+            subtitle: 'Chọn bằng dữ liệu đến ' + day(v.split - 1) + ', đo bằng doanh thu thực tế sau đó',
+            categories: labels,
+            xTitle: 'Số khách được chọn',
+            valueFormat: function (value) { return fmt.percent(value); },
+            tickFormat: function (value) { return fmt.number(value, 0) + '%'; },
+            series: [
+              { name: 'Xếp hạng', color: 'series-1', values: v.ranking.map(function (x) { return x * 100; }) },
+              { name: 'Chỉ theo lần mua gần nhất', color: 'series-2', values: v.recency.map(function (x) { return x * 100; }) },
+              { name: 'Chọn ngẫu nhiên', color: 'ink-2', values: v.shares.map(function (x) { return x * 100; }) }
+            ]
+          }, cards),
+          chartCard({
+            id: 'cust-buyers',
+            type: 'bar',
+            valueLabels: true,
+            title: 'Tỷ lệ mua lại trong 12 tháng cuối theo nhóm',
+            subtitle: 'Phần khách của nhóm có ít nhất một đơn',
+            categories: v.outcomes.map(function (row) { return String(row.decile); }),
+            xTitle: 'Nhóm',
+            tooltipTitle: groupLabel,
+            valueFormat: function (value) { return fmt.percent(value, 0); },
+            tickFormat: function (value) { return fmt.number(value, 0) + '%'; },
+            series: [{ name: 'Tỷ lệ mua lại', color: 'series-1', values: v.outcomes.map(function (row) { return row.buyerRate * 100; }) }]
+          }, cards)
+        ];
+        if (rule) {
+          charts.push(chartCard({
+            id: 'cust-rule',
+            type: 'bar',
+            wide: true,
+            title: 'Thử lại số dự kiến trên 12 tháng cuối',
+            subtitle: 'Dự kiến lấy kết quả của từng nhóm trong 12 tháng trước đó · tổng lệch ' + fmt.percent(rule.revenueError * 100, 1, true),
+            categories: rule.rows.map(function (row) { return String(row.decile); }),
+            xTitle: 'Nhóm',
+            tooltipTitle: groupLabel,
+            valueFormat: compact,
+            series: [
+              { name: 'Dự kiến', color: 'series-2', values: rule.rows.map(function (row) { return row.predictedRevenue; }) },
+              { name: 'Thực tế', color: 'series-1', values: rule.rows.map(function (row) { return row.revenue; }) }
+            ]
+          }, cards));
+        }
+        charts.push(chartCard({
+          id: 'cust-plan',
+          type: 'bar',
+          wide: true,
+          valueLabels: true,
+          title: 'Doanh thu dự kiến 12 tháng tới từ khách cũ theo nhóm',
+          subtitle: 'Khả năng mua lại và doanh thu mỗi khách lấy từ kết quả 12 tháng cuối của từng nhóm',
+          categories: groups,
+          xTitle: 'Nhóm',
+          tooltipTitle: groupLabel,
+          valueFormat: compact,
+          series: [{ name: 'Doanh thu dự kiến', color: 'series-1', values: result.plan.map(function (row) { return row.expectedRevenue; }) }],
+          table: {
+            columns: ['Nhóm', 'Số khách', 'Khả năng mua lại', 'Khách mua lại dự kiến', 'Doanh thu dự kiến', 'Tỷ trọng', 'Việc nên làm'],
+            rows: result.plan.map(function (row) {
+              return [groupLabel(row.decile), fmt.number(row.customers), pct(row.buyProbability), fmt.number(row.expectedBuyers),
+                compact(row.expectedRevenue), pct(row.revenueShare), actions[row.action]];
+            })
+          }
+        }, cards));
+        children.push(html('div', { className: 'chart-grid' }, charts.map(function (card) { return card.node; })));
+      } else {
+        var totalSpend = result.plan.reduce(function (acc, row) { return acc + row.spendSoFar; }, 0);
+        children.push(callout('info', 'Đã xếp hạng, chưa kiểm chứng', 'Tệp chưa đủ 2 năm nên chưa thử được trên 12 tháng cuối. Danh sách vẫn dùng được để chọn khách chăm sóc trước.'));
+        children.push(html('div', { className: 'kpi-grid' }, [
+          { label: 'Số khách', value: fmt.number(result.list.length), note: 'đã mua ít nhất một lần' },
+          { label: 'Nhóm 1 đã chi', term: 'customer_rank', value: pct(result.plan[0].spendSoFar / totalSpend), note: 'tổng chi của mọi khách trong tệp' },
+          { label: 'Nhóm 1–3 đã chi', value: pct(result.plan.slice(0, 3).reduce(function (acc, row) { return acc + row.spendSoFar; }, 0) / totalSpend), note: '30% khách đầu bảng' }
+        ].map(RF.ui.kpiTile)));
+        children.push(panel('Tóm tắt theo nhóm', [dataTable('Tóm tắt theo nhóm', ['Nhóm', 'Số khách', 'Đã chi', 'Ngày từ lần mua gần nhất (trung vị)', 'Việc nên làm'],
+          result.plan.map(function (row) {
+            return [groupLabel(row.decile), fmt.number(row.customers), compact(row.spendSoFar), fmt.number(row.medianRecency), actions[row.action]];
+          }))]));
+      }
+
+      children.push(customerList(result));
+      children.push(RF.ui.caveats('Lưu ý khi dùng', [
+        'Xếp hạng chỉ dựa vào lịch sử mua: mua gần đây, số lần mua và số tiền. Khách mới mua lần đầu ít khi lọt nhóm đầu, nên cần cách chào đón riêng.',
+        'Số dự kiến giả định 12 tháng tới giống 12 tháng cuối. Tệp càng ngắn, số này càng dễ cao hơn thực tế vì khách cũ ngày càng nhiều người đã ngừng mua; xem dòng "thử lại năm trước" trước khi dùng.',
+        'Chạy lại mỗi quý với tệp mới để cập nhật nhóm, và ghi lại khách được chăm sóc để so với nhóm không được chăm sóc.'
+      ]));
+
+      resultSection.replaceChildren.apply(resultSection, children);
+      resultSection.hidden = false;
+      drawCards(cards);
+    }
+
+    if (state.table) renderAll(false);
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Đăng ký trang (cuối thanh điều hướng)                               */
   /* ------------------------------------------------------------------ */
+
+  // Dùng lại ở các trang Ứng dụng (pages.js): bảng, nút, bộ chọn và tải CSV.
+  RF.tools = {
+    section: section,
+    segmented: segmented,
+    button: button,
+    panel: panel,
+    dataTable: dataTable,
+    downloadCsv: downloadCsv,
+    rawNumber: rawNumber
+  };
 
   var TOOL_PAGES = [
     {
@@ -1074,6 +1488,14 @@
       group: 'Công cụ',
       title: 'Dự báo từ dữ liệu bán hàng của bạn',
       render: ownDataPage
+    },
+    {
+      id: 'customer-tool',
+      nav: 'Xếp hạng khách',
+      icon: 'customers',
+      group: 'Công cụ',
+      title: 'Xếp hạng khách từ tệp đơn hàng của bạn',
+      render: customerToolPage
     }
   ];
 

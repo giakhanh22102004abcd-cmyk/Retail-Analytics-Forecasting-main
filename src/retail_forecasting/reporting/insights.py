@@ -356,8 +356,124 @@ def _forecast(forecast: dict) -> list[Insight]:
     ]
 
 
+def _priority(marts: AnalyticsMarts) -> list[Insight]:
+    """Khách ưu tiên: kết quả, kiểm chứng ngoài mẫu và việc nên làm."""
+    backtest = marts.tables["customer_priority_backtest"]
+    latest = backtest.iloc[-1]
+    plan = marts.tables["customer_priority_plan"].set_index("decile")
+    top30 = plan.loc[plan.index <= 3]
+    low = plan.loc[plan.index >= 7, "buy_probability"]
+    mid = plan.loc[(plan.index >= 4) & (plan.index <= 6), "buy_probability"]
+    rule = backtest.dropna(subset=["rule_revenue_error"]).iloc[-2:]
+    next_year = int(latest["year"]) + 1
+    return [
+        _insight(
+            "descriptive",
+            "10% khách giữ một phần ba doanh thu",
+            f"Xếp hạng khách bằng dữ liệu đến hết {int(latest['year']) - 1}, 10% khách đứng đầu mang "
+            f"lại {percent(latest['rfm_10'] * 100)} doanh thu của khách cũ năm {int(latest['year'])}; "
+            f"{percent(latest['top_buyer_rate'] * 100)} trong số họ mua lại, so với "
+            f"{percent(latest['bottom_buyer_rate'] * 100)} ở 10% khách cuối bảng.",
+        ),
+        _insight(
+            "diagnostic",
+            f"Đúng ở cả {len(backtest)} năm thử",
+            f"Từ {int(backtest['year'].min())} đến {int(latest['year'])}, năm nào 10% khách đứng đầu "
+            f"cũng mang lại {_span(backtest['rfm_10'].min() * 100, backtest['rfm_10'].max() * 100)} doanh "
+            f"thu năm sau, gấp {number(backtest['rfm_10'].min() * 10, 1)}–"
+            f"{number(backtest['rfm_10'].max() * 10, 1)} lần chọn ngẫu nhiên; chỉ xét lần mua gần "
+            f"nhất thì được {_span(backtest['recency_10'].min() * 100, backtest['recency_10'].max() * 100)}. "
+            f"Khách cũ tạo {_span(backtest['existing_share'].min() * 100, backtest['existing_share'].max() * 100)} "
+            "doanh thu mỗi năm.",
+        ),
+        _insight(
+            "predictive",
+            f"Dự kiến {next_year} từ khách cũ",
+            f"Khoảng {number(plan['expected_buyers'].sum())} khách sẽ mua lại, mang về "
+            f"{compact(plan['expected_revenue'].sum())}; 30% khách đứng đầu chiếm "
+            f"{percent(top30['expected_revenue'].sum() / plan['expected_revenue'].sum() * 100)}. Cách "
+            "tính này (lấy kết quả năm trước của từng nhóm) lệch "
+            + " và ".join(
+                f"{percent(row.rule_revenue_error * 100, signed=True)} năm {int(row.year)}"
+                for row in rule.itertuples()
+            )
+            + f" về doanh thu; năm có cú gãy như {int(backtest.loc[backtest['rule_revenue_error'].idxmax(), 'year'])} "
+            f"thì lệch {percent(backtest['rule_revenue_error'].max() * 100, signed=True)}.",
+        ),
+        _insight(
+            "prescriptive",
+            "Chia việc chăm sóc theo nhóm",
+            f"Nhóm 1 ({number(plan.loc[1, 'customers'])} khách): giữ chân, ưu đãi riêng. Nhóm 2–3: "
+            "chăm sóc định kỳ. Nhóm 4–6 chỉ "
+            f"{_span(mid.min() * 100, mid.max() * 100)} mua lại: kích hoạt có chọn lọc. Nhóm 7–10 "
+            f"còn {_span(low.min() * 100, low.max() * 100)}: chỉ dùng kênh chi phí thấp. Tập trung vào "
+            f"30% khách đầu bảng là đã phủ {percent(latest['rfm_30'] * 100)} doanh thu khách cũ năm sau.",
+        ),
+    ]
+
+
+_PATTERN_LABELS = {
+    "smooth": "bán đều",
+    "erratic": "dao động mạnh",
+    "intermittent": "ngắt quãng",
+    "lumpy": "ngắt quãng, dao động mạnh",
+}
+
+
+def _assortment(marts: AnalyticsMarts) -> list[Insight]:
+    """Mã hàng ưu tiên: nhóm ABC, nhịp bán, kiểm chứng và việc nên làm."""
+    plan = marts.tables["product_sku_plan"]
+    year = int(marts.tables["product_abc_persistence"]["next_year"].max())
+    a_items = plan[plan["abc"] == "A"]
+    persistence = marts.tables["product_abc_persistence"]
+    stock = marts.tables["product_stockout_by_class"].set_index("abc")
+    error = marts.tables["product_forecastability"]
+    by_pattern = error[error["by"] == "pattern"].set_index("group")["wape"]
+    others = by_pattern.drop("smooth")
+    return [
+        _insight(
+            "descriptive",
+            f"{number(len(a_items))} mã tạo 80% doanh thu",
+            f"Năm {year}, {number(len(a_items))} mã nhóm A — "
+            f"{percent(len(a_items) / len(plan) * 100)} số mã có bán — tạo 80% doanh thu; "
+            f"{number((a_items['pattern'] == 'smooth').sum())} mã trong đó bán đều quanh năm.",
+        ),
+        _insight(
+            "diagnostic",
+            f"Đã kiểm chứng {len(persistence)} năm liền",
+            "Nhóm A chọn theo một năm vẫn tạo "
+            f"{_span(persistence['next_year_share'].min() * 100, persistence['next_year_share'].max() * 100)} "
+            f"doanh thu năm sau ({int(persistence['year'].min())}→{int(persistence['next_year'].max())}), "
+            f"dù chỉ chiếm {_span(persistence['a_sku_share'].min() * 100, persistence['a_sku_share'].max() * 100)} "
+            "số mã. Danh sách năm nay vì vậy dùng được cho năm tới.",
+        ),
+        _insight(
+            "diagnostic",
+            "Hàng bán chạy lại hay hết nhất",
+            f"Năm {year}, mỗi mã nhóm A hết hàng trung bình {number(stock.loc['A', 'stockout_days'], 1)} ngày, "
+            f"gấp {number(stock.loc['A', 'stockout_days'] / stock.loc['C', 'stockout_days'], 1)} lần nhóm C "
+            f"({number(stock.loc['C', 'stockout_days'], 1)} ngày): chỗ hụt hàng rơi đúng vào nhóm tạo "
+            "nhiều doanh thu nhất.",
+        ),
+        _insight(
+            "predictive",
+            "Mã bán đều dự báo sát hơn",
+            "Lấy trung bình tháng năm trước làm dự báo cho năm sau: mã bán đều lệch "
+            f"{percent(by_pattern['smooth'] * 100)} lượng bán, mã ngắt quãng hoặc dao động mạnh lệch "
+            f"{_span(others.min() * 100, others.max() * 100)}.",
+        ),
+        _insight(
+            "prescriptive",
+            "Giữ hàng cho nhóm A trước",
+            f"Rà điểm đặt hàng lại cho {number(len(a_items))} mã nhóm A trước mùa cao điểm. Mã bán đều: "
+            "đặt định kỳ theo dự báo. Mã ngắt quãng: giữ tồn nhỏ, đặt theo đơn thực tế, dùng cách dự "
+            "báo riêng cho nhu cầu ngắt quãng. Nhóm C: hạn chế nhập thêm.",
+        ),
+    ]
+
+
 def build_insights(marts: AnalyticsMarts, forecast: dict) -> dict:
-    """Nhận định của sáu trang phân tích, khoá theo mã trang."""
+    """Nhận định của các trang phân tích và ứng dụng, khoá theo mã trang."""
     return {
         "revenue": _revenue(marts, forecast),
         "customers": _customers(marts),
@@ -365,4 +481,6 @@ def build_insights(marts: AnalyticsMarts, forecast: dict) -> dict:
         "marketing": _marketing(marts, forecast),
         "operations": _operations(marts, forecast),
         "forecast": _forecast(forecast),
+        "priority": _priority(marts),
+        "assortment": _assortment(marts),
     }

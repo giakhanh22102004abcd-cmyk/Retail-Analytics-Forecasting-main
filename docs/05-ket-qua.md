@@ -292,6 +292,84 @@ dùng được các cờ này.
 
 ---
 
+## Phần C — Ứng dụng: năm tới làm gì trước
+
+Hai phân tích trả lời câu hỏi doanh nghiệp làm được ngay, mỗi phân tích có phép thử ngoài mẫu: chọn
+bằng dữ liệu đến hết năm trước, chấm bằng số thực tế của năm sau. Mã nguồn:
+`src/retail_forecasting/analytics/customer_value.py` và `assortment.py`; bảng kết quả trong
+`data/processed/` (`customer_priority_*`, `product_*`).
+
+### C.1 Khách ưu tiên
+
+Điểm của mỗi khách = hạng phần trăm của độ gần đây + số lần mua + tổng chi (Fader, Hardie & Lee,
+2005, *Journal of Marketing Research* 42(4)), chia 10 nhóm bằng nhau. Bỏ đơn huỷ; nhiều đơn cùng
+ngày của một khách tính là một lần mua.
+
+| Năm thử | Khách cũ | 10% đầu bảng | 30% đầu bảng | Chỉ theo lần mua gần nhất (10%) | BG/NBD (10%) | Mua lại nhóm 1 / nhóm 10 |
+|---|---:|---:|---:|---:|---:|---|
+| 2016 | 67.070 | 30,1% | 61,5% | 19,7% | 30,7% | 89,4% / 23,5% |
+| 2017 | 73.476 | 30,6% | 63,1% | 20,1% | 31,8% | 87,6% / 18,1% |
+| 2018 | 78.264 | 31,6% | 65,2% | 20,3% | 32,8% | 85,5% / 15,1% |
+| 2019 | 81.988 | 31,8% | 65,8% | 20,6% | 33,2% | 69,6% / 8,6% |
+| 2020 | 83.896 | 32,7% | 66,2% | 21,5% | 33,2% | 64,4% / 6,6% |
+| 2021 | 85.422 | 33,3% | 68,2% | 21,0% | 33,1% | 64,2% / 5,8% |
+| 2022 | 86.795 | 34,1% | 68,3% | 21,6% | 33,9% | 64,8% / 5,9% |
+
+Chọn ngẫu nhiên 10% khách thì được 10% doanh thu; xếp hạng RFM được gấp 3,0–3,4 lần, ổn định cả ở năm
+gãy 2019. Khách cũ tạo 90,1–95,8% doanh thu mỗi năm, nên danh sách này phủ gần hết doanh thu.
+
+**Vì sao dùng RFM thay vì BG/NBD.** Mô hình BG/NBD kèm Gamma–Gamma (Fader, Hardie & Lee, 2005,
+*Marketing Science* 24(2); Fader & Hardie, 2013) xếp hạng tốt ngang RFM (30,7–33,9% so với 30,1–34,1%)
+nhưng tổng doanh thu dự kiến lệch xa hơn: −7,3% (2016), +6,9%, +9,1%, +74,2% (2019), +60,1%,
++39,9%, +15,8% (2022). Mô hình giả định khách không quay lại sau khi rời bỏ và mức mua ổn định, điều
+không còn đúng sau cú gãy 2019.
+
+**Số dự kiến theo nhóm.** Mỗi nhóm lấy tỷ lệ mua lại và doanh thu mỗi khách của chính nhóm đó trong
+năm vừa qua. Thử quy tắc này năm trước dự báo năm sau, tổng doanh thu lệch +18,6% (2017), +8,0%,
++69,0% (2019), +10,1%, +2,5%, −10,0% (2022). Kế hoạch 2023: 22.002 khách mua lại, 984,08 triệu; nhóm
+1–3 (30% khách) chiếm 68,3% số đó.
+
+Trên tệp đơn hàng ngắn, số dự kiến dễ cao hơn thực tế: với dữ liệu mẫu tự sinh 3 năm của công cụ
+*Xếp hạng khách*, thử lại năm trước lệch +44,3% (cùng con số khi tính bằng `customer_value.py`), vì
+lượng khách cũ đã ngừng mua tăng dần theo thời gian mà tệp ngắn chưa phản ánh. Công cụ vì vậy luôn
+hiện kết quả thử lại này và cảnh báo khi lệch quá 15%.
+
+### C.2 Mã hàng ưu tiên
+
+ABC theo doanh thu năm (A: các mã đầu bảng cộng đủ 80%, B tới 95%); nhịp bán theo tuần với ngưỡng
+ADI 1,32 và CV² 0,49 (Syntetos, Boylan & Croston, 2005). Teunter, Babai & Syntetos (2010) cho thấy
+đặt một mức phục vụ chung cho cả nhóm ABC không tối ưu chi phí, nên ở đây ABC chỉ dùng để chọn chỗ
+chú ý trước.
+
+| Năm chọn → năm thử | Mã có bán | Mã nhóm A | Phần doanh thu năm sau | Vẫn là A năm sau |
+|---|---:|---:|---:|---:|
+| 2013 → 2014 | 639 | 165 (25,8%) | 67,7% | 61,2% |
+| 2014 → 2015 | 666 | 147 (22,1%) | 71,1% | 78,2% |
+| 2015 → 2016 | 686 | 147 (21,4%) | 66,6% | 80,3% |
+| 2016 → 2017 | 704 | 153 (21,7%) | 69,7% | 72,5% |
+| 2017 → 2018 | 714 | 149 (20,9%) | 70,3% | 77,2% |
+| 2018 → 2019 | 736 | 162 (22,0%) | 71,3% | 64,2% |
+| 2019 → 2020 | 750 | 145 (19,3%) | 74,3% | 76,6% |
+| 2020 → 2021 | 790 | 141 (17,8%) | 68,3% | 70,2% |
+| 2021 → 2022 | 787 | 150 (19,1%) | 75,0% | 66,0% |
+
+Năm 2022: 131 mã nhóm A (18,0% số mã có bán) tạo 80,0% doanh thu. Mỗi mã nhóm A hết hàng trung bình
+13,2 ngày trong năm, nhóm B 10,8 ngày, nhóm C 4,7 ngày: chỗ hụt hàng rơi đúng vào nhóm tạo nhiều doanh
+thu nhất. Lấy trung bình tháng năm 2021 làm dự báo cho từng tháng năm 2022, sai số tuyệt đối có trọng
+số (WAPE) là 50,7% với 25 mã bán đều, 86,6% với mã dao động mạnh, 94,7% với mã ngắt quãng và 89,4% với
+mã ngắt quãng, dao động mạnh: phần lớn mã (536/787) bán ngắt quãng và cần cách dự báo riêng.
+
+### C.3 Giới hạn
+
+- Hai phép thử đo khả năng **chọn đúng chỗ** (khách sẽ mua, mã sẽ bán), chưa đo hiệu quả của hành
+  động: chăm sóc nhóm 1 có làm họ mua nhiều hơn không cần thử nghiệm có nhóm đối chứng.
+- Số ngày hết hàng lấy từ bảng kiểm kê cuối tháng (mỗi mã một lần mỗi tháng), không phải tồn kho
+  hằng ngày.
+- Khuyến mãi không được phân tích nhân quả: các chương trình lặp lại đúng cùng cửa sổ lịch mỗi năm nên
+  không có nhóm so sánh sạch.
+
+---
+
 ## Giới hạn của phân tích
 
 - **Tương quan, không phải nhân quả.** Biên lợi nhuận thấp ở dòng hàng có khuyến mãi là quan sát;

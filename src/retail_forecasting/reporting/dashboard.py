@@ -4,7 +4,9 @@ Dashboard là trang tĩnh, không có máy chủ: toàn bộ dữ liệu đượ
 ``web/data/dashboard-data.js`` gán biến toàn cục ``window.DASHBOARD_DATA``. Cách này cho phép mở
 ``web/index.html`` trực tiếp từ ổ đĩa (giao thức ``file://`` không cho ``fetch`` tệp JSON).
 
-Chỉ dữ liệu đã tổng hợp được đưa lên web — không có dòng giao dịch hay thông tin khách hàng nào.
+Chỉ dữ liệu đã tổng hợp được đưa lên web — không có dòng giao dịch hay thông tin khách hàng nào
+(danh sách khách ưu tiên chỉ ghi ra ``data/processed/``; mã hàng thì được đưa lên vì không phải
+dữ liệu cá nhân).
 """
 
 from __future__ import annotations
@@ -69,6 +71,15 @@ def _records(frame: pd.DataFrame, columns: list[str] | None = None, decimals: in
         {column: _clean(value, decimals) for column, value in zip(frame.columns, row)}
         for row in frame.itertuples(index=False, name=None)
     ]
+
+
+def _sku_columns(plan: pd.DataFrame) -> dict[str, list]:
+    """Danh sách mã cho năm tới ở dạng cột, làm tròn vừa đủ để hiển thị."""
+    frame = plan[["rank", "product_id", "product_name", "category", "size", "color", "abc", "pattern",
+                  "revenue", "revenue_share", "units", "selling_weeks", "stockout_days"]].copy()
+    frame["revenue"] = frame["revenue"].round(0)
+    frame["revenue_share"] = (frame["revenue_share"] * 100).round(4)
+    return _columns(frame, decimals=4)
 
 
 def _columns(frame: pd.DataFrame, decimals: int = 0) -> dict[str, list]:
@@ -305,6 +316,17 @@ def build_payload(
             "inventory_by_year": _records(tables["operations_inventory_by_year"]),
             "inventory_by_category": _records(tables["operations_inventory_by_category"]),
             "stockout_impact": _records(tables["operations_stockout_impact"]),
+        },
+        "priority": {
+            "backtest": _records(tables["customer_priority_backtest"]),
+            "check": _records(tables["customer_priority_check"]),
+            "plan": _records(tables["customer_priority_plan"]),
+        },
+        "assortment": {
+            "persistence": _records(tables["product_abc_persistence"]),
+            "forecastability": _records(tables["product_forecastability"]),
+            "stockouts": _records(tables["product_stockout_by_class"]),
+            "skus": _sku_columns(tables["product_sku_plan"]),
         },
         "forecast": {
             "summary": summary,
