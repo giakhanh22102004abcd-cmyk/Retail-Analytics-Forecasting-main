@@ -242,13 +242,16 @@ KPI (tổng năm tới, tháng cao điểm, tháng thấp điểm, lệch trung 
 sử và dự báo theo tháng; dự báo theo ngày kèm khoảng; dự báo thử lại 2021–2022 cạnh số thực tế).
 
 **Lập kế hoạch** (`#plan`). Đầu vào: kỳ kế hoạch (tháng từ – đến), kịch bản (thận trọng, cơ sở,
-tích cực), dự phòng nhập hàng (0–50%), đặt hàng trước khi bán (cùng tháng, 1 hoặc 2 tháng). Đầu ra:
-bốn KPI, cảnh báo tháng lỗ gộp, biểu đồ doanh thu kế hoạch – ngân sách nhập hàng – cùng kỳ năm
-trước kèm vùng thận trọng – tích cực, bảng 12 tháng có dòng tổng, tải CSV và in. Kịch bản lấy từ
+tích cực), dự phòng nhập hàng (0–50%), hàng tồn đầu kỳ (triệu đồng, theo giá vốn; để 0 nếu không
+tính), đặt hàng trước khi bán (cùng tháng, 1 hoặc 2 tháng). Đầu ra: bốn KPI, cảnh báo tháng lỗ gộp,
+biểu đồ doanh thu kế hoạch – ngân sách nhập hàng – cùng kỳ năm trước kèm vùng thận trọng – tích
+cực, bảng 12 tháng có dòng tổng (thêm cột *Lấy từ hàng tồn* khi có nhập hàng tồn), tải CSV và in. Kịch bản lấy từ
 sai lệch theo tháng của chính dự báo trên 24 tháng thử lại (2021–2022): thận trọng là mức chỉ khoảng
 1/10 số tháng bán thấp hơn, tích cực là mức chỉ khoảng 1/10 số tháng vượt qua. Giá vốn đi theo tỷ lệ
-giá vốn / doanh thu dự báo của từng tháng; ngân sách nhập hàng = giá vốn × (1 + dự phòng); tiền chi
-của tháng *m* là ngân sách của tháng *m + thời gian đặt trước*.
+giá vốn / doanh thu dự báo của từng tháng; hàng cần có = giá vốn × (1 + dự phòng). Hàng tồn đầu kỳ
+được trừ lần lượt vào hàng cần có của các tháng đầu, tính từ tháng đầu kỳ và kéo dài cả các tháng
+đặt trước sau cuối kỳ (`RF.core.useStock`); phần còn thiếu mới là ngân sách nhập hàng. Tiền chi của
+tháng *m* là ngân sách của tháng *m + thời gian đặt trước*.
 
 **Dự báo dữ liệu riêng** (`#own-data`). Người dùng chọn tệp CSV doanh thu theo ngày (hoặc theo đơn
 hàng, các dòng cùng ngày được cộng dồn). Trình duyệt tự nhận dấu phân cách, kiểu số Việt Nam
@@ -272,6 +275,7 @@ và giới hạn của lõi này được đánh giá chi tiết trên Notion; `
 | Giao diện sáng và tối | Đạt |
 | Bộ lọc trang Dự báo (chỉ tiêu, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
 | Lập kế hoạch: đổi kỳ, kịch bản, dự phòng, đặt hàng trước cập nhật ngay; dự phòng 80% hiện lỗi ngay dưới ô, kết quả mờ đi, nút tải và in bị khoá | Đạt |
+| Lập kế hoạch: hàng tồn đầu kỳ 150 triệu trừ đủ tháng 1–2 và một phần tháng 3/2023, ngân sách giảm đúng phần đó, cột *Lấy từ hàng tồn* hiện trong bảng và CSV; số âm báo lỗi ngay dưới ô | Đạt |
 | Dự báo dữ liệu riêng: dữ liệu mẫu 730 ngày cho mức tin cậy, KPI, hai biểu đồ, bảng tháng và tệp tải về; tệp 3 dòng bị từ chối kèm lý do và số dòng lỗi | Đạt |
 | Biểu đồ khoảng dự báo: vùng mờ, tooltip cận dưới – cận trên, hai cột cận trong bảng số liệu, giao diện sáng và tối | Đạt |
 | Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu, bấm chú giải để ẩn/hiện chuỗi (luôn giữ ít nhất một chuỗi) | Đạt |

@@ -923,6 +923,25 @@
     };
   }
 
+  /**
+   * Dùng hàng tồn đầu kỳ trước khi nhập thêm. `needs` là tiền hàng cần có của từng tháng theo thứ tự thời
+   * gian (giá vốn × (1 + dự phòng)), `stock` là giá trị hàng đang có trong kho tính theo giá vốn. Hàng tồn
+   * được dùng hết cho các tháng đầu rồi mới tới tháng sau. Trả về { fromStock, purchase, left }: phần lấy
+   * từ hàng tồn và phần phải nhập thêm của từng tháng, cùng giá trị hàng tồn còn lại.
+   */
+  function useStock(needs, stock) {
+    var left = Math.max(0, Number(stock) || 0);
+    var fromStock = [];
+    var purchase = [];
+    needs.forEach(function (need) {
+      var used = Math.min(left, Math.max(0, need));
+      left -= used;
+      fromStock.push(used);
+      purchase.push(need - used);
+    });
+    return { fromStock: fromStock, purchase: purchase, left: left };
+  }
+
   return {
     MIN_DAYS: MIN_DAYS,
     NAIVE_WEIGHT: NAIVE_WEIGHT,
@@ -947,6 +966,7 @@
     monthlyTotals: monthlyTotals,
     backtest: backtest,
     forecastSeries: forecastSeries,
-    monthlyErrors: monthlyErrors
+    monthlyErrors: monthlyErrors,
+    useStock: useStock
   };
 });

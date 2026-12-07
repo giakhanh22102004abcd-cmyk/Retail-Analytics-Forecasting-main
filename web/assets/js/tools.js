@@ -243,7 +243,8 @@
         to: yearMonths[yearMonths.length - 1].year_month,
         scenario: 'base',
         reserve: '10',
-        lead: '1'
+        lead: '1',
+        stock: '0'
       };
     }
     var state = planState;
@@ -264,6 +265,15 @@
         return html('div', { className: 'input-group' }, [control, html('span', { className: 'input-suffix', text: '%', 'aria-hidden': 'true' })]);
       }
     });
+    var stockInput = html('input', {
+      type: 'number', className: 'input', inputmode: 'decimal', min: '0', step: '1', value: state.stock
+    });
+    var stockField = field('Hàng tồn đầu kỳ', stockInput,
+      'Giá trị hàng đang có trong kho, tính theo giá vốn. Được dùng cho các tháng đầu trước khi nhập thêm. Để 0 nếu không tính.', {
+        wrap: function (control) {
+          return html('div', { className: 'input-group' }, [control, html('span', { className: 'input-suffix', text: 'triệu đồng', 'aria-hidden': 'true' })]);
+        }
+      });
     var scenarioHint = html('p', { className: 'field-hint' });
 
     function reserveHint() {
@@ -293,6 +303,7 @@
     fromSelect.addEventListener('change', function () { state.from = fromSelect.value; update(); });
     toSelect.addEventListener('change', function () { state.to = toSelect.value; update(); });
     reserveInput.addEventListener('input', function () { state.reserve = reserveInput.value; update(); });
+    stockInput.addEventListener('input', function () { state.stock = stockInput.value; update(); });
 
     var form = html('form', { className: 'card tool-form no-print', 'aria-label': 'Thiết lập kế hoạch' }, [
       html('div', { className: 'tool-form-row' }, [
@@ -302,7 +313,7 @@
         ]),
         scenarioGroup
       ]),
-      html('div', { className: 'tool-form-row' }, [reserveField.node, leadGroup])
+      html('div', { className: 'tool-form-row columns' }, [reserveField.node, stockField.node, leadGroup])
     ]);
     form.addEventListener('submit', function (event) { event.preventDefault(); });
 
@@ -331,6 +342,7 @@
       fromField.setError('');
       toField.setError('');
       reserveField.setError('');
+      stockField.setError('');
       if (monthIndex[state.to] < monthIndex[state.from]) {
         toField.setError('Tháng kết thúc phải bằng hoặc sau tháng bắt đầu.');
         ok = false;
@@ -340,7 +352,18 @@
         reserveField.setError('Nhập một số từ 0 đến 50.');
         ok = false;
       }
+      var stock = stockMillions();
+      if (!isFinite(stock) || stock < 0) {
+        stockField.setError('Nhập giá trị hàng tồn bằng triệu đồng, từ 0 trở lên.');
+        ok = false;
+      }
       return ok;
+    }
+
+    // Ô trống nghĩa là không tính hàng tồn.
+    function stockMillions() {
+      var text = String(state.stock).trim();
+      return text === '' ? 0 : Number(text);
     }
 
     function compute() {
@@ -349,13 +372,18 @@
       var lead = Number(state.lead);
       var start = monthIndex[state.from];
       var end = monthIndex[state.to];
+      var stock = stockMillions() * 1e6;
       var budgetOf = function (row) {
         return row.revenue * scenario.factor * (row.cogs / row.revenue) * (1 + reserve);
       };
+      // Tiền hàng cần có từ tháng đầu kỳ tới tháng xa nhất mà lịch chi tiền cần (cuối kỳ + số tháng đặt trước);
+      // hàng tồn đầu kỳ được dùng cho các tháng đầu, phần còn lại mới phải nhập thêm.
+      var last = Math.min(end + lead, months.length - 1);
+      var needs = months.slice(start, last + 1).map(budgetOf);
+      var stocked = core.useStock(needs, stock);
       var rows = months.slice(start, end + 1).map(function (row, offset) {
         var revenue = row.revenue * scenario.factor;
         var cogs = revenue * (row.cogs / row.revenue);
-        var ahead = months[start + offset + lead];
         var lastYear = history[(Number(row.year_month.slice(0, 4)) - 1) + row.year_month.slice(4)];
         return {
           month: row.year_month,
@@ -365,16 +393,20 @@
           cogs: cogs,
           profit: revenue - cogs,
           margin: ((revenue - cogs) / revenue) * 100,
-          budget: cogs * (1 + reserve),
-          spend: ahead ? budgetOf(ahead) : null,
+          need: needs[offset],
+          fromStock: stocked.fromStock[offset],
+          budget: stocked.purchase[offset],
+          spend: offset + lead < needs.length ? stocked.purchase[offset + lead] : null,
           lastYear: lastYear ? lastYear.revenue : null
         };
       });
       // Hàng bán trong `lead` tháng đầu kỳ phải nhập (và trả tiền) trước khi kỳ bắt đầu.
       var before = rows.slice(0, lead).reduce(function (total, row) { return total + row.budget; }, 0);
       var total = function (key) { return rows.reduce(function (sum, row) { return sum + (row[key] || 0); }, 0); };
+      var fromStock = total('fromStock');
       return {
         scenario: scenario, reserve: reserve, lead: lead, rows: rows, before: before,
+        stock: stock, fromStock: fromStock, stockLeft: stock - fromStock, need: total('need'),
         revenue: total('revenue'), cogs: total('cogs'), profit: total('profit'), budget: total('budget'),
         spend: rows.every(function (row) { return row.spend !== null; }) ? total('spend') : null,
         lastYear: rows.every(function (row) { return row.lastYear !== null; }) ? total('lastYear') : null
@@ -404,7 +436,7 @@
       results.replaceChildren();
       var count = plan.rows.length;
       summaryText.textContent = periodLabel(plan) + ' · kịch bản ' + plan.scenario.label.toLowerCase() + ' · dự phòng ' +
-        fmt.number(plan.reserve * 100) + '% · ' + leadLabel(plan.lead);
+        fmt.number(plan.reserve * 100) + '% · ' + leadLabel(plan.lead) + (plan.stock ? ' · hàng tồn đầu kỳ ' + compact(plan.stock) : '');
 
       var peak = plan.rows.reduce(function (best, row) { return row.revenue > best.revenue ? row : best; }, plan.rows[0]);
       var kpis = [
@@ -425,7 +457,10 @@
           label: 'Ngân sách nhập hàng',
           term: 'purchase_budget',
           value: compact(plan.budget),
-          note: 'Giá vốn ' + compact(plan.cogs) + ' + dự phòng ' + fmt.number(plan.reserve * 100) + '%'
+          note: plan.stock
+            ? 'Cần ' + compact(plan.need) + ', lấy ' + compact(plan.fromStock) + ' từ hàng tồn' +
+              (plan.stockLeft > 0 ? ' · còn dư ' + compact(plan.stockLeft) + ' cuối kỳ' : '')
+            : 'Giá vốn ' + compact(plan.cogs) + ' + dự phòng ' + fmt.number(plan.reserve * 100) + '%'
         },
         {
           label: 'Tháng bán cao nhất',
@@ -476,31 +511,39 @@
       }, cards);
       results.appendChild(chart.node);
 
-      var columns = ['Tháng', 'Doanh thu', 'Giá vốn', 'Lợi nhuận gộp', 'Biên gộp', 'Ngân sách nhập hàng', 'Chi nhập hàng trong tháng'];
+      // Cột "Lấy từ hàng tồn" chỉ hiện khi người dùng nhập hàng tồn đầu kỳ.
+      var withStock = plan.stock > 0;
+      var columns = ['Tháng', 'Doanh thu', 'Giá vốn', 'Lợi nhuận gộp', 'Biên gộp']
+        .concat(withStock ? ['Lấy từ hàng tồn'] : [])
+        .concat(['Ngân sách nhập hàng', 'Chi nhập hàng trong tháng']);
       var tableRows = plan.rows.map(function (row) {
         return [
           fmt.monthLabel(row.month),
           compact(row.revenue),
           compact(row.cogs),
           { text: compact(row.profit), tone: row.profit < 0 ? 'bad' : null },
-          { text: fmt.percent(row.margin), tone: row.profit < 0 ? 'bad' : null, note: row.profit < 0 ? 'lỗ gộp' : null },
+          { text: fmt.percent(row.margin), tone: row.profit < 0 ? 'bad' : null, note: row.profit < 0 ? 'lỗ gộp' : null }
+        ].concat(withStock ? [compact(row.fromStock)] : []).concat([
           compact(row.budget),
           row.spend === null ? { text: '–', note: 'ngoài kỳ dự báo' } : compact(row.spend)
-        ];
+        ]);
       });
       var totalRow = [
         'Cả kỳ',
         compact(plan.revenue),
         compact(plan.cogs),
         compact(plan.profit),
-        fmt.percent((plan.profit / plan.revenue) * 100),
+        fmt.percent((plan.profit / plan.revenue) * 100)
+      ].concat(withStock ? [compact(plan.fromStock)] : []).concat([
         compact(plan.budget),
         plan.spend === null ? '–' : compact(plan.spend)
-      ];
+      ]);
       var tableNote = plan.lead
         ? 'Chi nhập hàng trong tháng = ngân sách nhập hàng của tháng bán sau ' + plan.lead + ' tháng. Hàng bán ' +
           (plan.lead === 1 ? fmt.monthLabel(plan.rows[0].month).toLowerCase() : 'trong ' + plan.lead + ' tháng đầu kỳ') +
-          ' cần chi trước khi kỳ bắt đầu: ' + compact(plan.before) + '.'
+          (plan.before > 0
+            ? ' cần chi trước khi kỳ bắt đầu: ' + compact(plan.before) + '.'
+            : ' lấy từ hàng tồn, không phải chi trước khi kỳ bắt đầu.')
         : 'Tiền nhập hàng chi cùng tháng bán, nên chi nhập hàng trong tháng bằng ngân sách nhập hàng.';
       results.appendChild(
         html('div', { className: 'card panel plan-table' }, [
@@ -515,7 +558,7 @@
           panel('Cách đọc kế hoạch', [noteList([
             'Doanh thu: dự báo theo tháng (trang Dự báo), tăng hoặc giảm theo kịch bản bạn chọn.',
             'Giá vốn đi cùng doanh thu theo tỷ lệ giá vốn / doanh thu dự báo của từng tháng.',
-            'Ngân sách nhập hàng = giá vốn × (1 + dự phòng): số tiền hàng cần có để bán hết kế hoạch.',
+            'Ngân sách nhập hàng = giá vốn × (1 + dự phòng), trừ phần lấy từ hàng tồn đầu kỳ (hàng tồn dùng cho các tháng đầu trước): số tiền hàng phải nhập thêm để bán hết kế hoạch.',
             'Lập lại kế hoạch mỗi tháng khi có số thực tế mới (chạy lại quy trình, mở lại trang này).'
           ])]),
           panel('Ba kịch bản nghĩa là gì', [noteList([
@@ -529,7 +572,8 @@
 
       // Lưu ý viết cho người lập kế hoạch: chỗ nào cần tự điều chỉnh. Đánh giá kỹ thuật nằm trong tài liệu dự án.
       var cautions = [
-        'Ngân sách nhập hàng chưa trừ hàng còn trong kho đầu kỳ, hàng khách trả lại và hạn thanh toán với nhà cung cấp. Kho đang còn nhiều hàng thì trừ phần đó trước khi chi.',
+        'Ngân sách nhập hàng chưa tính hàng khách trả lại được bán lại và hạn thanh toán với nhà cung cấp.' +
+          (plan.stock ? '' : ' Nếu kho đang còn hàng, nhập giá trị hàng tồn ở phần Thiết lập để trừ vào ngân sách.'),
         'Biên lợi nhuận mỗi tháng giữ như dự báo ở cả ba kịch bản. Nếu bán vượt kế hoạch nhờ giảm giá sâu hơn, lãi thực tế sẽ thấp hơn số trên bảng.'
       ];
       if (losses.length) {
@@ -556,10 +600,12 @@
         { low: 'than-trong', base: 'co-so', high: 'tich-cuc' }[plan.scenario.value] + '.csv';
       downloadCsv(name, [
         'Tháng', 'Doanh thu kế hoạch', 'Doanh thu thận trọng', 'Doanh thu tích cực', 'Giá vốn', 'Lợi nhuận gộp',
-        'Biên gộp (%)', 'Ngân sách nhập hàng', 'Chi nhập hàng trong tháng', 'Doanh thu thực tế cùng kỳ năm trước'
+        'Biên gộp (%)', 'Hàng cần có', 'Lấy từ hàng tồn', 'Ngân sách nhập hàng', 'Chi nhập hàng trong tháng',
+        'Doanh thu thực tế cùng kỳ năm trước'
       ], plan.rows.map(function (row) {
         return [row.month, rawNumber(row.revenue), rawNumber(row.low), rawNumber(row.high), rawNumber(row.cogs),
-          rawNumber(row.profit), rawNumber(row.margin), rawNumber(row.budget), rawNumber(row.spend), rawNumber(row.lastYear)];
+          rawNumber(row.profit), rawNumber(row.margin), rawNumber(row.need), rawNumber(row.fromStock), rawNumber(row.budget),
+          rawNumber(row.spend), rawNumber(row.lastYear)];
       }));
     }
 

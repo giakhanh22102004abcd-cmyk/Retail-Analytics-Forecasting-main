@@ -122,6 +122,30 @@ console.log(JSON.stringify({{ months: e.months.length, p10: e.p10, p50: e.p50, p
     assert 0 < out["mape"] < 0.2
 
 
+def test_opening_stock_covers_first_months_before_buying():
+    out = run_node(
+        f"""
+const core = require({core_path()});
+const none = core.useStock([100, 120, 80], 0);
+const some = core.useStock([100, 120, 80], 150);
+const lots = core.useStock([100, 120, 80], 500);
+const blank = core.useStock([100, 120], '');
+console.log(JSON.stringify({{ none, some, lots, blank }}));
+"""
+    )
+    # Không có hàng tồn: ngân sách giữ nguyên.
+    assert out["none"]["purchase"] == [100, 120, 80]
+    assert out["none"]["fromStock"] == [0, 0, 0]
+    # Hàng tồn dùng hết cho tháng đầu rồi tới tháng sau; tổng hàng tồn dùng + nhập thêm = hàng cần có.
+    assert out["some"]["fromStock"] == [100, 50, 0]
+    assert out["some"]["purchase"] == [0, 70, 80]
+    assert out["some"]["left"] == 0
+    # Hàng tồn nhiều hơn nhu cầu: không phải nhập thêm, phần dư còn lại.
+    assert out["lots"]["purchase"] == [0, 0, 0]
+    assert out["lots"]["left"] == 200
+    assert out["blank"]["purchase"] == [100, 120]
+
+
 def test_glossary_keys_are_unique_and_every_term_exists():
     sources = {name: (WEB / name).read_text(encoding="utf-8") for name in ("pages.js", "tools.js", "app.js")}
     out = run_node(

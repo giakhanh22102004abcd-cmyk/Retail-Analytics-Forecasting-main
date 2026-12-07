@@ -131,7 +131,7 @@
         },
         {
           key: 'purchase_budget', term: 'Ngân sách nhập hàng',
-          text: 'Tiền hàng cần có để bán hết doanh thu kế hoạch: giá vốn của lượng hàng đó cộng phần dự phòng mua thêm để không hết hàng khi bán tốt hơn kế hoạch.'
+          text: 'Tiền hàng phải nhập thêm để bán hết doanh thu kế hoạch: giá vốn của lượng hàng đó cộng phần dự phòng mua thêm để không hết hàng khi bán tốt hơn kế hoạch, trừ phần lấy từ hàng đang có trong kho (nếu có nhập).'
         },
         {
           key: 'order_ahead', term: 'Đặt hàng trước',
