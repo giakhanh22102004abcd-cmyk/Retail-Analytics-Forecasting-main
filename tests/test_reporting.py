@@ -13,6 +13,7 @@ from retail_forecasting.artifacts import ForecastArtifacts
 from retail_forecasting.config import FORECAST_HORIZON_DAYS, ProjectPaths
 from retail_forecasting.reporting import DESIGN_PRINCIPLES, build_payload, write_payload
 from retail_forecasting.reporting.formatting import compact, number, percent
+from retail_forecasting.reporting.references import METHOD_REFERENCES
 from retail_forecasting.reporting.labels import GROUP_LABELS, group_label
 from retail_forecasting.features import FEATURE_GROUPS
 
@@ -42,6 +43,18 @@ def test_percent_can_show_the_sign():
 def test_every_feature_group_has_a_vietnamese_label():
     assert set(GROUP_LABELS) == set(FEATURE_GROUPS)
     assert group_label("Tet") == "Tết Âm lịch"
+
+
+def test_method_references_match_the_readme():
+    assert METHOD_REFERENCES
+    for reference in METHOD_REFERENCES:
+        assert reference.url.startswith("https://")
+        assert reference.title and reference.venue and reference.used_for
+    # README liệt kê cùng các tài liệu, cùng thứ tự: so họ tác giả đầu và năm của từng dòng.
+    readme = (Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8")
+    listed = re.findall(r"^\d+\. (\S+) .*?\((\d{4})\)", readme, flags=re.MULTILINE)
+    expected = [(ref.authors.split()[0], str(ref.year)) for ref in METHOD_REFERENCES]
+    assert listed[: len(expected)] == expected
 
 
 def test_design_principles_cite_their_sources():
@@ -90,7 +103,7 @@ def payload(project_paths, raw_tables, marts):
 @pytest.mark.data
 def test_payload_has_one_section_per_dashboard_page(payload):
     assert {"meta", "kpis", "revenue", "customers", "products", "marketing", "operations",
-            "forecast", "insights", "principles"} <= set(payload)
+            "forecast", "insights", "principles", "references"} <= set(payload)
     assert set(payload["insights"]) == {
         "revenue", "customers", "products", "marketing", "operations", "forecast",
     }

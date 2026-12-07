@@ -13,9 +13,22 @@ danh sách này.
 ## 6.1 Cấu trúc trang
 
 Chín trang, mỗi trang trả lời một câu hỏi, chia bốn nhóm trên thanh bên bên trái. Trang *Tóm tắt* là
-điểm bắt đầu: bốn con số chính, xu hướng doanh thu kèm dự báo, kết luận của từng góc nhìn (mỗi thẻ
-dẫn tới trang chi tiết) và danh sách việc nên làm. Sáu trang phân tích và dự báo dùng chung một
-khung từ trên xuống; *Phương pháp* và *Thuật ngữ* là trang tài liệu với bố cục riêng.
+điểm bắt đầu, viết cho người ra quyết định:
+
+1. Bốn con số chính.
+2. **Từ dữ liệu đến quyết định**: bốn bước *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, mỗi bước một dòng
+   tóm tắt (13 bảng, giai đoạn và số dòng; kiểm định và ensemble; dự báo 548 ngày kèm khoảng; sai số
+   thấp hơn baseline bao nhiêu) và đường dẫn tới phần chi tiết.
+3. Xu hướng doanh thu kèm dự báo, và kết luận của từng góc nhìn (mỗi thẻ dẫn tới trang chi tiết).
+4. **Dùng kết quả cho quyết định nào**: sáu bộ phận (tài chính, ban giám đốc, mua hàng – kho,
+   marketing, chăm sóc khách hàng, ngành hàng), mỗi bộ phận ghi dùng số nào, nên làm gì (nhận định
+   cấp *đề xuất* của trang tương ứng; riêng tài chính dựng từ số dự báo) và trang chứa bằng chứng.
+5. **Trước khi dùng**: giới hạn của dự báo và cách chạy lại với dữ liệu mới bằng một lệnh.
+
+Sáu trang phân tích và dự báo dùng chung một khung từ trên xuống; *Phương pháp* và *Thuật ngữ* là
+trang tài liệu với bố cục riêng. Trang *Phương pháp* ghi nguồn dữ liệu, danh mục 13 bảng, quy trình,
+mô hình, fold kiểm định, năm tài liệu tham khảo về phương pháp (kèm chỗ dự án dùng tới, đường dẫn đã
+kiểm tra) và bảy nguyên tắc thiết kế.
 
 ```text
 ┌───────────┬──────────────────────────────────────────────────┐
@@ -136,8 +149,8 @@ nhất: luôn có chú giải, nhãn trực tiếp hoặc ký hiệu, và mỗi 
 
 **Áp dụng.** Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút ⓘ giải thích thuật ngữ,
 phụ đề nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip khi
-rê chuột, nút chuyển sang bảng số liệu và tải CSV. Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi
-điểm dữ liệu.
+rê chuột, nút chuyển sang bảng số liệu và tải CSV, và dòng *Nguồn* ghi bảng dữ liệu gốc (dẫn tới
+danh mục bảng ở trang *Phương pháp*). Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi điểm dữ liệu.
 
 **Nguồn.**
 [IBM Carbon Design System — Chart anatomy](https://www.carbondesignsystem.com/building-blocks/data-visualization/chart-anatomy) ·

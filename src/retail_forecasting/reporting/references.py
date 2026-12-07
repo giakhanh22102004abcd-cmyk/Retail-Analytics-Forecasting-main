@@ -1,6 +1,6 @@
-"""Tài liệu tham khảo về thiết kế web/dashboard và cách từng nguyên tắc được áp dụng.
+"""Tài liệu tham khảo: phương pháp dự báo và thiết kế web/dashboard, kèm chỗ dự án dùng tới.
 
-Trang "Phương pháp" của dashboard lấy thẳng danh sách này. ``docs/06-thiet-ke-dashboard.md`` thì
+Trang "Phương pháp" của dashboard lấy thẳng hai danh sách này. ``docs/06-thiet-ke-dashboard.md`` thì
 viết tay theo nó: khi sửa ở đây, sửa cả tài liệu đó; ``tests/test_reporting.py`` báo lỗi nếu tên,
 thứ tự nguyên tắc hoặc địa chỉ nguồn ở hai nơi lệch nhau.
 """
@@ -171,8 +171,8 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
         "Giải phẫu biểu đồ nhất quán",
         "Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút giải thích thuật ngữ, phụ đề "
         "nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip "
-        "khi rê chuột, nút chuyển sang bảng số liệu và tải CSV. Nét mảnh, không hiệu ứng 3D, không "
-        "gắn số lên mọi điểm dữ liệu.",
+        "khi rê chuột, nút chuyển sang bảng số liệu và tải CSV, và dòng nguồn ghi bảng dữ liệu gốc. "
+        "Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi điểm dữ liệu.",
         (
             Reference(
                 "Chart anatomy",
@@ -211,6 +211,68 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
         ),
     ),
 )
+
+
+@dataclass(frozen=True)
+class MethodReference:
+    """Một tài liệu học thuật làm căn cứ cho phần phương pháp, và chỗ dự án dùng tới nó."""
+
+    authors: str
+    year: int
+    title: str
+    venue: str
+    url: str
+    used_for: str
+
+
+#: Cùng danh sách và thứ tự với mục "Tài liệu tham khảo" trong README.md.
+METHOD_REFERENCES: tuple[MethodReference, ...] = (
+    MethodReference(
+        "Hyndman R. J., Athanasopoulos G.",
+        2021,
+        "Forecasting: Principles and Practice, 3rd ed.",
+        "OTexts",
+        "https://otexts.com/fpp3/",
+        "Kiểm định theo thời gian, baseline mùa vụ, khoảng dự báo",
+    ),
+    MethodReference(
+        "Bergmeir C., Benítez J. M.",
+        2012,
+        "On the use of cross-validation for time series predictor evaluation",
+        "Information Sciences 191, 192–213",
+        "https://doi.org/10.1016/j.ins.2011.12.028",
+        "Không trộn quá khứ và tương lai khi kiểm định",
+    ),
+    MethodReference(
+        "Ke G. và cs.",
+        2017,
+        "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
+        "NeurIPS 2017",
+        "https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+        "Mô hình cây trong ensemble",
+    ),
+    MethodReference(
+        "Hoerl A. E., Kennard R. W.",
+        1970,
+        "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
+        "Technometrics 12(1), 55–67",
+        "https://doi.org/10.1080/00401706.1970.10488634",
+        "Mô hình Ridge",
+    ),
+    MethodReference(
+        "Lundberg S. M., Lee S.-I.",
+        2017,
+        "A Unified Approach to Interpreting Model Predictions",
+        "NeurIPS 2017",
+        "https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html",
+        "Giải thích đóng góp của từng nhóm đặc trưng",
+    ),
+)
+
+
+def method_references_payload() -> list[dict]:
+    """Tài liệu phương pháp ở dạng JSON-serializable cho dashboard."""
+    return [asdict(reference) for reference in METHOD_REFERENCES]
 
 
 def principles_payload() -> list[dict]:

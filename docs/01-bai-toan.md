@@ -58,7 +58,22 @@ và "con số dự báo có thể lệch bao nhiêu" — cần thêm hai thướ
 | Vận hành | Giao hàng và tồn kho có đang kìm hãm doanh số không? | Trang *Vận hành* |
 | Dự báo | 548 ngày tới ra sao, và tin được đến mức nào? | Trang *Dự báo* |
 
-## 1.6 Sản phẩm bàn giao
+## 1.6 Doanh nghiệp dùng kết quả thế nào
+
+| Bộ phận | Quyết định | Dùng đầu ra nào | Nơi xem |
+|---|---|---|---|
+| Tài chính | Ngân sách và dòng tiền | Doanh thu, giá vốn dự báo theo tháng; khoảng 80% và 95% theo ngày để giữ dự phòng | Trang *Dự báo*, `outputs/forecast/` |
+| Ban giám đốc | Định hướng lợi nhuận | Biên lợi nhuận gộp theo năm, danh mục, khi có và không khuyến mãi | Trang *Doanh thu* |
+| Mua hàng, kho | Nhập hàng và tồn kho | Giá vốn dự báo theo ngày, số ngày tồn kho, tỷ lệ hết hàng và tồn dư | Trang *Vận hành*, *Dự báo* |
+| Marketing | Lịch và mức khuyến mãi | Biên lợi nhuận của từng chương trình, số đơn trên 100 phiên truy cập | Trang *Marketing* |
+| Chăm sóc khách hàng | Giữ chân khách | Phân khúc RFM, tỷ lệ quay lại theo thế hệ khách | Trang *Khách hàng* |
+| Ngành hàng | Giá và danh mục sản phẩm | Lợi nhuận từng mã, tỷ lệ và lý do trả hàng | Trang *Sản phẩm* |
+
+Dashboard trình bày đúng bảng này ở trang *Tóm tắt* (mục *Dùng kết quả cho quyết định nào*), kèm
+việc nên làm rút từ dữ liệu và giới hạn cần biết trước khi dùng. Với dữ liệu mới cùng cấu trúc, đặt
+14 tệp CSV vào `data/raw/` rồi chạy `python -m retail_forecasting run` để dựng lại mọi kết quả.
+
+## 1.7 Sản phẩm bàn giao
 
 | Sản phẩm | Vị trí | Mô tả |
 |---|---|---|

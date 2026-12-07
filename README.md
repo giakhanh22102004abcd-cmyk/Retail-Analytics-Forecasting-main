@@ -59,11 +59,11 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 
 ## 5. Tài liệu tham khảo
 
-1. Hyndman R. J., Athanasopoulos G. (2021). *Forecasting: Principles and Practice*, 3rd ed. OTexts.
-2. Bergmeir C., Benítez J. M. (2012). *On the use of cross-validation for time series predictor evaluation.* Information Sciences.
-3. Ke G. et al. (2017). *LightGBM: A Highly Efficient Gradient Boosting Decision Tree.* NeurIPS.
-4. Hoerl A. E., Kennard R. W. (1970). *Ridge Regression: Biased Estimation for Nonorthogonal Problems.* Technometrics.
-5. Lundberg S. M., Lee S.-I. (2017). *A Unified Approach to Interpreting Model Predictions.* NeurIPS.
+1. Hyndman R. J., Athanasopoulos G. (2021). [*Forecasting: Principles and Practice*, 3rd ed.](https://otexts.com/fpp3/) OTexts.
+2. Bergmeir C., Benítez J. M. (2012). [*On the use of cross-validation for time series predictor evaluation.*](https://doi.org/10.1016/j.ins.2011.12.028) Information Sciences 191, 192–213.
+3. Ke G. et al. (2017). [*LightGBM: A Highly Efficient Gradient Boosting Decision Tree.*](https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html) NeurIPS.
+4. Hoerl A. E., Kennard R. W. (1970). [*Ridge Regression: Biased Estimation for Nonorthogonal Problems.*](https://doi.org/10.1080/00401706.1970.10488634) Technometrics 12(1), 55–67.
+5. Lundberg S. M., Lee S.-I. (2017). [*A Unified Approach to Interpreting Model Predictions.*](https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html) NeurIPS.
 
 Phương pháp chi tiết: [docs/04-phuong-phap-du-bao.md](docs/04-phuong-phap-du-bao.md) · Kết quả và giới hạn: [docs/05-ket-qua.md](docs/05-ket-qua.md).
 
@@ -222,8 +222,10 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 ### Dashboard
 
 Chín trang trên thanh bên, chia bốn nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
-Marketing · Vận hành* · *Dự báo* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính, xu
-hướng doanh thu kèm dự báo, kết luận của từng góc nhìn và việc nên làm. Mỗi trang phân tích mở đầu
+Marketing · Vận hành* · *Dự báo* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính,
+luồng *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, xu hướng doanh thu kèm dự báo, kết luận của từng góc
+nhìn, và bảng *Dùng kết quả cho quyết định nào* cho sáu bộ phận (ai dùng, dùng số nào, nên làm gì,
+bằng chứng ở đâu) cùng giới hạn cần biết trước khi dùng. Mỗi trang phân tích mở đầu
 bằng câu hỏi nó trả lời, rồi đến hàng KPI, phần điểm chính (mỗi nhận định gắn một trong bốn cấp độ:
 mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm bằng chứng.
 
@@ -235,7 +237,8 @@ mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm b�
   viết (phông Be Vietnam Pro tải từ Google Fonts khi có mạng).
 - Tìm kiếm trang, biểu đồ và thuật ngữ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
 - Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ; trang Thuật ngữ gom đủ 30 định nghĩa.
-- Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu, tải CSV.
+- Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu, tải CSV, và
+  dòng *Nguồn* ghi bảng dữ liệu gốc; trang Phương pháp có danh mục bảng và tài liệu tham khảo kèm đường dẫn.
 - Giao diện sáng/tối; trên điện thoại thanh bên thành ngăn kéo, KPI xếp hai cột.
 - Thiết kế dựa trên bảy nguyên tắc rút từ các tài liệu tham khảo công khai (IBM Carbon, Financial
   Times Visual Vocabulary, W3C WCAG 2.2, web.dev…); xem [docs/06-thiet-ke-dashboard.md](docs/06-thiet-ke-dashboard.md).

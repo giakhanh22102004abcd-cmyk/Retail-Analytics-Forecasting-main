@@ -161,7 +161,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 | Fail-fast ở tầng dữ liệu | Một chuỗi ngày bị thủng phải dừng pipeline, không được âm thầm tạo ra dự báo lệch ngày |
 | Giai đoạn độc lập, ghi tệp trung gian | Sửa giao diện không cần huấn luyện lại; kết quả kiểm tra được bằng mắt (CSV) |
 | Dashboard không phụ thuộc bên ngoài | Chạy offline, không rủi ro CDN, không cần bước build |
-| Một nguồn cho tài liệu tham khảo thiết kế | `reporting/references.py` nuôi trang *Phương pháp*; `docs/06` viết tay theo nó, và test báo lỗi nếu tên, thứ tự nguyên tắc hoặc địa chỉ nguồn ở hai nơi lệch nhau |
+| Một nguồn cho tài liệu tham khảo | `reporting/references.py` nuôi trang *Phương pháp* (tài liệu phương pháp và nguyên tắc thiết kế); `docs/06` và danh sách tài liệu trong `README.md` viết tay theo nó, và test báo lỗi nếu tên, thứ tự hoặc địa chỉ nguồn ở các nơi lệch nhau |
 | Mọi mô hình được chấm cạnh một baseline | Sai số chỉ có nghĩa khi biết cách làm đơn giản nhất sai bao nhiêu |
 | Tham số chọn trên dữ liệu kiểm định được chấm lại ngoài mẫu | Trọng số ensemble và phân vị của khoảng dự báo cũng là thứ được "học"; chấm trên chính dữ liệu đã chọn chúng cho con số lạc quan |
 | Cùng một câu hỏi, hai công cụ (pandas và SQL) | Hai cách tính độc lập phải khớp; lỗi định nghĩa ở bên này lộ ra ở bên kia |

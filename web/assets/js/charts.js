@@ -57,7 +57,8 @@
       else node.setAttribute(key, props[key]);
     }
     (children || []).forEach(function (child) {
-      if (child) node.appendChild(child);
+      if (!child) return;
+      node.appendChild(typeof child === 'string' ? document.createTextNode(child) : child);
     });
     return node;
   }
@@ -1265,6 +1266,19 @@
    * CSV, chú giải bấm được để ẩn/hiện chuỗi, vùng vẽ và ghi chú. `spec.id` đặt mã cho thẻ (`chart-<id>`)
    * để ô tìm kiếm và liên kết `#trang/chart-<id>` mở đúng biểu đồ.
    */
+  // Dòng nguồn ở chân mỗi biểu đồ: số liệu lấy từ bảng gốc nào (dẫn tới danh mục bảng ở trang
+  // Phương pháp), và phần nào là kết quả mô hình thay vì dữ liệu thực tế.
+  function sourceLine(spec) {
+    if (!spec.source) return null;
+    var parts = [html('span', { className: 'chart-source-label', text: 'Nguồn:' }), ' '];
+    spec.source.forEach(function (table, index) {
+      if (index) parts.push(', ');
+      parts.push(html('a', { className: 'chart-source-table', href: '#method/method-data', text: table }));
+    });
+    if (spec.derived) parts.push(' · ' + spec.derived);
+    return html('p', { className: 'chart-source' }, parts);
+  }
+
   function card(spec) {
     var titleId = 'chart-title-' + spec.id;
     var hidden = {};
@@ -1325,7 +1339,8 @@
       ]),
       legend,
       body,
-      spec.note ? html('p', { className: 'chart-note', text: spec.note }) : null
+      spec.note ? html('p', { className: 'chart-note', text: spec.note }) : null,
+      sourceLine(spec)
     ]);
 
     function draw() {

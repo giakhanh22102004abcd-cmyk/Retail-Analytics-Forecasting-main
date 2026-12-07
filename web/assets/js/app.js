@@ -552,6 +552,8 @@
       html('section', { className: 'kpi-grid', 'aria-label': 'Chỉ số chính' }, built.kpis.map(kpiTile))
     );
 
+    if (built.overview) built.overview(container);
+
     var insights = (data.insights && data.insights[page.id]) || [];
     if (insights.length) container.appendChild(insightSection(insights));
 
@@ -742,6 +744,15 @@
   setupResize();
   renderMeta();
   global.addEventListener('hashchange', function () { route(true); });
+  // Liên kết trỏ đúng địa chỉ đang mở (ví dụ bấm lại "Cách dùng" sau khi đã cuộn đi) không sinh
+  // sự kiện hashchange: tự cuộn lại tới phần đó.
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest ? event.target.closest('a[href^="#"]') : null;
+    if (!link || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    if (link.getAttribute('href') !== global.location.hash) return;
+    event.preventDefault();
+    route(true);
+  });
   route(false);
 
   // Phông chữ web tải xong sau lần vẽ đầu: vẽ lại để nhãn được đo bằng đúng phông đang hiển thị.

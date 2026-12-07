@@ -31,7 +31,10 @@ from retail_forecasting.features import build_features
 from retail_forecasting.models import BASELINE_NAME
 from retail_forecasting.reporting.insights import build_insights
 from retail_forecasting.reporting.labels import GROUP_LABELS
-from retail_forecasting.reporting.references import principles_payload
+from retail_forecasting.reporting.references import (
+    method_references_payload,
+    principles_payload,
+)
 
 GLOBAL_NAME = "DASHBOARD_DATA"
 
@@ -346,6 +349,7 @@ def build_payload(
         },
         "insights": build_insights(marts, summary, artifacts.importance),
         "principles": principles_payload(),
+        "references": method_references_payload(),
     }
 
 

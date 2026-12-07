@@ -1118,6 +1118,30 @@ button.legend-item[aria-pressed="false"] .swatch.band {
   text-wrap: pretty;
 }
 
+/* Dòng nguồn ở chân biểu đồ: tên bảng gốc dẫn tới danh mục bảng ở trang Phương pháp */
+.chart-source {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--ink-2);
+}
+
+.chart-source-label {
+  font-weight: 500;
+}
+
+.chart-source-table {
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--axis);
+  text-underline-offset: 2px;
+}
+
+.chart-source-table:hover {
+  color: var(--accent);
+  text-decoration-color: currentColor;
+}
+
 /* Bảng số liệu — bản tương đương của mỗi biểu đồ */
 .table-wrap {
   max-height: 380px;
@@ -1553,53 +1577,172 @@ table.data.mixed th:not(:last-child) {
   text-decoration: underline;
 }
 
-.action-list {
+/* Tóm tắt: luồng Đầu vào → Xử lý → Đầu ra → Ứng dụng */
+.flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px;
   margin: 0;
-  padding: 6px 0;
+  padding: 0;
   list-style: none;
-  counter-reset: action;
 }
 
-.action {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 2px 12px;
-  padding: 14px 20px;
-  counter-increment: action;
+.flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px 18px;
 }
 
-.action + .action {
-  border-top: 1px solid var(--border);
+/* Mũi tên nối hai bước, nằm giữa khoảng cách của lưới (chỉ khi bốn bước nằm trên một hàng) */
+.flow-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: -18px;
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid var(--axis);
+  border-right: 2px solid var(--axis);
+  transform: translateY(-50%) rotate(45deg);
 }
 
-.action::before {
-  content: counter(action);
-  grid-row: span 3;
-  display: grid;
+.flow-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.flow-number {
+  display: inline-grid;
   place-items: center;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--accent-soft);
-  color: var(--accent);
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
 }
 
-.action-title {
+.flow-title {
   font-size: 15px;
   font-weight: 600;
   line-height: 1.4;
 }
 
-.action-text {
-  max-width: 90ch;
+.flow-lines {
+  flex: 1;
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13.5px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Tóm tắt: mỗi bộ phận dùng kết quả cho quyết định nào */
+.use-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.use {
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 8px 24px;
+  padding: 16px 20px;
+}
+
+.use + .use {
+  border-top: 1px solid var(--border);
+}
+
+.use-decision {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.use-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 13px;
   color: var(--ink-2);
 }
 
-.action-meta {
-  margin-top: 4px;
+.use-team .icon {
+  color: var(--accent);
+}
+
+.use-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
   font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.use-link:hover {
+  text-decoration: underline;
+}
+
+.use-body {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.use-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 12px;
+}
+
+.use-row dt {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-2);
+  padding-top: 1px;
+}
+
+.use-row dd {
+  margin: 0;
+  max-width: 90ch;
+  text-wrap: pretty;
+}
+
+.use-row strong {
+  font-weight: 600;
+}
+
+.note-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding-left: 18px;
+  color: var(--ink-2);
+}
+
+.note-list li::marker {
+  color: var(--axis);
+}
+
+.note-list code {
+  padding: 1px 6px;
+  background: var(--surface-2);
+  border-radius: 5px;
+  font-size: 12.5px;
+  color: var(--ink);
 }
 
 /* Phương pháp */
@@ -1672,6 +1815,56 @@ table.data.mixed th:not(:last-child) {
   margin-bottom: 12px;
   font-size: 15px;
   font-weight: 600;
+}
+
+.panel-note {
+  margin: -4px 0 12px;
+  max-width: 80ch;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Phương pháp: tài liệu tham khảo, đánh số theo thứ tự trong README */
+.reference-list {
+  margin: 0;
+  padding: 6px 20px 6px 44px;
+}
+
+.reference {
+  padding: 10px 0;
+}
+
+.reference + .reference {
+  border-top: 1px solid var(--border);
+}
+
+.reference::marker {
+  color: var(--ink-2);
+  font-size: 13px;
+}
+
+.reference-cite a {
+  display: inline;
+  text-decoration: none;
+}
+
+.reference-cite a:hover cite {
+  text-decoration: underline;
+}
+
+.reference-cite .icon {
+  display: inline-block;
+  width: 13px;
+  height: 13px;
+  margin-left: 4px;
+  vertical-align: -1px;
+}
+
+.reference-use {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ink-2);
 }
 
 .principle-list {
@@ -1767,8 +1960,21 @@ table.data.mixed th:not(:last-child) {
 /* Theo chiều rộng của vùng nội dung (không phải cửa sổ), vì thanh bên chiếm một phần màn hình. */
 @container content (max-width: 1040px) {
   .kpi-grid,
-  .steps {
+  .steps,
+  .flow {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .flow {
+    gap: 16px;
+  }
+
+  .flow-step::after {
+    display: none;
+  }
+
+  .use {
+    grid-template-columns: 170px minmax(0, 1fr);
   }
 
   .area-grid {
@@ -1801,6 +2007,21 @@ table.data.mixed th:not(:last-child) {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Bộ phận và quyết định nằm trên, phần chi tiết bên dưới; nhãn của từng dòng đứng trên nội dung. */
+  .use {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 14px 16px;
+  }
+
+  .use-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .reference-list {
+    padding: 4px 16px 4px 36px;
+  }
+
   .pager {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1811,8 +2032,18 @@ table.data.mixed th:not(:last-child) {
 }
 
 @container content (max-width: 520px) {
-  .steps {
+  .steps,
+  .flow {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .flow {
+    gap: 10px;
+  }
+
+  .flow-step {
+    gap: 4px;
+    padding: 12px 14px;
   }
 
   /* KPI giữ hai cột cho gọn: cả bốn con số nằm trong màn hình đầu tiên. */
