@@ -590,6 +590,24 @@
 
     if (built.extra) built.extra(container);
 
+    // Lưu ý cho người dùng: số liệu gồm gì, không gồm gì, đừng rút kết luận gì. Viết bằng lời thường;
+    // đánh giá kỹ thuật chi tiết nằm trong tài liệu dự án, không đưa lên trang.
+    var caveats = page.caveats ? page.caveats(data) : [];
+    if (caveats.length) {
+      container.appendChild(
+        html('section', { className: 'section', 'aria-labelledby': 'caveats-title' }, [
+          html('div', { className: 'section-head' }, [
+            html('h2', { className: 'section-title', id: 'caveats-title', text: 'Lưu ý khi đọc số' })
+          ]),
+          html('div', { className: 'card panel' }, [
+            html('ul', { className: 'note-list' }, caveats.map(function (line) {
+              return html('li', { text: line });
+            }))
+          ])
+        ])
+      );
+    }
+
     // Biểu đồ đo chiều rộng thật của thẻ nên chỉ vẽ sau khi thẻ đã nằm trong trang.
     activeCards.forEach(function (card) { card.draw(); });
   }

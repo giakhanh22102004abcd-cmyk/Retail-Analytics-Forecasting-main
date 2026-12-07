@@ -1520,7 +1520,14 @@
       group: 'Phân tích',
       title: 'Mười năm kinh doanh ra sao, lợi nhuận có bền vững?',
       lead: 'Doanh thu, giá vốn và lợi nhuận gộp của toàn bộ đơn hàng trong giai đoạn lịch sử, cùng quy luật mùa vụ.',
-      build: revenuePage
+      build: revenuePage,
+      caveats: function () {
+        return [
+          'Doanh thu tính theo ngày đặt hàng, gồm cả đơn sau đó bị huỷ hoặc bị trả lại, và chưa trừ khoản giảm thêm trên đơn. Số tiền thực thu về thấp hơn con số trên trang.',
+          'Lợi nhuận gộp mới chỉ trừ giá vốn, chưa trừ quảng cáo, lương, kho bãi hay phí giao hàng, nên chưa phải tiền lãi thật của doanh nghiệp.',
+          'Năm 2012 chỉ có nửa cuối năm, nên các so sánh giữa các năm bắt đầu từ 2013.'
+        ];
+      }
     },
     {
       id: 'customers',
@@ -1529,7 +1536,14 @@
       group: 'Phân tích',
       title: 'Ai là khách hàng giá trị, ai đang rời đi?',
       lead: 'Phân khúc RFM (độ gần, tần suất, giá trị mua) và tỷ lệ quay lại theo thế hệ khách. Không tính đơn bị huỷ.',
-      build: customersPage
+      build: customersPage,
+      caveats: function (data) {
+        return [
+          'Phân khúc xếp khách theo thứ hạng so với những khách khác trong dữ liệu, không theo một ngưỡng cố định. Khi thêm dữ liệu mới, một khách có thể đổi nhóm dù cách mua không đổi.',
+          '"Đã rời bỏ" nghĩa là lâu không mua tính đến ngày cuối của dữ liệu (' + fmt.shortDate(data.meta.history_end) + '). Một phần trong số này vẫn có thể quay lại.',
+          'Thế hệ khách của những năm gần đây chưa được theo dõi đủ lâu (ô xám): đừng so tỷ lệ quay lại của họ với các năm cũ.'
+        ];
+      }
     },
     {
       id: 'products',
@@ -1538,7 +1552,14 @@
       group: 'Phân tích',
       title: 'Bán gì hiệu quả, vì sao hàng bị trả?',
       lead: 'Doanh thu và biên lợi nhuận theo danh mục, tỷ lệ và lý do trả hàng, các mã lãi nhất và lỗ nhất.',
-      build: productsPage
+      build: productsPage,
+      caveats: function () {
+        return [
+          'Lãi lỗ của mỗi mã dùng một giá vốn duy nhất cho cả giai đoạn (giá vốn trong danh mục sản phẩm). Nếu giá nhập từng thay đổi, lãi lỗ của những năm cũ có thể khác.',
+          'Lãi lỗ theo mã gồm mọi đơn, kể cả đơn bị huỷ, và chưa trừ khoản giảm thêm trên đơn, nên lãi thật của mã hay có khuyến mãi còn thấp hơn.',
+          'Tỷ lệ trả hàng giữa các danh mục và kích cỡ chênh nhau rất ít. Điều đáng xem là lý do trả hàng, không phải danh mục nào trả nhiều hơn một chút.'
+        ];
+      }
     },
     {
       id: 'marketing',
@@ -1547,7 +1568,14 @@
       group: 'Phân tích',
       title: 'Khuyến mãi có đáng không, kênh nào hiệu quả?',
       lead: 'Tác động của khuyến mãi lên biên lợi nhuận và giá trị đơn, tỷ lệ chuyển đổi và cơ cấu kênh đặt hàng.',
-      build: marketingPage
+      build: marketingPage,
+      caveats: function () {
+        return [
+          'Biên lợi nhuận thấp ở hàng có khuyến mãi là điều nhìn thấy trong dữ liệu, chưa chứng minh khuyến mãi gây lỗ: dữ liệu không cho biết nếu không giảm giá thì bán được bao nhiêu. Muốn biết chắc, hãy thử tắt khuyến mãi ở một nhóm hàng một thời gian rồi so sánh.',
+          'Tỷ lệ chuyển đổi là số ước tính cho toàn trang (tổng số đơn chia tổng số phiên truy cập), vì dữ liệu không cho biết đơn nào đến từ phiên nào. Dữ liệu truy cập bắt đầu từ 2013.',
+          'Dữ liệu không có chi phí quảng cáo theo kênh, nên trang chưa trả lời được kênh nào đem về đơn hàng rẻ hơn.'
+        ];
+      }
     },
     {
       id: 'operations',
@@ -1556,7 +1584,14 @@
       group: 'Phân tích',
       title: 'Giao hàng và tồn kho có vấn đề gì?',
       lead: 'Thời gian giao hàng theo vùng và sức khoẻ tồn kho qua các lượt kiểm kê cuối tháng.',
-      build: operationsPage
+      build: operationsPage,
+      caveats: function () {
+        return [
+          'Tồn kho chỉ có số kiểm kê cuối mỗi tháng cho từng mã (kèm số ngày hết hàng trong tháng), không có số theo ngày, nên trang không thấy được hàng hết vào ngày nào.',
+          'Cờ hết hàng và cờ tồn dư do dữ liệu gốc gắn sẵn. Một mã có thể dính cả hai trong cùng tháng: hết hàng vài ngày, cuối tháng lại tồn nhiều.',
+          'Thời gian giao hàng gần như bằng nhau ở mọi vùng, nên dữ liệu không chỉ ra vùng nào giao chậm hơn.'
+        ];
+      }
     },
     {
       id: 'forecast',

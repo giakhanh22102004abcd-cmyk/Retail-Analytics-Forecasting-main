@@ -527,6 +527,25 @@
         ])
       );
 
+      // Lưu ý viết cho người lập kế hoạch: chỗ nào cần tự điều chỉnh. Đánh giá kỹ thuật nằm trong tài liệu dự án.
+      var cautions = [
+        'Ngân sách nhập hàng chưa trừ hàng còn trong kho đầu kỳ, hàng khách trả lại và hạn thanh toán với nhà cung cấp. Kho đang còn nhiều hàng thì trừ phần đó trước khi chi.',
+        'Biên lợi nhuận mỗi tháng giữ như dự báo ở cả ba kịch bản. Nếu bán vượt kế hoạch nhờ giảm giá sâu hơn, lãi thực tế sẽ thấp hơn số trên bảng.'
+      ];
+      if (losses.length) {
+        cautions.push('Tháng lỗ gộp xuất hiện vì dự báo giả định các đợt giảm giá sâu của những năm trước lặp lại đúng lịch. ' +
+          'Nếu năm nay không chạy chương trình như vậy, hãy xem lại số của ' + (losses.length > 1 ? 'các tháng đó.' : 'tháng đó.'));
+      }
+      if (errors.p50 > 0) {
+        cautions.push('Khi thử lại năm 2021–2022, số thực tế thường nhỉnh hơn dự báo khoảng ' +
+          fmt.percent(errors.p50 * 100) + ', nên kịch bản cơ sở hơi thận trọng.');
+      }
+      if (months.length > 12) {
+        cautions.push('Số kế hoạch đáng tin nhất cho 12 tháng đầu (đến ' + fmt.monthLabel(months[11].year_month).toLowerCase() +
+          '); các tháng sau chỉ nên xem là tham khảo.');
+      }
+      results.appendChild(panel('Lưu ý khi dùng', [noteList(cautions)]));
+
       drawCards(cards);
     }
 

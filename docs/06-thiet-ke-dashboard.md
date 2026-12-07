@@ -47,9 +47,16 @@ kiểm tra) và bảy nguyên tắc thiết kế.
 │           ├────────────────────────┬─────────────────────────┤
 │           │ Biểu đồ                │ Biểu đồ                 │  ← bằng chứng
 │           ├────────────────────────┴─────────────────────────┤
+│           │ Lưu ý khi đọc số (5 trang phân tích)             │  ← lời thường
+│           ├──────────────────────────────────────────────────┤
 │           │ ← Trang trước                 Trang tiếp theo →  │
 └───────────┴──────────────────────────────────────────────────┘
 ```
+
+Năm trang phân tích kết thúc bằng khung **Lưu ý khi đọc số** (thuộc tính `caveats` của trang trong
+`web/assets/js/pages.js`), trang *Lập kế hoạch* có khung **Lưu ý khi dùng**: số liệu gồm gì, chưa
+gồm gì, đừng rút kết luận gì, viết bằng lời thường. Định nghĩa cột và số kiểm chứng của từng lưu ý
+được đánh giá chi tiết trên Notion (mục 7.4 và 7.7), không đưa lên trang.
 
 Thanh trên cùng luôn có ô tìm kiếm: gõ có dấu hay không dấu đều tìm được trang, biểu đồ và thuật
 ngữ (phím tắt `Ctrl K` hoặc `/`); chọn một biểu đồ sẽ mở đúng trang và cuộn tới biểu đồ đó. Mỗi
