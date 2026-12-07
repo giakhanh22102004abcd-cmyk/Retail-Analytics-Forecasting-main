@@ -134,7 +134,7 @@ hiệu + chữ. Chi tiết ở mục 6.3.
 [IBM Carbon Design System — Color palettes](https://www.carbondesignsystem.com/building-blocks/data-visualization/color-palettes) ·
 [Material Design — Data visualization](https://material.io/design/communication/data-visualization.html)
 
-### 5. Khả năng tiếp cận (accessibility)
+### 5. Dễ đọc với mọi người
 
 **Áp dụng.** Chữ của giao diện và chữ in trong ô màu đạt tương phản tối thiểu 4,5:1. Màu chuỗi dữ
 liệu đạt ít nhất 4,7:1 so với nền thẻ ở giao diện tối; ở giao diện sáng, cam, xanh ngọc, vàng và
@@ -148,7 +148,7 @@ nhất: luôn có chú giải, nhãn trực tiếp hoặc ký hiệu, và mỗi 
 [WebAIM — Contrast and Color Accessibility](https://webaim.org/articles/contrast/) ·
 [Material Design — Data visualization accessibility](https://m2.material.io/blog/data-visualization-accessibility)
 
-### 6. Giải phẫu biểu đồ nhất quán
+### 6. Mọi biểu đồ cùng một cấu trúc
 
 **Áp dụng.** Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút ⓘ giải thích thuật ngữ,
 phụ đề nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip khi
@@ -160,7 +160,7 @@ danh mục bảng ở trang *Phương pháp*). Nét mảnh, không hiệu ứng 
 [IBM Design Language — Data visualization: Basics](https://www.ibm.com/design/language/data-visualization/design/basics/) ·
 [Google Design — Six Principles for Designing Any Chart](https://medium.com/google-design/redefining-data-visualization-at-google-9bdcf2e447c6)
 
-### 7. Bố cục đáp ứng (responsive)
+### 7. Dùng được trên mọi màn hình
 
 **Áp dụng.** Lưới CSS co giãn theo chiều rộng của vùng nội dung (container query, vì thanh bên
 chiếm một phần màn hình): KPI bốn cột trên màn hình rộng và hai cột trên điện thoại, biểu đồ hai cột

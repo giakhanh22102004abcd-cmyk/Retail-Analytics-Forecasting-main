@@ -102,6 +102,10 @@
         {
           key: 'days_of_supply', term: 'Số ngày tồn kho',
           text: 'Số ngày cần để bán hết lượng hàng đang tồn nếu giữ nguyên tốc độ bán hiện tại.'
+        },
+        {
+          key: 'sell_through', term: 'Tỷ lệ bán hết (sell-through)',
+          text: 'Phần hàng bán được trong tháng so với tổng số hàng bán được cộng số còn tồn cuối tháng. Tỷ lệ thấp nghĩa là hàng bán chậm, nằm kho lâu.'
         }
       ]
     },
@@ -109,8 +113,8 @@
       name: 'Dự báo',
       terms: [
         {
-          key: 'calendar_features', term: 'Đặc trưng lịch',
-          text: 'Thông tin suy ra hoàn toàn từ ngày tháng: thứ trong tuần, tháng, Tết, ngày lễ, lịch khuyến mãi, xu hướng. Mô hình không dùng doanh thu của những ngày trước đó.'
+          key: 'calendar_features', term: 'Yếu tố lịch',
+          text: 'Những gì biết trước được từ ngày tháng: thứ trong tuần, tháng, Tết, ngày lễ, lịch khuyến mãi, xu hướng. Dự báo chỉ dựa vào các yếu tố này, không dùng doanh thu của những ngày ngay trước đó.'
         },
         {
           key: 'interval', term: 'Khoảng dự báo 80% / 95%',

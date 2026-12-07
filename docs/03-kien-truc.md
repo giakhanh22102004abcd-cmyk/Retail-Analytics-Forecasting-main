@@ -145,7 +145,7 @@ Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì d�
 | `assets/js/format.js` | Định dạng số, tiền, phần trăm, ngày theo kiểu Việt Nam |
 | `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải bật/tắt chuỗi, bảng số liệu và tải CSV |
 | `assets/js/icons.js` | Bộ biểu tượng SVG nội tuyến cho thanh bên, nút và cấp độ nhận định |
-| `assets/js/glossary.js` | 25 thuật ngữ chia năm nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
+| `assets/js/glossary.js` | 26 thuật ngữ chia năm nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
 | `assets/js/pages.js` | Khai báo chín trang: KPI và biểu đồ của trang Tóm tắt và sáu trang phân tích, dự báo; nội dung trang Phương pháp và Thuật ngữ |
 | `assets/js/forecast-core.js` | Lõi tính chạy trong trình duyệt: đọc CSV (dấu phân cách, số và ngày kiểu Việt Nam), kiểm tra dữ liệu, mô hình lịch rút gọn trộn với số năm trước, thử dự báo lại năm cuối, dự báo kèm khoảng; sai lệch theo tháng cho kịch bản kế hoạch |
 | `assets/js/tools.js` | Hai trang công cụ: *Lập kế hoạch* và *Dự báo dữ liệu riêng* (biểu mẫu, kiểm tra tệp, kết quả, tải CSV) |

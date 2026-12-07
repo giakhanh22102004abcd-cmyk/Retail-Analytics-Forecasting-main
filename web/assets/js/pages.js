@@ -1001,8 +1001,8 @@
 
   var PIPELINE_STEPS = [
     {
-      title: 'Kiểm định dữ liệu',
-      text: 'Kiểm tra schema, ngày trùng, giá trị thiếu và tính liên tục của chuỗi ngày. Pipeline dừng ngay nếu dữ liệu vi phạm giả định.',
+      title: 'Kiểm tra dữ liệu',
+      text: 'Kiểm tra đúng cột, ngày bị trùng, ô trống và ngày bị thiếu. Dữ liệu có lỗi thì dừng ngay và báo lỗi, không ra số sai.',
       command: 'validate'
     },
     {
@@ -1012,7 +1012,7 @@
     },
     {
       title: 'Dự báo',
-      text: 'Đặc trưng lịch → ba mô hình → kiểm định theo thời gian, so với baseline → trộn và hiệu chỉnh → huấn luyện lại trên toàn bộ lịch sử → khoảng dự báo.',
+      text: 'Học nhịp bán theo lịch → thử dự báo lại những năm đã có số thực tế, chỉ dùng khi sát hơn cách lấy số cùng ngày năm trước → học lại trên toàn bộ lịch sử → dự báo từng ngày kèm mức thấp và mức cao.',
       command: 'forecast'
     },
     {
@@ -1079,7 +1079,7 @@
               className: 'panel-note',
               text: 'Nguồn: dữ liệu vận hành của một doanh nghiệp thời trang thương mại điện tử tại Việt Nam, do đơn vị ra đề cung cấp ' +
                 '(đề bài Dự án 2.1 — Retail Analytics & Forecasting), giai đoạn ' + fmt.shortDate(data.meta.history_start) + ' – ' +
-                fmt.shortDate(data.meta.history_end) + '. Dữ liệu gốc không bị sửa; mọi bảng được kiểm định trước khi dùng. ' +
+                fmt.shortDate(data.meta.history_end) + '. Dữ liệu gốc không bị sửa; mọi bảng được kiểm tra trước khi dùng. ' +
                 'Dòng "Nguồn" dưới mỗi biểu đồ ghi bảng mà biểu đồ lấy số liệu.'
             }),
             RF.charts.buildTable({
@@ -1217,9 +1217,9 @@
       },
       {
         label: 'Xử lý',
-        title: 'Kiểm định, phân tích, dự báo',
+        title: 'Kiểm tra, phân tích, dự báo',
         lines: [
-          'Dữ liệu sai giả định thì pipeline dừng, không ra số sai',
+          'Dữ liệu có lỗi thì dừng và báo lỗi, không ra số sai',
           'Mô hình học nhịp bán theo lịch, đã thử dự báo lại 2021–2022 trước khi dùng'
         ],
         link: { href: '#method/method-steps', text: 'Quy trình' }
@@ -1384,8 +1384,8 @@
           panel('Cập nhật với dữ liệu mới', [
             noteList([
               ['Đặt 14 tệp CSV cùng cấu trúc vào thư mục ', html('code', { text: 'data/raw/' }), ': 13 bảng dữ liệu và danh sách ngày cần dự báo.'],
-              ['Chạy một lệnh: ', html('code', { text: 'python -m retail_forecasting run' }), ' (kiểm định → phân tích → dự báo → dashboard).'],
-              ['Mở lại ', html('code', { text: 'web/index.html' }), ': mọi trang đọc số liệu mới. Dữ liệu sai giả định thì pipeline dừng và báo lỗi.']
+              ['Chạy một lệnh: ', html('code', { text: 'python -m retail_forecasting run' }), ' (kiểm tra → phân tích → dự báo → trang web).'],
+              ['Mở lại ', html('code', { text: 'web/index.html' }), ': mọi trang đọc số liệu mới. Dữ liệu có lỗi thì quá trình dừng lại và báo lỗi.']
             ])
           ])
         ])
@@ -1575,7 +1575,7 @@
       icon: 'method',
       group: 'Tài liệu',
       title: 'Dashboard này được xây dựng như thế nào?',
-      lead: 'Nguồn dữ liệu, quy trình xử lý từ dữ liệu thô đến trang web, cách kiểm định mô hình, tài liệu tham khảo và các nguyên tắc thiết kế đã áp dụng.',
+      lead: 'Nguồn dữ liệu, quy trình xử lý từ dữ liệu thô đến trang web, cách thử độ chính xác của dự báo, tài liệu tham khảo và các nguyên tắc thiết kế đã áp dụng.',
       render: methodPage
     },
     {

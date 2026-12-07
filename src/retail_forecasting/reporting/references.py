@@ -139,12 +139,10 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
         ),
     ),
     DesignPrinciple(
-        "Khả năng tiếp cận (accessibility)",
-        "Chữ của giao diện và chữ in trong ô màu đạt tương phản tối thiểu 4,5:1. Màu chuỗi dữ "
-        "liệu đạt ít nhất 4,7:1 so với nền thẻ ở giao diện tối; ở giao diện sáng, cam, xanh "
-        "ngọc, vàng và hồng chỉ đạt 2,0–2,9:1, dưới mức 3:1 dành cho thành phần đồ hoạ, nên màu "
-        "không bao giờ là kênh duy nhất: luôn có chú giải, nhãn trực tiếp hoặc ký hiệu, và mỗi "
-        "biểu đồ có bảng số liệu tương đương. Điều hướng được bằng bàn phím.",
+        "Dễ đọc với mọi người",
+        "Chữ đủ tương phản với nền để dễ đọc ở cả giao diện sáng và tối. Màu không bao giờ là "
+        "cách duy nhất để phân biệt: luôn có chú giải, nhãn ghi trực tiếp hoặc ký hiệu, và mỗi "
+        "biểu đồ có bảng số liệu tương đương. Dùng được hoàn toàn bằng bàn phím.",
         (
             Reference(
                 "Understanding SC 1.4.3: Contrast (Minimum)",
@@ -169,10 +167,10 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
         ),
     ),
     DesignPrinciple(
-        "Giải phẫu biểu đồ nhất quán",
-        "Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút giải thích thuật ngữ, phụ đề "
-        "nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip "
-        "khi rê chuột, nút chuyển sang bảng số liệu và tải CSV, và dòng nguồn ghi bảng dữ liệu gốc. "
+        "Mọi biểu đồ cùng một cấu trúc",
+        "Tiêu đề nêu nội dung kèm nút giải thích thuật ngữ, phụ đề "
+        "nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, số chi "
+        "tiết hiện khi rê chuột, nút chuyển sang bảng số liệu và tải CSV, và dòng nguồn ghi bảng dữ liệu gốc. "
         "Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi điểm dữ liệu.",
         (
             Reference(
@@ -193,11 +191,10 @@ DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
         ),
     ),
     DesignPrinciple(
-        "Bố cục đáp ứng (responsive)",
-        "Lưới CSS co giãn theo chiều rộng của vùng nội dung (container query): KPI bốn cột trên "
-        "màn hình rộng và hai cột trên điện thoại, biểu đồ hai cột rồi một cột; biểu đồ vẽ lại "
-        "theo chiều rộng thực tế. Dưới 960 px thanh bên thành ngăn kéo mở bằng nút menu. Giao "
-        "diện sáng/tối theo thiết lập hệ thống và có nút chuyển.",
+        "Dùng được trên mọi màn hình",
+        "Bố cục tự co giãn: các con số chính xếp bốn cột trên màn hình rộng và hai cột trên điện "
+        "thoại, biểu đồ hai cột rồi một cột và vẽ lại theo chiều rộng thực tế. Trên màn hình hẹp, "
+        "thanh bên thu vào nút menu. Giao diện sáng/tối theo thiết lập của máy và có nút chuyển.",
         (
             Reference(
                 "Responsive web design basics",
@@ -234,7 +231,8 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "Forecasting: Principles and Practice, 3rd ed.",
         "OTexts",
         "https://otexts.com/fpp3/",
-        "Kiểm định theo thời gian, baseline mùa vụ, khoảng dự báo",
+        "Cách thử dự báo trên những năm đã có số thực tế, mốc so sánh 'cùng ngày năm trước', "
+        "mức thấp – mức cao của dự báo",
     ),
     MethodReference(
         "Bergmeir C., Benítez J. M.",
@@ -242,7 +240,7 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "On the use of cross-validation for time series predictor evaluation",
         "Information Sciences 191, 192–213",
         "https://doi.org/10.1016/j.ins.2011.12.028",
-        "Không trộn quá khứ và tương lai khi kiểm định",
+        "Khi thử dự báo, không dùng số liệu của tương lai để đoán quá khứ",
     ),
     MethodReference(
         "Ke G. và cs.",
@@ -250,7 +248,7 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "LightGBM: A Highly Efficient Gradient Boosting Decision Tree",
         "NeurIPS 2017",
         "https://proceedings.neurips.cc/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
-        "Mô hình cây trong ensemble",
+        "Một trong ba cách dự báo được kết hợp (học theo dạng cây quyết định)",
     ),
     MethodReference(
         "Hoerl A. E., Kennard R. W.",
@@ -258,7 +256,7 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "Ridge Regression: Biased Estimation for Nonorthogonal Problems",
         "Technometrics 12(1), 55–67",
         "https://doi.org/10.1080/00401706.1970.10488634",
-        "Mô hình Ridge",
+        "Một trong ba cách dự báo được kết hợp (cộng dồn ảnh hưởng của từng yếu tố lịch)",
     ),
     MethodReference(
         "Lundberg S. M., Lee S.-I.",
@@ -266,7 +264,7 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "A Unified Approach to Interpreting Model Predictions",
         "NeurIPS 2017",
         "https://proceedings.neurips.cc/paper/2017/hash/8a20a8621978632d76c43dfd28b67767-Abstract.html",
-        "Giải thích đóng góp của từng nhóm đặc trưng",
+        "Kiểm tra dự báo dựa vào yếu tố lịch nào nhiều nhất",
     ),
 )
 

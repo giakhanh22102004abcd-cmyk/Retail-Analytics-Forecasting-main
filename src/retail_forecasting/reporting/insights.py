@@ -55,7 +55,7 @@ def _revenue(marts: AnalyticsMarts, forecast: dict) -> list[Insight]:
         _insight(
             "predictive",
             f"Dự báo {forecast['forecast_year']}",
-            f"Mô hình dự báo doanh thu năm {forecast['forecast_year']} đạt "
+            f"Dự báo doanh thu năm {forecast['forecast_year']} đạt "
             f"{compact(forecast['revenue_2023'])} "
             f"({percent(forecast['revenue_2023_vs_latest_pct'], signed=True)} so với "
             f"{kpi['latest_year']}), biên lợi nhuận gộp {percent(forecast['margin_2023_pct'])}. "
@@ -229,7 +229,7 @@ def _marketing(marts: AnalyticsMarts, forecast: dict) -> list[Insight]:
             _insight(
                 "predictive",
                 "Năm lẻ kế tiếp lặp lại kịch bản cũ",
-                f"Giai đoạn dự báo có một năm lẻ ({forecast['forecast_year']}). Mô hình dự báo "
+                f"Giai đoạn dự báo có một năm lẻ ({forecast['forecast_year']}). Dự báo cho thấy "
                 "biên lợi nhuận gộp tháng "
                 f"{blowout['label']} là {percent(blowout['gross_margin_pct'])}, so với "
                 f"{percent(forecast['margin_2023_pct'])} của cả năm — đúng thời điểm "
@@ -281,7 +281,7 @@ def _operations(marts: AnalyticsMarts, forecast: dict) -> list[Insight]:
             f"{percent(kpi['both_flags_pct'])} dính cả hai cờ trong cùng một tháng. Tổng lượng "
             "tồn không thiếu: số ngày tồn kho trung vị tăng từ "
             f"{number(first['median_days_of_supply'])} ({int(first['year'])}) lên "
-            f"{number(last['median_days_of_supply'])} ({int(last['year'])}), còn sell-through "
+            f"{number(last['median_days_of_supply'])} ({int(last['year'])}), còn tỷ lệ bán hết "
             f"giảm từ {percent(first['sell_through_pct'])} xuống "
             f"{percent(last['sell_through_pct'])}. Vấn đề là nhịp nhập hàng lệch với nhịp bán.",
         ),
@@ -291,7 +291,7 @@ def _operations(marts: AnalyticsMarts, forecast: dict) -> list[Insight]:
             f"Dự báo doanh thu trung bình ngày của tháng cao điểm ({forecast['peak_month']}) gấp "
             f"{number(forecast['peak_to_trough'], 1)} lần tháng thấp điểm "
             f"({forecast['trough_month']}). Các tháng hết hàng kéo dài (từ 3 ngày) tuy hiếm "
-            f"nhưng rơi vào hàng bán chạy — sell-through {percent(severe_sell_through)} — nên "
+            f"nhưng rơi vào hàng bán chạy — tỷ lệ bán hết {percent(severe_sell_through)} — nên "
             "mỗi lần hết hàng là doanh thu mất thật.",
         ),
         _insight(
@@ -335,7 +335,7 @@ def _forecast(forecast: dict) -> list[Insight]:
             "Dự báo đã được thử lại trên các năm 2021–2022 như chưa biết trước số thực tế. Mỗi "
             f"ngày, dự báo lệch trung bình khoảng {percent(revenue['mae_pct_of_mean'])} doanh thu "
             "ngày, sát hơn việc lấy luôn số cùng ngày năm trước "
-            f"({_span(revenue['skill_min'], revenue['skill_max'])} sai số ít hơn). Cộng theo "
+            f"(lệch ít hơn {_span(revenue['skill_min'], revenue['skill_max'])}). Cộng theo "
             "tháng thì sai lệch nhỏ hơn nhiều vì ngày cao, ngày thấp bù cho nhau.",
         ),
         _insight(
