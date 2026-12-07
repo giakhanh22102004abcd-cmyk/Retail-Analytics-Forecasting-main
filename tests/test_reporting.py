@@ -103,7 +103,8 @@ def payload(project_paths, raw_tables, marts):
 @pytest.mark.data
 def test_payload_has_one_section_per_dashboard_page(payload):
     assert {"meta", "kpis", "revenue", "customers", "products", "marketing", "operations",
-            "forecast", "insights", "principles", "references"} <= set(payload)
+            "forecast", "insights"} <= set(payload)
+    assert not {"principles", "references"} & set(payload), "tài liệu tham khảo không đưa lên dashboard"
     assert set(payload["insights"]) == {
         "revenue", "customers", "products", "marketing", "operations", "forecast",
     }

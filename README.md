@@ -25,7 +25,7 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 1. 32 bảng phân tích theo 5 góc nhìn kinh doanh.
 2. 8 câu hỏi viết lại bằng SQL, khớp với pandas.
 3. Dự báo 548 ngày, luôn so với baseline, không rò rỉ dữ liệu.
-4. Dashboard 11 trang chạy offline, có hai công cụ dùng thật: lập kế hoạch nhập hàng và dự báo từ tệp CSV của doanh nghiệp.
+4. Dashboard 9 trang chạy offline, chỉ trình bày kết quả, có hai công cụ dùng thật: lập kế hoạch nhập hàng và dự báo từ tệp CSV của doanh nghiệp.
 
 ## 2. Phương pháp và kiến trúc
 
@@ -92,7 +92,7 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 3. **Dự báo** — `Revenue` và `COGS` theo ngày cho 548 ngày (01/01/2023 – 01/07/2024) bằng ensemble
    ba mô hình trên đặc trưng lịch, so với baseline, kiểm định theo thời gian, kèm khoảng dự báo và
    giải thích mô hình.
-4. **Dashboard** — báo cáo web tương tác mười một trang, mở trực tiếp bằng trình duyệt, không cần máy chủ;
+4. **Dashboard** — báo cáo web tương tác chín trang chỉ trình bày kết quả, mở trực tiếp bằng trình duyệt, không cần máy chủ;
    có hai trang công cụ để doanh nghiệp dùng ngay (xem mục *Dashboard*).
 
 ### Kết quả chính
@@ -222,11 +222,9 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 
 ### Dashboard
 
-Mười một trang trên thanh bên, chia năm nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
-Marketing · Vận hành* · *Dự báo* · *Lập kế hoạch · Dự báo dữ liệu riêng* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính,
-luồng *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, xu hướng doanh thu kèm dự báo, kết luận của từng góc
-nhìn, và bảng *Dùng kết quả cho quyết định nào* cho sáu bộ phận (ai dùng, dùng số nào, nên làm gì,
-bằng chứng ở đâu) cùng giới hạn cần biết trước khi dùng. Mỗi trang phân tích mở đầu
+Chín trang trên thanh bên, chia bốn nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
+Marketing · Vận hành* · *Dự báo* · *Lập kế hoạch · Dự báo dữ liệu riêng*. Trang Tóm tắt gom bốn con
+số chính, xu hướng doanh thu kèm dự báo và kết luận của từng góc nhìn. Mỗi trang phân tích mở đầu
 bằng câu hỏi nó trả lời, rồi đến hàng KPI, phần điểm chính (mỗi nhận định gắn một trong bốn cấp độ:
 mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm bằng chứng.
 
@@ -240,17 +238,17 @@ mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm b�
 
 - Không dùng thư viện JavaScript ngoài hay CDN — chạy offline; biểu đồ và biểu tượng là SVG tự
   viết (phông Be Vietnam Pro tải từ Google Fonts khi có mạng).
-- Tìm kiếm trang, biểu đồ và thuật ngữ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
+- Tìm kiếm trang và biểu đồ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
 - **Lập kế hoạch:** chọn kỳ, kịch bản (thận trọng / cơ sở / tích cực), dự phòng và thời gian đặt
   hàng trước; nhận doanh thu, giá vốn, lợi nhuận gộp, ngân sách nhập hàng và tháng phải chi tiền,
   tải CSV hoặc in.
 - **Dự báo dữ liệu riêng:** chọn tệp CSV doanh thu theo ngày của doanh nghiệp; trình duyệt kiểm tra
   tệp, cho biết dự báo đáng tin tới đâu, dự báo 3–12 tháng tới và cho tải về. Tệp không rời khỏi máy.
-- Trang web chỉ giữ thứ người dùng cần để dùng (con số, mức thấp – cao, mức tin cậy nói bằng lời
-  thường); đánh giá kỹ thuật nằm ở [docs/05-ket-qua.md](docs/05-ket-qua.md) và `outputs/backtest/`.
-- Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ; trang Thuật ngữ gom đủ 25 định nghĩa.
-- Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu, tải CSV, và
-  dòng *Nguồn* ghi bảng dữ liệu gốc; trang Phương pháp có danh mục bảng và tài liệu tham khảo kèm đường dẫn.
+- Trang web chỉ trình bày kết quả (con số, điểm chính, biểu đồ, bảng, mức thấp – cao, mức tin cậy);
+  không có đoạn dẫn giải, dòng nguồn, lệnh hay đường dẫn tệp. Lưu ý khi đọc số gập sẵn ở cuối trang.
+  Phương pháp, nguồn dữ liệu và đánh giá kỹ thuật nằm ở [docs/](docs/) và `outputs/backtest/`.
+- Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ tại chỗ.
+- Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu và tải CSV.
 - Giao diện sáng/tối; trên điện thoại thanh bên thành ngăn kéo, KPI xếp hai cột.
 - Thiết kế dựa trên bảy nguyên tắc rút từ các tài liệu tham khảo công khai (IBM Carbon, Financial
   Times Visual Vocabulary, W3C WCAG 2.2, web.dev…); xem [docs/06-thiet-ke-dashboard.md](docs/06-thiet-ke-dashboard.md).

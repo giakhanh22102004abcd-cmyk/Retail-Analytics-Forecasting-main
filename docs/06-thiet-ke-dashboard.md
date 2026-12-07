@@ -7,30 +7,19 @@ dashboard, trực quan hoá dữ liệu và khả năng tiếp cận web. Tài l
 rút ra từ các nguồn đó, cách từng nguyên tắc được áp dụng, và các kiểm tra đã thực hiện.
 
 Danh sách nguyên tắc và nguồn được khai báo một lần trong
-`src/retail_forecasting/reporting/references.py`; trang *Phương pháp* của dashboard hiển thị đúng
-danh sách này.
+`src/retail_forecasting/reporting/references.py`. Dashboard chỉ hiện kết quả (con số, điểm chính,
+biểu đồ, bảng, công cụ); phương pháp, nguồn và đánh giá kỹ thuật nằm trong tài liệu này, README và
+Notion, không đưa lên trang.
 
 ## 6.1 Cấu trúc trang
 
-Mười một trang chia năm nhóm trên thanh bên bên trái: Tổng quan · Phân tích · Dự báo · Công cụ ·
-Tài liệu. Trang *Tóm tắt* là điểm bắt đầu, viết cho người ra quyết định:
-
-1. Bốn con số chính.
-2. **Từ dữ liệu đến quyết định**: bốn bước *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, mỗi bước một dòng
-   tóm tắt (13 bảng, giai đoạn và số dòng; học nhịp bán theo lịch và thử dự báo lại 2021–2022; dự
-   báo 548 ngày kèm mức thấp và mức cao; sát hơn số năm trước bao nhiêu) và đường dẫn tới phần chi
-   tiết.
-3. Xu hướng doanh thu kèm dự báo, và kết luận của từng góc nhìn (mỗi thẻ dẫn tới trang chi tiết).
-4. **Dùng kết quả cho quyết định nào**: sáu bộ phận (tài chính, ban giám đốc, mua hàng – kho,
-   marketing, chăm sóc khách hàng, ngành hàng), mỗi bộ phận ghi dùng số nào, nên làm gì (nhận định
-   cấp *đề xuất* của trang tương ứng; riêng tài chính dựng từ số dự báo) và trang chứa bằng chứng.
-5. **Trước khi dùng**: giới hạn của dự báo và cách chạy lại với dữ liệu mới bằng một lệnh.
+Chín trang chia bốn nhóm trên thanh bên bên trái: Tổng quan · Phân tích · Dự báo · Công cụ. Trang
+*Tóm tắt* là điểm bắt đầu: bốn con số chính, xu hướng doanh thu kèm dự báo, và kết luận của từng góc
+nhìn (mỗi thẻ dẫn tới trang chi tiết).
 
 Sáu trang phân tích và dự báo dùng chung một khung từ trên xuống; hai trang *Công cụ* (mục 6.6) đi
-theo thứ tự thiết lập → kết quả → tải về; *Phương pháp* và *Thuật ngữ* là trang tài liệu với bố cục
-riêng. Trang *Phương pháp* ghi nguồn dữ liệu, danh mục 13 bảng, quy trình, cách dự báo nói bằng lời
-thường, đầu ra dùng được ngay, năm tài liệu tham khảo về phương pháp (kèm chỗ dự án dùng tới, đường dẫn đã
-kiểm tra) và bảy nguyên tắc thiết kế.
+theo thứ tự thiết lập → kết quả → tải về. Trang chỉ trình bày kết quả: không có đoạn dẫn giải, không
+có dòng nguồn hay tên bảng dưới biểu đồ, không có lệnh hay đường dẫn tệp.
 
 ```text
 ┌───────────┬──────────────────────────────────────────────────┐
@@ -40,26 +29,27 @@ kiểm tra) và bảy nguyên tắc thiết kế.
 │ Phân tích │ [Bộ lọc — chỉ ở trang Dự báo]                    │
 │ Dự báo    ├───────────┬───────────┬───────────┬──────────────┤
 │ Công cụ   │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
-│ Tài liệu  ├───────────┴───────────┴───────────┴──────────────┤
+│           ├───────────┴───────────┴───────────┴──────────────┤
 │           │ Điểm chính: Mô tả · Chẩn đoán · Dự báo · Đề xuất │  ← kết luận trước
 │           ├──────────────────────────────────────────────────┤
 │           │ Biểu đồ trọn chiều ngang (chuỗi dài, heatmap)    │  ← khi cần nhiều chỗ
 │           ├────────────────────────┬─────────────────────────┤
 │           │ Biểu đồ                │ Biểu đồ                 │  ← bằng chứng
 │           ├────────────────────────┴─────────────────────────┤
-│           │ Lưu ý khi đọc số (5 trang phân tích)             │  ← lời thường
+│           │ ▸ Lưu ý khi đọc số (gập sẵn, bấm để mở)          │  ← lời thường
 │           ├──────────────────────────────────────────────────┤
 │           │ ← Trang trước                 Trang tiếp theo →  │
 └───────────┴──────────────────────────────────────────────────┘
 ```
 
-Năm trang phân tích kết thúc bằng khung **Lưu ý khi đọc số** (thuộc tính `caveats` của trang trong
-`web/assets/js/pages.js`), trang *Lập kế hoạch* có khung **Lưu ý khi dùng**: số liệu gồm gì, chưa
-gồm gì, đừng rút kết luận gì, viết bằng lời thường. Định nghĩa cột và số kiểm chứng của từng lưu ý
+Năm trang phân tích kết thúc bằng mục **Lưu ý khi đọc số** (thuộc tính `caveats` của trang trong
+`web/assets/js/pages.js`), hai trang công cụ có mục **Lưu ý khi dùng**: số liệu gồm gì, chưa gồm gì,
+đừng rút kết luận gì, viết bằng lời thường. Mục này gập sẵn (`<details>`, hàm `RF.ui.caveats`), chỉ
+hiện tiêu đề và số ý; ai cần thì bấm để mở. Định nghĩa cột và số kiểm chứng của từng lưu ý
 được đánh giá chi tiết trên Notion (mục 7.4 và 7.7), không đưa lên trang.
 
-Thanh trên cùng luôn có ô tìm kiếm: gõ có dấu hay không dấu đều tìm được trang, biểu đồ và thuật
-ngữ (phím tắt `Ctrl K` hoặc `/`); chọn một biểu đồ sẽ mở đúng trang và cuộn tới biểu đồ đó. Mỗi
+Thanh trên cùng luôn có ô tìm kiếm: gõ có dấu hay không dấu đều tìm được trang và biểu đồ (phím
+tắt `Ctrl K` hoặc `/`); chọn một biểu đồ sẽ mở đúng trang và cuộn tới biểu đồ đó. Mỗi
 trang và mỗi biểu đồ có địa chỉ riêng (`#forecast/chart-forecast-daily`) để gửi cho người khác.
 
 Mỗi trang phân tích có 5–7 biểu đồ, xếp theo câu chuyện của trang. Biểu đồ cần nhiều chỗ chiếm trọn
@@ -78,15 +68,18 @@ và số biểu đồ hẹp trên mỗi trang là số chẵn để không còn 
 | Phân tích | Marketing | Khuyến mãi có đáng không, kênh nào hiệu quả? |
 | Phân tích | Vận hành | Giao hàng và tồn kho có vấn đề gì? |
 | Dự báo | Dự báo | Doanh thu và giá vốn 18 tháng tới sẽ ra sao? |
-| Tài liệu | Phương pháp | Dashboard này được xây dựng như thế nào? (pipeline, nguồn dữ liệu, nguyên tắc thiết kế và tài liệu tham khảo) |
-| Tài liệu | Thuật ngữ | Giải thích ngắn 30 thuật ngữ dùng trong dashboard (doanh thu, RFM, cohort, MAE, khoảng dự báo…) |
+| Công cụ | Lập kế hoạch | Lập kế hoạch doanh thu và nhập hàng |
+| Công cụ | Dự báo dữ liệu riêng | Dự báo từ dữ liệu bán hàng của bạn |
+
+Thuật ngữ (doanh thu, RFM, cohort, khoảng dự báo…) được giải thích tại chỗ bằng nút ⓘ cạnh KPI,
+tiêu đề biểu đồ và ô nhập; không có trang thuật ngữ riêng.
 
 ## 6.2 Bảy nguyên tắc và cách áp dụng
 
 ### 1. Mỗi trang trả lời một câu hỏi kinh doanh
 
-**Áp dụng.** Mười một trang chia năm nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Công cụ
-· Tài liệu), mỗi trang mở đầu bằng câu hỏi nó trả lời hoặc việc nó giúp làm. Trang Tóm tắt gom bốn
+**Áp dụng.** Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Công cụ),
+mỗi trang mở đầu bằng câu hỏi nó trả lời hoặc việc nó giúp làm. Trang Tóm tắt gom bốn
 con số chính, xu hướng doanh thu và kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ
 trên xuống theo thứ tự KPI → điểm chính → biểu đồ; hai trang công cụ đi theo thứ tự thiết lập → kết
 quả → tải về. Người đọc nắm ý chính trong vài giây trước khi xem chi tiết.
@@ -159,8 +152,7 @@ nhất: luôn có chú giải, nhãn trực tiếp hoặc ký hiệu, và mỗi 
 
 **Áp dụng.** Mọi biểu đồ có cùng cấu trúc: tiêu đề nêu nội dung kèm nút ⓘ giải thích thuật ngữ,
 phụ đề nêu đơn vị, chú giải phía trên (bấm để ẩn/hiện từng chuỗi), lưới mảnh, trục gọn, tooltip khi
-rê chuột, nút chuyển sang bảng số liệu và tải CSV, và dòng *Nguồn* ghi bảng dữ liệu gốc (dẫn tới
-danh mục bảng ở trang *Phương pháp*). Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi điểm dữ liệu.
+rê chuột, nút chuyển sang bảng số liệu và tải CSV. Nét mảnh, không hiệu ứng 3D, không gắn số lên mọi điểm dữ liệu.
 
 **Nguồn.**
 [IBM Carbon Design System — Chart anatomy](https://www.carbondesignsystem.com/building-blocks/data-visualization/chart-anatomy) ·
@@ -271,7 +263,8 @@ và giới hạn của lõi này được đánh giá chi tiết trên Notion; `
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Hiển thị cả mười một trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
+| Hiển thị cả chín trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
+| Trang chỉ hiện kết quả: không có mã, lệnh, đường dẫn tệp hay dòng nguồn; mục lưu ý gập sẵn; địa chỉ cũ `#method`, `#glossary` mở trang Tóm tắt | Đạt |
 | Giao diện sáng và tối | Đạt |
 | Bộ lọc trang Dự báo (chỉ tiêu, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
 | Lập kế hoạch: đổi kỳ, kịch bản, dự phòng, đặt hàng trước cập nhật ngay; dự phòng 80% hiện lỗi ngay dưới ô, kết quả mờ đi, nút tải và in bị khoá | Đạt |
@@ -280,9 +273,9 @@ và giới hạn của lõi này được đánh giá chi tiết trên Notion; `
 | Biểu đồ khoảng dự báo: vùng mờ, tooltip cận dưới – cận trên, hai cột cận trong bảng số liệu, giao diện sáng và tối | Đạt |
 | Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu, bấm chú giải để ẩn/hiện chuỗi (luôn giữ ít nhất một chuỗi) | Đạt |
 | Tải CSV: đúng tên tệp, đủ dòng, có BOM cho Excel, hiện thông báo | Đạt |
-| Tìm kiếm không dấu (`ton kho` → "tồn kho"), chọn kết quả bằng bàn phím, mở đúng biểu đồ hoặc thuật ngữ | Đạt |
+| Tìm kiếm không dấu (`ton kho` → "tồn kho"), chọn kết quả bằng bàn phím, mở đúng biểu đồ | Đạt |
 | Nút ⓘ mở giải thích thuật ngữ, đóng bằng Esc hoặc bấm ra ngoài | Đạt |
-| Chiều rộng 390 px và 1024 px, cả mười một trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
+| Chiều rộng 390 px và 1024 px, cả chín trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
 | Ngăn kéo điều hướng ở 390 px: mở, đóng bằng Esc, phần nội dung phía sau bị khoá (`inert`) khi ngăn kéo mở | Đạt |
 | Tương phản chữ trong ô màu, đo trên trang ở giao diện sáng và tối | Đạt: thấp nhất 4,60:1 (ô heatmap) và 4,77:1 (thanh phân đoạn) |
 | Kiểm tra bảng màu cho người mù màu, giao diện sáng và tối | Đạt (có cảnh báo tương phản với nền ở một số màu, đã bù bằng chú giải và bảng số liệu) |

@@ -4,7 +4,7 @@
  * Luồng xử lý: `RF.pages` (định nghĩa trang) + `window.DASHBOARD_DATA` (dữ liệu do pipeline sinh ra)
  * → thẻ KPI, điểm chính, thẻ biểu đồ trong vùng <main>. Trang được chọn qua phần hash của URL:
  * `#forecast` mở trang Dự báo, `#forecast/chart-forecast-daily` mở trang và cuộn tới đúng biểu đồ,
- * nên có thể đánh dấu và chia sẻ từng trang, từng biểu đồ, từng thuật ngữ.
+ * nên có thể đánh dấu và chia sẻ từng trang, từng biểu đồ.
  */
 (function (global) {
   'use strict';
@@ -238,15 +238,9 @@
     button.setAttribute('aria-expanded', 'true');
     button.setAttribute('aria-controls', 'popover');
     popover.hidden = false;
-    var link = html('a', { className: 'rf-popover-link', href: '#glossary/term-' + term.key }, [
-      html('span', { text: 'Xem trong trang Thuật ngữ' }),
-      icon('right', 14)
-    ]);
-    link.addEventListener('click', function () { closeTerm(); });
     popover.replaceChildren(
       html('p', { className: 'rf-popover-title', text: term.term }),
-      html('p', { className: 'rf-popover-text', text: term.text }),
-      currentPage && currentPage.id === 'glossary' ? null : link
+      html('p', { className: 'rf-popover-text', text: term.text })
     );
     placePopover(button);
   };
@@ -266,7 +260,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Tìm kiếm: trang, biểu đồ, thuật ngữ                                 */
+  /* Tìm kiếm: trang và biểu đồ                                          */
   /* ------------------------------------------------------------------ */
 
   var searchInput = document.getElementById('search-input');
@@ -282,7 +276,7 @@
     RF.pages.forEach(function (page, order) {
       entries.push({
         kind: 0, order: order, icon: page.icon, title: page.nav, meta: page.title,
-        hash: page.id, text: fold(page.nav + ' ' + page.title + ' ' + page.lead)
+        hash: page.id, text: fold(page.nav + ' ' + page.title)
       });
       if (!page.build || !data) return;
       var built;
@@ -295,14 +289,6 @@
         entries.push({
           kind: 1, order: order, icon: 'chart', title: spec.title, meta: 'Biểu đồ · ' + page.nav,
           hash: page.id + '/chart-' + spec.id, text: fold(spec.title + ' ' + (spec.subtitle || '') + ' ' + page.nav)
-        });
-      });
-    });
-    RF.glossary.groups.forEach(function (group) {
-      group.terms.forEach(function (term) {
-        entries.push({
-          kind: 2, order: 99, icon: 'glossary', title: term.term, meta: 'Thuật ngữ · ' + group.name,
-          hash: 'glossary/term-' + term.key, text: fold(term.term + ' ' + term.key.replace(/_/g, ' ') + ' ' + term.text)
         });
       });
     });
@@ -514,8 +500,7 @@
   function insightSection(insights) {
     return html('section', { className: 'section', 'aria-labelledby': 'insights-title' }, [
       html('div', { className: 'section-head' }, [
-        html('h2', { className: 'section-title', id: 'insights-title', text: 'Điểm chính' }),
-        html('p', { className: 'section-note', text: 'Từ mô tả đến đề xuất' })
+        html('h2', { className: 'section-title', id: 'insights-title', text: 'Điểm chính' })
       ]),
       html('div', { className: 'card insight-panel' }, [
         html('ul', { className: 'insight-list' }, insights.map(function (insight) {
@@ -528,6 +513,19 @@
       ])
     ]);
   }
+
+  // Lưu ý cho người dùng, gập lại sẵn: trang chỉ hiện kết quả, ai cần thì mở ra xem.
+  RF.ui.caveats = function (title, lines) {
+    return html('details', { className: 'card caveats' }, [
+      html('summary', { className: 'caveats-summary' }, [
+        html('span', { text: title }),
+        html('span', { className: 'caveats-count', text: lines.length + ' ý' })
+      ]),
+      html('ul', { className: 'note-list' }, lines.map(function (line) {
+        return html('li', { text: line });
+      }))
+    ]);
+  };
 
   function pager(page) {
     var index = RF.pages.indexOf(page);
@@ -577,11 +575,7 @@
       container.appendChild(
         html('section', { className: 'section', 'aria-labelledby': 'charts-title' }, [
           html('div', { className: 'section-head' }, [
-            html('h2', { className: 'section-title', id: 'charts-title', text: built.chartsTitle || 'Biểu đồ chi tiết' }),
-            html('p', {
-              className: 'section-note',
-              text: 'Bấm chú giải để ẩn/hiện chuỗi'
-            })
+            html('h2', { className: 'section-title', id: 'charts-title', text: built.chartsTitle || 'Biểu đồ chi tiết' })
           ]),
           grid
         ])
@@ -590,23 +584,8 @@
 
     if (built.extra) built.extra(container);
 
-    // Lưu ý cho người dùng: số liệu gồm gì, không gồm gì, đừng rút kết luận gì. Viết bằng lời thường;
-    // đánh giá kỹ thuật chi tiết nằm trong tài liệu dự án, không đưa lên trang.
     var caveats = page.caveats ? page.caveats(data) : [];
-    if (caveats.length) {
-      container.appendChild(
-        html('section', { className: 'section', 'aria-labelledby': 'caveats-title' }, [
-          html('div', { className: 'section-head' }, [
-            html('h2', { className: 'section-title', id: 'caveats-title', text: 'Lưu ý khi đọc số' })
-          ]),
-          html('div', { className: 'card panel' }, [
-            html('ul', { className: 'note-list' }, caveats.map(function (line) {
-              return html('li', { text: line });
-            }))
-          ])
-        ])
-      );
-    }
+    if (caveats.length) container.appendChild(RF.ui.caveats('Lưu ý khi đọc số', caveats));
 
     // Biểu đồ đo chiều rộng thật của thẻ nên chỉ vẽ sau khi thẻ đã nằm trong trang.
     activeCards.forEach(function (card) { card.draw(); });
@@ -626,7 +605,7 @@
       html('header', { className: 'page-header' }, [
         html('div', { className: 'page-heading' }, [
           html('h1', { className: 'page-title', id: 'page-title', text: page.title }),
-          html('p', { className: 'page-lead', text: page.lead })
+          page.lead ? html('p', { className: 'page-lead', text: page.lead }) : null
         ])
       ])
     );
@@ -672,7 +651,7 @@
     };
   }
 
-  /** Cuộn tới một biểu đồ hoặc thuật ngữ, đưa tiêu điểm vào đó và nháy viền nhấn một lần. */
+  /** Cuộn tới một biểu đồ, đưa tiêu điểm vào đó và nháy viền nhấn một lần. */
   function reveal(anchorId) {
     var target = document.getElementById(anchorId);
     if (!target) return;
@@ -733,20 +712,14 @@
     );
     document.getElementById('footer').textContent =
       'Dữ liệu lịch sử ' + fmt.shortDate(data.meta.history_start) + ' – ' + fmt.shortDate(data.meta.history_end) +
-      ' · Dữ liệu dashboard tạo ngày ' + fmt.shortDate(data.meta.generated_on) +
-      ' · Đơn vị tiền tệ theo dữ liệu gốc · Biểu đồ nào cũng có bảng số liệu tương đương và tải được dưới dạng CSV.';
+      ' · Cập nhật ' + fmt.shortDate(data.meta.generated_on);
   }
 
   function showMissingData() {
     main.replaceChildren(
       html('div', { className: 'card empty-state' }, [
-        html('h1', { className: 'page-title', text: 'Chưa có dữ liệu cho dashboard' }),
-        html('p', { className: 'page-lead' }, [
-          document.createTextNode('Hãy chạy pipeline để sinh tệp '),
-          html('code', { text: 'web/data/dashboard-data.js' }),
-          document.createTextNode(': '),
-          html('code', { text: 'python -m retail_forecasting run' })
-        ])
+        html('h1', { className: 'page-title', text: 'Chưa có dữ liệu' }),
+        html('p', { className: 'page-lead', text: 'Chưa có số liệu để hiển thị. Hãy liên hệ người quản lý dữ liệu để cập nhật.' })
       ])
     );
   }

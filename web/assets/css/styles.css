@@ -11,7 +11,7 @@
    4. Nút và điều khiển
    5. Thành phần trang: tiêu đề, bộ lọc, KPI, điểm chính, thẻ biểu đồ, bảng
    6. Biểu đồ SVG, tooltip, giải thích thuật ngữ, thông báo
-   7. Trang Tóm tắt, Phương pháp, Thuật ngữ
+   7. Trang Tóm tắt, ghi chú, lưu ý gập lại
    8. Responsive, giảm chuyển động, in ấn
    ========================================================================== */
 
@@ -1125,30 +1125,6 @@ button.legend-item[aria-pressed="false"] .swatch.band {
   text-wrap: pretty;
 }
 
-/* Dòng nguồn ở chân biểu đồ: tên bảng gốc dẫn tới danh mục bảng ở trang Phương pháp */
-.chart-source {
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.chart-source-label {
-  font-weight: 500;
-}
-
-.chart-source-table {
-  font-variant-numeric: tabular-nums;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-color: var(--axis);
-  text-underline-offset: 2px;
-}
-
-.chart-source-table:hover {
-  color: var(--accent);
-  text-decoration-color: currentColor;
-}
-
 /* Bảng số liệu — bản tương đương của mỗi biểu đồ */
 .table-wrap {
   max-height: 380px;
@@ -1207,17 +1183,9 @@ table.data.text td {
   white-space: normal;
 }
 
-/* Bảng tham chiếu trong trang phương pháp hiện đủ mọi dòng, không cuộn dọc bên trong; trên màn hình
-   hẹp, bảng rộng hơn khung thì cuộn ngang trong khung. */
+/* Bảng trong thẻ hiện đủ mọi dòng, không cuộn dọc bên trong; bảng rộng hơn khung thì cuộn ngang. */
 .panel .table-wrap {
   max-height: none;
-}
-
-/* Bảng hỗn hợp: cột giữa là mô tả bằng chữ, cột cuối là số */
-table.data.mixed td:not(:last-child),
-table.data.mixed th:not(:last-child) {
-  text-align: left;
-  white-space: normal;
 }
 
 /* Thanh phân đoạn (một tổng thể chia thành các phần) */
@@ -1490,20 +1458,6 @@ table.data.mixed th:not(:last-child) {
   color: var(--ink-2);
 }
 
-.rf-popover-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.rf-popover-link:hover {
-  text-decoration: underline;
-}
-
 /* Thông báo ngắn (ví dụ sau khi tải tệp CSV) */
 .toast {
   position: fixed;
@@ -1529,7 +1483,7 @@ table.data.mixed th:not(:last-child) {
   transform: translate(-50%, 0);
 }
 
-/* 7. Trang Tóm tắt, Phương pháp, Thuật ngữ --------------------------------- */
+/* 7. Trang Tóm tắt, ghi chú, lưu ý gập lại ----------------------------------- */
 
 /* Tóm tắt: mỗi góc nhìn một thẻ, dẫn sang trang chi tiết */
 .area-grid {
@@ -1584,154 +1538,6 @@ table.data.mixed th:not(:last-child) {
   text-decoration: underline;
 }
 
-/* Tóm tắt: luồng Đầu vào → Xử lý → Đầu ra → Ứng dụng */
-.flow {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 28px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.flow-step {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 16px 18px;
-}
-
-/* Mũi tên nối hai bước, nằm giữa khoảng cách của lưới (chỉ khi bốn bước nằm trên một hàng) */
-.flow-step:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  right: -18px;
-  width: 8px;
-  height: 8px;
-  border-top: 2px solid var(--axis);
-  border-right: 2px solid var(--axis);
-  transform: translateY(-50%) rotate(45deg);
-}
-
-.flow-label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--accent);
-}
-
-.flow-number {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  font-size: 12px;
-}
-
-.flow-title {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.flow-lines {
-  flex: 1;
-  display: grid;
-  gap: 4px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 13.5px;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-/* Tóm tắt: mỗi bộ phận dùng kết quả cho quyết định nào */
-.use-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.use {
-  display: grid;
-  grid-template-columns: 210px minmax(0, 1fr);
-  gap: 8px 24px;
-  padding: 16px 20px;
-}
-
-.use + .use {
-  border-top: 1px solid var(--border);
-}
-
-.use-decision {
-  font-size: 15px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.use-team {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.use-team .icon {
-  color: var(--accent);
-}
-
-.use-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  font-size: 13px;
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.use-link:hover {
-  text-decoration: underline;
-}
-
-.use-body {
-  display: grid;
-  gap: 6px;
-  margin: 0;
-}
-
-.use-row {
-  display: grid;
-  grid-template-columns: 96px minmax(0, 1fr);
-  gap: 12px;
-}
-
-.use-row dt {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--ink-2);
-  padding-top: 1px;
-}
-
-.use-row dd {
-  margin: 0;
-  max-width: 90ch;
-  text-wrap: pretty;
-}
-
-.use-row strong {
-  font-weight: 600;
-}
-
 .note-list {
   display: grid;
   gap: 8px;
@@ -1744,74 +1550,55 @@ table.data.mixed th:not(:last-child) {
   color: var(--axis);
 }
 
-.note-list code {
-  padding: 1px 6px;
-  background: var(--surface-2);
-  border-radius: 5px;
-  font-size: 12.5px;
-  color: var(--ink);
+/* Lưu ý gập sẵn: trang chỉ hiện kết quả, ai cần thì mở ra. */
+.caveats {
+  margin-top: 28px;
 }
 
-/* Phương pháp */
-.steps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 16px;
-  margin: 0;
-  padding: 0;
+.caveats-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
   list-style: none;
-  counter-reset: step;
+  border-radius: var(--radius);
 }
 
-.step {
-  padding: 16px 18px;
-  counter-increment: step;
+.caveats-summary::-webkit-details-marker {
+  display: none;
 }
 
-.step::before {
-  content: counter(step);
-  display: inline-grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
+.caveats-summary::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 2px;
+  border-right: 1.5px solid var(--ink-2);
+  border-bottom: 1.5px solid var(--ink-2);
+  transform: rotate(-45deg);
+  transition: transform 160ms ease;
+}
+
+.caveats[open] .caveats-summary::before {
+  transform: rotate(45deg);
+}
+
+.caveats-summary:hover {
+  background: var(--surface-2);
+}
+
+.caveats-count {
+  margin-left: auto;
   font-size: 12.5px;
-  font-weight: 600;
-}
-
-.step-title {
-  margin-top: 10px;
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.step-text {
-  margin-top: 4px;
+  font-weight: 500;
   color: var(--ink-2);
 }
 
-.step code,
-.prose code,
-.empty-state code {
-  padding: 1px 6px;
-  background: var(--surface-2);
-  border-radius: 5px;
-  font-size: 12.5px;
-}
-
-.two-col {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-}
-
-.stack {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 16px;
-  align-content: start;
+.caveats .note-list {
+  padding: 2px 18px 16px 38px;
 }
 
 .panel {
@@ -1828,136 +1615,6 @@ table.data.mixed th:not(:last-child) {
   margin: -4px 0 12px;
   max-width: 80ch;
   font-size: 13px;
-  color: var(--ink-2);
-  text-wrap: pretty;
-}
-
-/* Phương pháp: tài liệu tham khảo, đánh số theo thứ tự trong README */
-.reference-list {
-  margin: 0;
-  padding: 6px 20px 6px 44px;
-}
-
-.reference {
-  padding: 10px 0;
-}
-
-.reference + .reference {
-  border-top: 1px solid var(--border);
-}
-
-.reference::marker {
-  color: var(--ink-2);
-  font-size: 13px;
-}
-
-.reference-cite a {
-  display: inline;
-  text-decoration: none;
-}
-
-.reference-cite a:hover cite {
-  text-decoration: underline;
-}
-
-.reference-cite .icon {
-  display: inline-block;
-  width: 13px;
-  height: 13px;
-  margin-left: 4px;
-  vertical-align: -1px;
-}
-
-.reference-use {
-  margin-top: 2px;
-  font-size: 13px;
-  color: var(--ink-2);
-}
-
-.principle-list {
-  display: grid;
-  gap: 12px;
-}
-
-.principle {
-  padding: 16px 18px;
-}
-
-.principle-name {
-  font-size: 15px;
-  font-weight: 600;
-}
-
-.principle-applied {
-  margin-top: 4px;
-  max-width: 90ch;
-  color: var(--ink-2);
-}
-
-.source-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 8px;
-  margin: 12px 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 12.5px;
-}
-
-.source-list a {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  text-decoration: none;
-  transition: background-color 150ms ease;
-}
-
-.source-list a:hover {
-  background: var(--hover);
-}
-
-.source-list .icon {
-  width: 13px;
-  height: 13px;
-}
-
-/* Thuật ngữ */
-.glossary-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  align-items: start;
-}
-
-.glossary-group {
-  padding: 6px 0;
-}
-
-.glossary-group-title {
-  padding: 12px 20px 4px;
-  font-size: 16px;
-  font-weight: 600;
-}
-
-.glossary-term {
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  scroll-margin-top: calc(var(--topbar-height) + 16px);
-}
-
-.glossary-term + .glossary-term {
-  border-top: 1px solid var(--border);
-}
-
-.glossary-term dt {
-  font-weight: 600;
-}
-
-.glossary-term dd {
-  margin-top: 2px;
   color: var(--ink-2);
   text-wrap: pretty;
 }
@@ -2466,22 +2123,8 @@ table.data tfoot td {
 
 /* Theo chiều rộng của vùng nội dung (không phải cửa sổ), vì thanh bên chiếm một phần màn hình. */
 @container content (max-width: 1040px) {
-  .kpi-grid,
-  .steps,
-  .flow {
+  .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .flow {
-    gap: 16px;
-  }
-
-  .flow-step::after {
-    display: none;
-  }
-
-  .use {
-    grid-template-columns: 170px minmax(0, 1fr);
   }
 
   .area-grid {
@@ -2490,9 +2133,7 @@ table.data tfoot td {
 }
 
 @container content (max-width: 820px) {
-  .chart-grid,
-  .two-col,
-  .glossary-grid {
+  .chart-grid {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -2514,21 +2155,6 @@ table.data tfoot td {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  /* Bộ phận và quyết định nằm trên, phần chi tiết bên dưới; nhãn của từng dòng đứng trên nội dung. */
-  .use {
-    grid-template-columns: minmax(0, 1fr);
-    padding: 14px 16px;
-  }
-
-  .use-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 2px;
-  }
-
-  .reference-list {
-    padding: 4px 16px 4px 36px;
-  }
-
   .pager {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2539,19 +2165,6 @@ table.data tfoot td {
 }
 
 @container content (max-width: 520px) {
-  .steps,
-  .flow {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .flow {
-    gap: 10px;
-  }
-
-  .flow-step {
-    gap: 4px;
-    padding: 12px 14px;
-  }
 
   /* KPI giữ hai cột cho gọn: cả bốn con số nằm trong màn hình đầu tiên. */
   .kpi-grid {
@@ -2598,9 +2211,7 @@ table.data tfoot td {
     margin: 0;
   }
 
-  .insight,
-  .action,
-  .glossary-term {
+  .insight {
     padding-inline: 16px;
   }
 }

@@ -1,8 +1,8 @@
 /**
  * Thuật ngữ dùng trong dashboard, giải thích bằng ngôn ngữ thường ngày.
  *
- * Mỗi thuật ngữ có một khoá (`key`) để các thẻ KPI, biểu đồ và bộ lọc gắn nút giải thích (ⓘ), và
- * được liệt kê đầy đủ ở trang "Thuật ngữ". Định nghĩa bám đúng cách dự án tính các con số.
+ * Mỗi thuật ngữ có một khoá (`key`) để các thẻ KPI, biểu đồ và bộ lọc gắn nút giải thích (ⓘ).
+ * Định nghĩa bám đúng cách dự án tính các con số.
  */
 (function (global) {
   'use strict';

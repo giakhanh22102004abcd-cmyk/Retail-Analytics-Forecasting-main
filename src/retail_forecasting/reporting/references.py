@@ -1,13 +1,13 @@
 """Tài liệu tham khảo: phương pháp dự báo và thiết kế web/dashboard, kèm chỗ dự án dùng tới.
 
-Trang "Phương pháp" của dashboard lấy thẳng hai danh sách này. ``docs/06-thiet-ke-dashboard.md`` thì
-viết tay theo nó: khi sửa ở đây, sửa cả tài liệu đó; ``tests/test_reporting.py`` báo lỗi nếu tên,
-thứ tự nguyên tắc hoặc địa chỉ nguồn ở hai nơi lệch nhau.
+Dashboard chỉ hiện kết quả; hai danh sách này là căn cứ cho tài liệu dự án. ``README.md`` và
+``docs/06-thiet-ke-dashboard.md`` viết tay theo chúng: khi sửa ở đây, sửa cả hai tài liệu đó;
+``tests/test_reporting.py`` báo lỗi nếu tên, thứ tự hoặc địa chỉ nguồn lệch nhau.
 """
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 
 
 @dataclass(frozen=True)
@@ -26,13 +26,6 @@ class DesignPrinciple:
     name: str
     applied: str
     sources: tuple[Reference, ...]
-
-    def as_dict(self) -> dict:
-        return {
-            "name": self.name,
-            "applied": self.applied,
-            "sources": [asdict(source) for source in self.sources],
-        }
 
 
 DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
@@ -267,13 +260,3 @@ METHOD_REFERENCES: tuple[MethodReference, ...] = (
         "Kiểm tra dự báo dựa vào yếu tố lịch nào nhiều nhất",
     ),
 )
-
-
-def method_references_payload() -> list[dict]:
-    """Tài liệu phương pháp ở dạng JSON-serializable cho dashboard."""
-    return [asdict(reference) for reference in METHOD_REFERENCES]
-
-
-def principles_payload() -> list[dict]:
-    """Danh sách nguyên tắc ở dạng JSON-serializable cho dashboard."""
-    return [principle.as_dict() for principle in DESIGN_PRINCIPLES]

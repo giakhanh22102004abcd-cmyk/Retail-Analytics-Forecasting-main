@@ -2,7 +2,7 @@
  * Định nghĩa nội dung từng trang của dashboard.
  *
  * Mỗi trang là một đối tượng thuần dữ liệu:
- *   { id, nav, icon, group, title, lead, defaults?, filters?(state),
+ *   { id, nav, icon, group, title, defaults?, filters?(state), caveats?(data),
  *     build(data, state) → { kpis, charts, extra?(container) } }
  * hoặc, với trang không có biểu đồ, `render(container, data)`.
  *
@@ -158,7 +158,6 @@
       charts: [
         {
           id: 'revenue-monthly',
-          source: ['sales'],
           term: 'gross_profit',
           type: 'line',
           wide: true,
@@ -178,7 +177,6 @@
         },
         {
           id: 'revenue-annual',
-          source: ['sales'],
           term: 'revenue',
           type: 'bar',
           title: 'Doanh thu theo năm',
@@ -190,7 +188,6 @@
         },
         {
           id: 'revenue-margin',
-          source: ['sales'],
           term: 'gross_margin',
           type: 'line',
           title: 'Biên lợi nhuận gộp theo năm',
@@ -204,7 +201,6 @@
         },
         {
           id: 'revenue-category-share',
-          source: ['order_items', 'orders', 'products'],
           type: 'bar',
           mode: 'percent',
           title: 'Cơ cấu doanh thu theo danh mục',
@@ -222,7 +218,6 @@
         },
         {
           id: 'revenue-season-month',
-          source: ['sales'],
           term: 'seasonality',
           type: 'bar',
           title: 'Mùa vụ trong năm',
@@ -238,7 +233,6 @@
         },
         {
           id: 'revenue-season-dow',
-          source: ['sales'],
           term: 'seasonality',
           type: 'bar',
           title: 'Doanh thu theo thứ trong tuần',
@@ -254,7 +248,6 @@
         },
         {
           id: 'revenue-season-day',
-          source: ['sales'],
           term: 'seasonality',
           type: 'bar',
           title: 'Doanh thu theo ngày trong tháng',
@@ -266,8 +259,7 @@
           series: [{
             name: 'Doanh thu trung bình ngày', color: 'series-1',
             values: pluck(data.revenue.seasonality.day, 'avg_revenue')
-          }],
-          note: 'Ngày 29–31 không có ở mọi tháng nên được tính trên ít ngày hơn.'
+          }]
         }
       ]
     };
@@ -315,7 +307,6 @@
       charts: [
         {
           id: 'customers-rfm',
-          source: ['customers', 'orders', 'payments'],
           term: 'rfm',
           type: 'bar',
           horizontal: true,
@@ -332,7 +323,6 @@
         },
         {
           id: 'customers-new-returning',
-          source: ['orders'],
           type: 'bar',
           mode: 'stacked',
           title: 'Khách mới và khách quay lại theo năm',
@@ -347,7 +337,6 @@
         },
         {
           id: 'customers-cohort',
-          source: ['orders'],
           term: 'cohort',
           type: 'heatmap',
           wide: true,
@@ -365,7 +354,6 @@
         },
         {
           id: 'customers-orders-per-customer',
-          source: ['orders'],
           type: 'line',
           zero: false,
           title: 'Số đơn trên mỗi khách theo năm',
@@ -379,7 +367,6 @@
         },
         {
           id: 'customers-aov',
-          source: ['orders', 'payments'],
           term: 'aov',
           type: 'line',
           zero: false,
@@ -437,7 +424,6 @@
       charts: [
         {
           id: 'products-category-revenue',
-          source: ['order_items', 'products'],
           type: 'bar',
           horizontal: true,
           valueLabels: true,
@@ -450,7 +436,6 @@
         },
         {
           id: 'products-category-margin',
-          source: ['order_items', 'products'],
           term: 'gross_margin',
           type: 'bar',
           horizontal: true,
@@ -464,7 +449,6 @@
         },
         {
           id: 'products-return-matrix',
-          source: ['order_items', 'products', 'returns'],
           type: 'heatmap',
           title: 'Tỷ lệ trả hàng theo danh mục và kích cỡ',
           subtitle: 'Số lượng trả / số lượng bán',
@@ -476,13 +460,10 @@
           valueName: 'tỷ lệ trả hàng',
           valueFormat: function (value) { return fmt.percent(value, 2); },
           showValues: true,
-          cellHeight: 38,
-          note: 'Thang màu trải trên một khoảng rất hẹp: ô cao nhất và ô thấp nhất chỉ chênh nhau ' +
-            fmt.number(Math.max.apply(null, returnRates) - Math.min.apply(null, returnRates), 2) + ' điểm %.'
+          cellHeight: 38
         },
         {
           id: 'products-return-reasons',
-          source: ['returns'],
           type: 'bar',
           horizontal: true,
           valueLabels: true,
@@ -495,7 +476,6 @@
         },
         {
           id: 'products-ranking',
-          source: ['order_items', 'products'],
           term: 'gross_profit',
           type: 'bar',
           horizontal: true,
@@ -571,7 +551,6 @@
       charts: [
         {
           id: 'marketing-promo-margin',
-          source: ['order_items', 'orders', 'products'],
           term: 'promo',
           type: 'line',
           title: 'Biên lợi nhuận gộp: có và không khuyến mãi',
@@ -589,7 +568,6 @@
         },
         {
           id: 'marketing-campaigns',
-          source: ['order_items', 'products', 'promotions'],
           term: 'promo',
           type: 'bar',
           horizontal: true,
@@ -615,13 +593,10 @@
                 fmt.percent(row.cash_margin_pct)
               ];
             })
-          },
-          note: 'Giá bán của dòng có khuyến mãi đã thấp hơn giá niêm yết đúng bằng mức giảm; khoản giảm trừ ghi '
-            + 'trên đơn còn trừ thêm vào tiền thanh toán. Xem hai cột cuối ở chế độ bảng.'
+          }
         },
         {
           id: 'marketing-promo-aov',
-          source: ['orders', 'payments', 'order_items', 'products'],
           term: 'aov',
           type: 'bar',
           title: 'Giá trị đơn theo danh mục: có và không khuyến mãi',
@@ -636,7 +611,6 @@
         },
         {
           id: 'marketing-conversion',
-          source: ['orders', 'web_traffic'],
           term: 'conversion',
           type: 'line',
           title: 'Số đơn trên 100 phiên truy cập',
@@ -650,7 +624,6 @@
         },
         {
           id: 'marketing-sessions',
-          source: ['web_traffic'],
           type: 'bar',
           title: 'Phiên truy cập web theo năm',
           subtitle: 'Tổng số phiên; dữ liệu web bắt đầu từ 2013',
@@ -661,7 +634,6 @@
         },
         {
           id: 'marketing-channel-share',
-          source: ['orders', 'payments'],
           type: 'bar',
           mode: 'percent',
           title: 'Cơ cấu doanh thu theo kênh đặt hàng',
@@ -723,7 +695,6 @@
       charts: [
         {
           id: 'operations-delivery-days',
-          source: ['shipments'],
           term: 'lead_time',
           type: 'bar',
           title: 'Phân bố thời gian giao hàng',
@@ -736,7 +707,6 @@
         },
         {
           id: 'operations-region',
-          source: ['shipments', 'orders', 'geography'],
           term: 'lead_time',
           type: 'bar',
           horizontal: true,
@@ -755,7 +725,6 @@
         },
         {
           id: 'operations-stock-flags',
-          source: ['inventory'],
           term: 'stockout',
           type: 'line',
           title: 'Tỷ lệ hết hàng và tồn dư theo năm',
@@ -772,7 +741,6 @@
         },
         {
           id: 'operations-days-of-supply',
-          source: ['inventory'],
           term: 'days_of_supply',
           type: 'bar',
           title: 'Số ngày tồn kho trung vị theo năm',
@@ -784,7 +752,6 @@
         },
         {
           id: 'operations-stockout-impact',
-          source: ['inventory'],
           term: 'fill_rate',
           type: 'bar',
           wide: true,
@@ -806,7 +773,7 @@
             })
           },
           note: 'Các nhóm từ 3 ngày trở lên chỉ chiếm ' + fmt.percent(sum(pluck(impact.slice(3), 'share_pct'))) +
-            ' số lượt kiểm kê, nhưng đó là nơi tỷ lệ đáp ứng tụt mạnh. Xem thêm tỷ trọng và tốc độ bán ở chế độ Bảng.'
+            ' số lượt kiểm kê, nhưng tỷ lệ đáp ứng tụt mạnh ở các nhóm này.'
         }
       ]
     };
@@ -910,8 +877,6 @@
       charts: [
         {
           id: 'forecast-monthly',
-          source: ['sales'],
-          derived: 'phần dự báo do mô hình tính',
           term: 'calendar_features',
           type: 'line',
           wide: true,
@@ -931,8 +896,6 @@
         },
         {
           id: 'forecast-daily',
-          source: ['sales'],
-          derived: 'dự báo và khoảng dự báo do mô hình tính',
           term: 'interval',
           type: 'line',
           wide: true,
@@ -944,15 +907,10 @@
           tooltipTitle: fmt.dateLabel,
           valueFormat: compact,
           series: [{ name: 'Dự báo', color: 'series-2', values: daily[key] }],
-          bands: intervalBands(daily, key, state.interval),
-          note: 'Khi thử dự báo lại các năm cũ, khoảng 80% chứa ' + fmt.percent(coverage['80'].min, 0) + '–' + fmt.percent(coverage['80'].max, 0) +
-            ' số ngày thực tế, khoảng 95% chứa ' + fmt.percent(coverage['95'].min, 0) + '–' + fmt.percent(coverage['95'].max, 0) +
-            '. Dùng mức thấp để cam kết chi phí, mức cao để chuẩn bị hàng. Phần xa hơn 12 tháng nên xem là tham khảo.'
+          bands: intervalBands(daily, key, state.interval)
         },
         {
           id: 'forecast-backtest',
-          source: ['sales'],
-          derived: 'dự báo thử, làm như chưa biết số các năm 2021–2022',
           type: 'line',
           wide: true,
           title: 'Thử dự báo lại 2021–2022',
@@ -995,164 +953,11 @@
     return rows;
   }
 
-  /* ------------------------------------------------------------------ */
-  /* Trang 7 — Phương pháp và tài liệu tham khảo                         */
-  /* ------------------------------------------------------------------ */
-
-  var PIPELINE_STEPS = [
-    {
-      title: 'Kiểm tra dữ liệu',
-      text: 'Kiểm tra đúng cột, ngày bị trùng, ô trống và ngày bị thiếu. Dữ liệu có lỗi thì dừng ngay và báo lỗi, không ra số sai.',
-      command: 'validate'
-    },
-    {
-      title: 'Phân tích kinh doanh',
-      text: '13 bảng thô được gộp thành các bảng tổng hợp cho năm góc nhìn: doanh thu, khách hàng, sản phẩm, marketing, vận hành.',
-      command: 'analytics'
-    },
-    {
-      title: 'Dự báo',
-      text: 'Học nhịp bán theo lịch → thử dự báo lại những năm đã có số thực tế, chỉ dùng khi sát hơn cách lấy số cùng ngày năm trước → học lại trên toàn bộ lịch sử → dự báo từng ngày kèm mức thấp và mức cao.',
-      command: 'forecast'
-    },
-    {
-      title: 'Trình bày',
-      text: 'Bảng tổng hợp, kết quả dự báo và nhận định được đóng gói thành một tệp dữ liệu cho dashboard tĩnh này.',
-      command: 'dashboard'
-    }
-  ];
-
-  var TABLE_NOTES = {
-    sales: 'Doanh thu và giá vốn theo ngày — số cần dự báo',
-    orders: 'Đơn hàng: ngày, khách, trạng thái, kênh, thiết bị',
-    order_items: 'Dòng sản phẩm của đơn: số lượng, đơn giá, giảm giá',
-    payments: 'Thanh toán: phương thức, giá trị, số kỳ',
-    products: 'Danh mục sản phẩm: nhóm, kích cỡ, giá, giá vốn',
-    customers: 'Khách hàng: ngày đăng ký, nhân khẩu, kênh thu hút',
-    geography: 'Mã bưu chính, thành phố, vùng',
-    promotions: 'Chương trình khuyến mãi: mức giảm, thời gian',
-    shipments: 'Giao hàng: ngày xuất kho, ngày nhận, phí',
-    returns: 'Trả hàng: lý do, số lượng, tiền hoàn',
-    reviews: 'Đánh giá sản phẩm, 1–5 sao',
-    inventory: 'Kiểm kê tồn kho cuối tháng theo sản phẩm',
-    web_traffic: 'Lưu lượng truy cập web theo ngày'
-  };
-
-  function panel(title, children) {
-    return html('section', { className: 'card panel' }, [
-      html('h3', { className: 'panel-title', text: title })
-    ].concat(children));
-  }
-
   function sectionHead(title, id, note) {
     return html('div', { className: 'section-head' }, [
       html('h2', { className: 'section-title', id: id, text: title }),
       note ? html('p', { className: 'section-note', text: note }) : null
     ]);
-  }
-
-  function methodPage(container, data) {
-    var forecast = data.forecast;
-
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'method-steps' }, [
-        sectionHead('Quy trình bốn bước', 'method-steps', 'Mỗi bước chạy được riêng bằng một lệnh'),
-        html('ol', { className: 'steps' }, PIPELINE_STEPS.map(function (step) {
-          return html('li', { className: 'card step' }, [
-            html('h3', { className: 'step-title', text: step.title }),
-            html('p', { className: 'step-text', text: step.text }),
-            html('p', { className: 'step-text' }, [
-              html('code', { text: 'python -m retail_forecasting ' + step.command })
-            ])
-          ]);
-        }))
-      ])
-    );
-
-    var tables = Object.keys(data.meta.row_counts);
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'method-data' }, [
-        sectionHead('Dữ liệu và cách dự báo', 'method-data'),
-        html('div', { className: 'two-col' }, [
-          panel('Dữ liệu đầu vào — ' + tables.length + ' bảng', [
-            html('p', {
-              className: 'panel-note',
-              text: 'Nguồn: dữ liệu vận hành của một doanh nghiệp thời trang thương mại điện tử tại Việt Nam, do đơn vị ra đề cung cấp ' +
-                '(đề bài Dự án 2.1 — Retail Analytics & Forecasting), giai đoạn ' + fmt.shortDate(data.meta.history_start) + ' – ' +
-                fmt.shortDate(data.meta.history_end) + '. Dữ liệu gốc không bị sửa; mọi bảng được kiểm tra trước khi dùng. ' +
-                'Dòng "Nguồn" dưới mỗi biểu đồ ghi bảng mà biểu đồ lấy số liệu.'
-            }),
-            RF.charts.buildTable({
-              columns: ['Bảng', 'Nội dung', 'Số dòng'],
-              rows: tables.map(function (name) {
-                return [name, TABLE_NOTES[name] || '', fmt.number(data.meta.row_counts[name])];
-              })
-            }, 'Các bảng dữ liệu đầu vào', 'mixed')
-          ]),
-          html('div', { className: 'stack' }, [
-            panel('Dự báo được làm thế nào', [
-              noteList([
-                'Học nhịp bán hàng theo lịch từ ' + (Number(data.meta.history_end.slice(0, 4)) - Number(data.meta.history_start.slice(0, 4)) + 1) +
-                  ' năm dữ liệu: mùa vụ trong năm, thứ trong tuần, đầu và cuối tháng, Tết, ngày lễ, lịch khuyến mãi.',
-                'Thử dự báo lại 2021–2022 như chưa biết trước số thực tế; chỉ dùng vì sát thực tế hơn cách lấy số cùng ngày năm trước.',
-                'Kết quả: doanh thu và giá vốn từng ngày cho ' + forecast.summary.horizon_days + ' ngày tới, kèm mức thấp và mức cao.'
-              ])
-            ]),
-            panel('Đầu ra dùng được ngay', [
-              noteList([
-                ['Bảng dự báo theo ngày: ', html('code', { text: 'outputs/forecast/' }), ', và nút tải CSV dưới mỗi biểu đồ.'],
-                [html('a', { href: '#plan', text: 'Lập kế hoạch' }), ': doanh thu, lợi nhuận gộp, ngân sách và lịch chi tiền nhập hàng theo tháng.'],
-                [html('a', { href: '#own-data', text: 'Dự báo dữ liệu riêng' }), ': tải tệp bán hàng theo ngày của bạn, nhận dự báo trong trình duyệt.']
-              ])
-            ])
-          ])
-        ])
-      ])
-    );
-
-    var references = data.references || [];
-    if (references.length) {
-      container.appendChild(
-        html('section', { className: 'section', 'aria-labelledby': 'method-references' }, [
-          sectionHead('Tài liệu tham khảo về phương pháp', 'method-references', 'Mỗi tài liệu kèm chỗ dự án dùng tới'),
-          html('ol', { className: 'card reference-list' }, references.map(function (ref) {
-            return html('li', { className: 'reference' }, [
-              html('p', { className: 'reference-cite' }, [
-                ref.authors + ' (' + ref.year + '). ',
-                html('a', { href: ref.url, target: '_blank', rel: 'noopener noreferrer' }, [
-                  html('cite', { text: ref.title }),
-                  RF.icon('external', 13),
-                  html('span', { className: 'visually-hidden', text: '(mở trong thẻ mới)' })
-                ]),
-                '. ' + ref.venue + '.'
-              ]),
-              html('p', { className: 'reference-use', text: 'Dùng cho: ' + ref.used_for })
-            ]);
-          }))
-        ])
-      );
-    }
-
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'method-principles' }, [
-        sectionHead('Nguyên tắc thiết kế và nguồn tham khảo', 'method-principles'),
-        html('div', { className: 'principle-list' }, data.principles.map(function (principle) {
-          return html('section', { className: 'card principle' }, [
-            html('h3', { className: 'principle-name', text: principle.name }),
-            html('p', { className: 'principle-applied', text: principle.applied }),
-            html('ul', { className: 'source-list' }, principle.sources.map(function (source) {
-              return html('li', {}, [
-                html('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, [
-                  html('span', { text: source.publisher + ' — ' + source.title }),
-                  RF.icon('external', 13),
-                  html('span', { className: 'visually-hidden', text: '(mở trong thẻ mới)' })
-                ])
-              ]);
-            }))
-          ]);
-        }))
-      ])
-    );
   }
 
   /* ------------------------------------------------------------------ */
@@ -1192,203 +997,8 @@
     });
     container.appendChild(
       html('section', { className: 'section', 'aria-labelledby': 'summary-areas' }, [
-        sectionHead('Theo từng góc nhìn', 'summary-areas', 'Một kết luận chính của mỗi trang'),
+        sectionHead('Theo từng góc nhìn', 'summary-areas'),
         html('div', { className: 'area-grid' }, cards)
-      ])
-    );
-  }
-
-  // Từ dữ liệu đến quyết định: bốn bước, mỗi bước một dòng tóm tắt và đường dẫn tới phần chi tiết.
-  function flowSection(container, data) {
-    var summary = data.forecast.summary;
-    var counts = data.meta.row_counts;
-    var tables = Object.keys(counts);
-    var rows = sum(tables.map(function (name) { return counts[name]; }));
-    var skill = summary.evaluation.Revenue;
-    var steps = [
-      {
-        label: 'Đầu vào',
-        title: tables.length + ' bảng dữ liệu vận hành',
-        lines: [
-          fmt.shortDate(data.meta.history_start) + ' – ' + fmt.shortDate(data.meta.history_end) + ' · ' + fmt.number(rows) + ' dòng',
-          'Đơn hàng, sản phẩm, khách, khuyến mãi, giao hàng, tồn kho, lưu lượng web'
-        ],
-        link: { href: '#method/method-data', text: 'Danh mục bảng' }
-      },
-      {
-        label: 'Xử lý',
-        title: 'Kiểm tra, phân tích, dự báo',
-        lines: [
-          'Dữ liệu có lỗi thì dừng và báo lỗi, không ra số sai',
-          'Mô hình học nhịp bán theo lịch, đã thử dự báo lại 2021–2022 trước khi dùng'
-        ],
-        link: { href: '#method/method-steps', text: 'Quy trình' }
-      },
-      {
-        label: 'Đầu ra',
-        title: 'Dự báo từng ngày, ' + summary.horizon_days + ' ngày tới',
-        lines: [
-          'Doanh thu và giá vốn ' + fmt.shortDate(summary.start) + ' → ' + fmt.shortDate(summary.end) + ', kèm khoảng 80% và 95%',
-          'Nhận định, đề xuất và bảng số liệu tải CSV cho năm góc nhìn'
-        ],
-        link: { href: '#forecast', text: 'Trang Dự báo' }
-      },
-      {
-        label: 'Ứng dụng',
-        title: 'Kế hoạch của sáu bộ phận',
-        lines: [
-          'Ngân sách, nhập hàng, khuyến mãi, giữ chân khách, giá sản phẩm, giao hàng',
-          'Sát thực tế hơn cách lấy số năm trước: sai ít hơn ' + fmt.number(skill.skill_min, 0) + '–' + fmt.number(skill.skill_max, 0) + '%'
-        ],
-        link: { href: '#summary/summary-use', text: 'Cách dùng' }
-      }
-    ];
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'summary-flow' }, [
-        sectionHead('Từ dữ liệu đến quyết định', 'summary-flow', 'Dữ liệu nào đi vào, kết quả nào đi ra, dùng vào việc gì'),
-        html('ol', { className: 'flow' }, steps.map(function (step, index) {
-          return html('li', { className: 'card flow-step' }, [
-            html('p', { className: 'flow-label' }, [
-              html('span', { className: 'flow-number', text: String(index + 1) }),
-              html('span', { text: step.label })
-            ]),
-            html('h3', { className: 'flow-title', text: step.title }),
-            html('ul', { className: 'flow-lines' }, step.lines.map(function (line) {
-              return html('li', { text: line });
-            })),
-            html('a', { className: 'area-link', href: step.link.href }, [
-              html('span', { text: step.link.text }),
-              RF.icon('right', 16)
-            ])
-          ]);
-        }))
-      ])
-    );
-  }
-
-  // Mỗi bộ phận: quyết định cần đưa ra, đầu ra của dashboard dùng cho quyết định đó, việc nên làm
-  // (lấy từ nhận định cấp "đề xuất" của trang tương ứng) và trang chứa bằng chứng.
-  var USES = [
-    {
-      decision: 'Ngân sách và dòng tiền',
-      who: 'Tài chính',
-      uses: 'Doanh thu, giá vốn dự báo theo tháng; khoảng 80% và 95% theo ngày',
-      page: 'forecast'
-    },
-    {
-      decision: 'Định hướng lợi nhuận',
-      who: 'Ban giám đốc',
-      uses: 'Biên lợi nhuận gộp theo năm, theo danh mục, khi có và không khuyến mãi',
-      page: 'revenue'
-    },
-    {
-      decision: 'Nhập hàng và tồn kho',
-      who: 'Mua hàng, kho',
-      uses: 'Giá vốn dự báo theo ngày, số ngày tồn kho, tỷ lệ hết hàng và tồn dư',
-      page: 'operations'
-    },
-    {
-      decision: 'Lịch và mức khuyến mãi',
-      who: 'Marketing',
-      uses: 'Biên lợi nhuận của từng chương trình, số đơn trên 100 phiên truy cập',
-      page: 'marketing'
-    },
-    {
-      decision: 'Giữ chân khách hàng',
-      who: 'Chăm sóc khách hàng',
-      uses: 'Phân khúc RFM, tỷ lệ quay lại theo thế hệ khách',
-      page: 'customers'
-    },
-    {
-      decision: 'Giá và danh mục sản phẩm',
-      who: 'Ngành hàng',
-      uses: 'Lợi nhuận từng mã, tỷ lệ và lý do trả hàng',
-      page: 'products'
-    }
-  ];
-
-  // Trang Dự báo không có nhận định "đề xuất": việc nên làm cho tài chính dựng từ chính các con số
-  // dự báo, để luôn khớp với tệp dữ liệu.
-  function budgetAdvice(data) {
-    var summary = data.forecast.summary;
-    var band = summary.intervals.Revenue['80'];
-    var year = String(summary.forecast_year);
-    var text = 'Lập ngân sách ' + year + ' quanh mức dự báo ' + fmt.compact(summary.revenue_2023) +
-      ' doanh thu (' + fmt.percent(summary.revenue_2023_vs_latest_pct, 1, true) + ' so với năm trước), biên gộp ' +
-      fmt.percent(summary.margin_2023_pct) + '. Một ngày có thể lệch ' + fmt.percent(band.lower_pct, 0, true) +
-      ' đến ' + fmt.percent(band.upper_pct, 0, true) + ' so với dự báo (khoảng 80%), nên giữ dự phòng tiền mặt thay vì chi sát con số dự báo.';
-    if (summary.blowout_month) {
-      text += ' Tháng ' + summary.blowout_month.label + ' dự báo biên gộp ' + fmt.percent(summary.blowout_month.gross_margin_pct) + '.';
-    }
-    return { title: 'Lập kế hoạch theo tháng, có dự phòng', text: text };
-  }
-
-  function useSection(container, data) {
-    var items = USES.map(function (use) {
-      var page = findPage(use.page);
-      var advice = use.page === 'forecast'
-        ? budgetAdvice(data)
-        : ((data.insights && data.insights[use.page]) || []).filter(function (item) { return item.level === 'prescriptive'; })[0];
-      if (!page || !advice) return null;
-      return html('li', { className: 'use' }, [
-        html('div', { className: 'use-who' }, [
-          html('h3', { className: 'use-decision', text: use.decision }),
-          html('p', { className: 'use-team' }, [RF.icon(page.icon, 15), html('span', { text: use.who })]),
-          html('a', { className: 'use-link', href: '#' + page.id }, [
-            html('span', { text: 'Bằng chứng: ' + page.nav }),
-            RF.icon('right', 15)
-          ])
-        ]),
-        html('dl', { className: 'use-body' }, [
-          html('div', { className: 'use-row' }, [
-            html('dt', { text: 'Dùng số nào' }),
-            html('dd', { text: use.uses })
-          ]),
-          html('div', { className: 'use-row' }, [
-            html('dt', { text: 'Nên làm' }),
-            html('dd', {}, [
-              html('strong', { text: advice.title + '. ' }),
-              advice.text
-            ])
-          ])
-        ])
-      ]);
-    });
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'summary-use' }, [
-        sectionHead('Dùng kết quả cho quyết định nào', 'summary-use', 'Ai dùng, dùng số nào, nên làm gì, bằng chứng ở đâu'),
-        html('ol', { className: 'card use-list' }, items)
-      ])
-    );
-  }
-
-  function noteList(lines) {
-    return html('ul', { className: 'note-list' }, lines.map(function (line) {
-      return html('li', {}, typeof line === 'string' ? [line] : line);
-    }));
-  }
-
-  // Giới hạn cần biết trước khi dựa vào con số, và cách chạy lại với dữ liệu mới của doanh nghiệp.
-  function practiceSection(container) {
-    container.appendChild(
-      html('section', { className: 'section', 'aria-labelledby': 'summary-practice' }, [
-        sectionHead('Trước khi dùng', 'summary-practice'),
-        html('div', { className: 'two-col' }, [
-          panel('Giới hạn cần biết', [
-            noteList([
-              'Dự báo chỉ dựa vào lịch và mùa vụ của quá khứ. Khi đổi giá, đổi chính sách khuyến mãi hay đứt nguồn hàng, cần điều chỉnh con số bằng tay.',
-              'Doanh thu và giá vốn được dự báo riêng: không lấy biên lợi nhuận suy ra từ hai con số làm chỉ tiêu cứng.',
-              'Độ tin cậy của khoảng dự báo mới được kiểm chứng cho 12 tháng đầu.'
-            ])
-          ]),
-          panel('Cập nhật với dữ liệu mới', [
-            noteList([
-              ['Đặt 14 tệp CSV cùng cấu trúc vào thư mục ', html('code', { text: 'data/raw/' }), ': 13 bảng dữ liệu và danh sách ngày cần dự báo.'],
-              ['Chạy một lệnh: ', html('code', { text: 'python -m retail_forecasting run' }), ' (kiểm tra → phân tích → dự báo → trang web).'],
-              ['Mở lại ', html('code', { text: 'web/index.html' }), ': mọi trang đọc số liệu mới. Dữ liệu có lỗi thì quá trình dừng lại và báo lỗi.']
-            ])
-          ])
-        ])
       ])
     );
   }
@@ -1446,8 +1056,6 @@
       charts: [
         {
           id: 'summary-trend',
-          source: ['sales'],
-          derived: 'phần dự báo do mô hình tính',
           term: 'revenue',
           type: 'line',
           wide: true,
@@ -1463,40 +1071,13 @@
           series: [
             { name: 'Thực tế', color: 'series-1', values: pluck(history, 'revenue').concat(blanks(future.length)) },
             { name: 'Dự báo', color: 'series-2', values: blanks(history.length).concat(pluck(future, 'revenue')) }
-          ],
-          note: 'Mức thấp, mức cao và giá vốn dự báo có ở trang Dự báo; kế hoạch nhập hàng ở trang Lập kế hoạch.'
+          ]
         }
       ],
-      overview: function (container) {
-        flowSection(container, data);
-      },
       extra: function (container) {
         areaCards(container, data);
-        useSection(container, data);
-        practiceSection(container);
       }
     };
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Trang Thuật ngữ                                                     */
-  /* ------------------------------------------------------------------ */
-
-  function glossaryPage(container) {
-    container.appendChild(
-      html('div', { className: 'glossary-grid' }, RF.glossary.groups.map(function (group, index) {
-        var titleId = 'glossary-group-' + index;
-        return html('section', { className: 'card glossary-group', 'aria-labelledby': titleId }, [
-          html('h2', { className: 'glossary-group-title', id: titleId, text: group.name }),
-          html('dl', {}, group.terms.map(function (term) {
-            return html('div', { className: 'glossary-term', id: 'term-' + term.key }, [
-              html('dt', { text: term.term }),
-              html('dd', { text: term.text })
-            ]);
-          }))
-        ]);
-      }))
-    );
   }
 
   /* ------------------------------------------------------------------ */
@@ -1510,7 +1091,6 @@
       icon: 'summary',
       group: 'Tổng quan',
       title: 'Bức tranh chung trong một trang',
-      lead: 'Các con số quan trọng nhất, dữ liệu đi vào và kết quả đi ra, xu hướng doanh thu kèm dự báo, và cách từng bộ phận dùng kết quả.',
       build: summaryPage
     },
     {
@@ -1519,7 +1099,6 @@
       icon: 'revenue',
       group: 'Phân tích',
       title: 'Mười năm kinh doanh ra sao, lợi nhuận có bền vững?',
-      lead: 'Doanh thu, giá vốn và lợi nhuận gộp của toàn bộ đơn hàng trong giai đoạn lịch sử, cùng quy luật mùa vụ.',
       build: revenuePage,
       caveats: function () {
         return [
@@ -1535,7 +1114,6 @@
       icon: 'customers',
       group: 'Phân tích',
       title: 'Ai là khách hàng giá trị, ai đang rời đi?',
-      lead: 'Phân khúc RFM (độ gần, tần suất, giá trị mua) và tỷ lệ quay lại theo thế hệ khách. Không tính đơn bị huỷ.',
       build: customersPage,
       caveats: function (data) {
         return [
@@ -1551,7 +1129,6 @@
       icon: 'products',
       group: 'Phân tích',
       title: 'Bán gì hiệu quả, vì sao hàng bị trả?',
-      lead: 'Doanh thu và biên lợi nhuận theo danh mục, tỷ lệ và lý do trả hàng, các mã lãi nhất và lỗ nhất.',
       build: productsPage,
       caveats: function () {
         return [
@@ -1567,7 +1144,6 @@
       icon: 'marketing',
       group: 'Phân tích',
       title: 'Khuyến mãi có đáng không, kênh nào hiệu quả?',
-      lead: 'Tác động của khuyến mãi lên biên lợi nhuận và giá trị đơn, tỷ lệ chuyển đổi và cơ cấu kênh đặt hàng.',
       build: marketingPage,
       caveats: function () {
         return [
@@ -1583,7 +1159,6 @@
       icon: 'operations',
       group: 'Phân tích',
       title: 'Giao hàng và tồn kho có vấn đề gì?',
-      lead: 'Thời gian giao hàng theo vùng và sức khoẻ tồn kho qua các lượt kiểm kê cuối tháng.',
       build: operationsPage,
       caveats: function () {
         return [
@@ -1599,28 +1174,9 @@
       icon: 'forecast',
       group: 'Dự báo',
       title: 'Doanh thu và giá vốn 18 tháng tới sẽ ra sao?',
-      lead: 'Dự báo từng ngày và từng tháng cho 18 tháng tới, kèm mức thấp và mức cao để lập kế hoạch. Muốn ra kế hoạch nhập hàng, dùng trang Lập kế hoạch.',
       defaults: { target: 'Revenue', interval: '80' },
       filters: forecastFilters,
       build: forecastPage
-    },
-    {
-      id: 'method',
-      nav: 'Phương pháp',
-      icon: 'method',
-      group: 'Tài liệu',
-      title: 'Dashboard này được xây dựng như thế nào?',
-      lead: 'Nguồn dữ liệu, quy trình xử lý từ dữ liệu thô đến trang web, cách thử độ chính xác của dự báo, tài liệu tham khảo và các nguyên tắc thiết kế đã áp dụng.',
-      render: methodPage
-    },
-    {
-      id: 'glossary',
-      nav: 'Thuật ngữ',
-      icon: 'glossary',
-      group: 'Tài liệu',
-      title: 'Thuật ngữ dùng trong dashboard',
-      lead: 'Giải thích ngắn bằng ngôn ngữ thường ngày, bám đúng cách dự án tính các con số. Nút giải thích cạnh mỗi chỉ số và biểu đồ mở nhanh từng mục ở đây.',
-      render: glossaryPage
     }
   ];
 })(window);

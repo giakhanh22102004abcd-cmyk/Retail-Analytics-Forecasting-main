@@ -145,8 +145,8 @@ Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì d�
 | `assets/js/format.js` | Định dạng số, tiền, phần trăm, ngày theo kiểu Việt Nam |
 | `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải bật/tắt chuỗi, bảng số liệu và tải CSV |
 | `assets/js/icons.js` | Bộ biểu tượng SVG nội tuyến cho thanh bên, nút và cấp độ nhận định |
-| `assets/js/glossary.js` | 26 thuật ngữ chia năm nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
-| `assets/js/pages.js` | Khai báo chín trang: KPI và biểu đồ của trang Tóm tắt và sáu trang phân tích, dự báo; nội dung trang Phương pháp và Thuật ngữ |
+| `assets/js/glossary.js` | 26 thuật ngữ chia năm nhóm, dùng cho nút ⓘ |
+| `assets/js/pages.js` | Khai báo bảy trang: KPI, điểm chính, biểu đồ và lưu ý của trang Tóm tắt và sáu trang phân tích, dự báo |
 | `assets/js/forecast-core.js` | Lõi tính chạy trong trình duyệt: đọc CSV (dấu phân cách, số và ngày kiểu Việt Nam), kiểm tra dữ liệu, mô hình lịch rút gọn trộn với số năm trước, thử dự báo lại năm cuối, dự báo kèm khoảng; sai lệch theo tháng cho kịch bản kế hoạch |
 | `assets/js/tools.js` | Hai trang công cụ: *Lập kế hoạch* và *Dự báo dữ liệu riêng* (biểu mẫu, kiểm tra tệp, kết quả, tải CSV) |
 | `assets/js/app.js` | Khung ứng dụng: thanh bên (ngăn kéo trên điện thoại), tìm kiếm, định tuyến `#trang/neo`, bộ lọc, hộp giải thích thuật ngữ, giao diện sáng/tối, vẽ lại khi đổi kích thước |
@@ -163,7 +163,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 | Fail-fast ở tầng dữ liệu | Một chuỗi ngày bị thủng phải dừng pipeline, không được âm thầm tạo ra dự báo lệch ngày |
 | Giai đoạn độc lập, ghi tệp trung gian | Sửa giao diện không cần huấn luyện lại; kết quả kiểm tra được bằng mắt (CSV) |
 | Dashboard không phụ thuộc bên ngoài | Chạy offline, không rủi ro CDN, không cần bước build |
-| Một nguồn cho tài liệu tham khảo | `reporting/references.py` nuôi trang *Phương pháp* (tài liệu phương pháp và nguyên tắc thiết kế); `docs/06` và danh sách tài liệu trong `README.md` viết tay theo nó, và test báo lỗi nếu tên, thứ tự hoặc địa chỉ nguồn ở các nơi lệch nhau |
+| Một nguồn cho tài liệu tham khảo | `reporting/references.py` khai báo tài liệu phương pháp và nguyên tắc thiết kế (không đưa lên dashboard, vốn chỉ hiện kết quả); `docs/06` và danh sách tài liệu trong `README.md` viết tay theo nó, và test báo lỗi nếu tên, thứ tự hoặc địa chỉ nguồn ở các nơi lệch nhau |
 | Mọi mô hình được chấm cạnh một baseline | Sai số chỉ có nghĩa khi biết cách làm đơn giản nhất sai bao nhiêu |
 | Tham số chọn trên dữ liệu kiểm định được chấm lại ngoài mẫu | Trọng số ensemble và phân vị của khoảng dự báo cũng là thứ được "học"; chấm trên chính dữ liệu đã chọn chúng cho con số lạc quan |
 | Cùng một câu hỏi, hai công cụ (pandas và SQL) | Hai cách tính độc lập phải khớp; lỗi định nghĩa ở bên này lộ ra ở bên kia |

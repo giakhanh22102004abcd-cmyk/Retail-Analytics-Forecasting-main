@@ -219,18 +219,15 @@
     var scenarios = [
       {
         value: 'low', label: 'Thận trọng', factor: 1 + errors.p10,
-        hint: 'Doanh thu thấp hơn dự báo ' + fmt.percent(-errors.p10 * 100) + '. Trong ' + errors.months.length +
-          ' tháng đã thử dự báo lại, chỉ ' + errors.below(1 + errors.p10) + ' tháng bán thấp hơn mức này. Dùng làm mức cam kết.'
+        hint: 'Thấp hơn dự báo ' + fmt.percent(-errors.p10 * 100) + ' · mức cam kết'
       },
       {
         value: 'base', label: 'Cơ sở', factor: 1,
-        hint: 'Đúng bằng doanh thu dự báo (trang Dự báo). Dùng làm mục tiêu.'
+        hint: 'Bằng dự báo · mục tiêu'
       },
       {
         value: 'high', label: 'Tích cực', factor: 1 + errors.p90,
-        hint: 'Doanh thu cao hơn dự báo ' + fmt.percent(errors.p90 * 100) + '. Trong ' + errors.months.length +
-          ' tháng đã thử dự báo lại, chỉ ' + (errors.months.length - errors.below(1 + errors.p90)) +
-          ' tháng thực tế vượt mức này. Dùng để chuẩn bị hàng và nhân sự khi bán tốt.'
+        hint: 'Cao hơn dự báo ' + fmt.percent(errors.p90 * 100) + ' · chuẩn bị hàng khi bán tốt'
       }
     ];
     var scenarioOf = function (value) { return scenarios.filter(function (s) { return s.value === value; })[0]; };
@@ -269,7 +266,7 @@
       type: 'number', className: 'input', inputmode: 'decimal', min: '0', step: '1', value: state.stock
     });
     var stockField = field('Hàng tồn đầu kỳ', stockInput,
-      'Giá trị hàng đang có trong kho, tính theo giá vốn. Được dùng cho các tháng đầu trước khi nhập thêm. Để 0 nếu không tính.', {
+      'Theo giá vốn · để 0 nếu không tính', {
         wrap: function (control) {
           return html('div', { className: 'input-group' }, [control, html('span', { className: 'input-suffix', text: 'triệu đồng', 'aria-hidden': 'true' })]);
         }
@@ -279,10 +276,9 @@
     function reserveHint() {
       var chosen = scenarioOf(state.scenario);
       var high = scenarioOf('high');
-      if (chosen.value === 'high') return 'Phần mua thêm để không hết hàng khi bán tốt hơn kế hoạch (0–50%).';
+      if (chosen.value === 'high') return '0–50%';
       var cover = (high.factor / chosen.factor - 1) * 100;
-      return 'Phần mua thêm để không hết hàng khi bán tốt hơn kế hoạch (0–50%). Đủ hàng cho kịch bản tích cực: khoảng ' +
-        fmt.number(Math.ceil(cover)) + '%.';
+      return '0–50% · đủ hàng cho kịch bản tích cực: ' + fmt.number(Math.ceil(cover)) + '%';
     }
 
     var scenarioGroup = segmented('Kịch bản doanh thu', 'plan-scenario', scenarios, state.scenario, function (value) {
@@ -325,7 +321,7 @@
     var results = html('div', { className: 'tool-results', 'aria-live': 'polite' });
     var current = null;
 
-    container.appendChild(section('Thiết lập', 'plan-setup', 'Kết quả cập nhật ngay khi bạn đổi lựa chọn', [form]));
+    container.appendChild(section('Thiết lập', 'plan-setup', null, [form]));
     container.appendChild(
       html('section', { className: 'section', 'aria-labelledby': 'plan-result' }, [
         html('div', { className: 'section-head' }, [
@@ -488,8 +484,6 @@
       }
       var chart = chartCard({
         id: 'plan-monthly',
-        source: ['sales'],
-        derived: 'doanh thu dự báo, điều chỉnh theo kịch bản',
         term: 'scenario',
         type: 'line',
         wide: true,
@@ -538,39 +532,16 @@
         compact(plan.budget),
         plan.spend === null ? '–' : compact(plan.spend)
       ]);
-      var tableNote = plan.lead
-        ? 'Chi nhập hàng trong tháng = ngân sách nhập hàng của tháng bán sau ' + plan.lead + ' tháng. Hàng bán ' +
-          (plan.lead === 1 ? fmt.monthLabel(plan.rows[0].month).toLowerCase() : 'trong ' + plan.lead + ' tháng đầu kỳ') +
-          (plan.before > 0
-            ? ' cần chi trước khi kỳ bắt đầu: ' + compact(plan.before) + '.'
-            : ' lấy từ hàng tồn, không phải chi trước khi kỳ bắt đầu.')
-        : 'Tiền nhập hàng chi cùng tháng bán, nên chi nhập hàng trong tháng bằng ngân sách nhập hàng.';
+      var tableNote = plan.lead && plan.before > 0 ? 'Chi trước khi kỳ bắt đầu: ' + compact(plan.before) : null;
       results.appendChild(
         html('div', { className: 'card panel plan-table' }, [
           html('h3', { className: 'panel-title', text: 'Kế hoạch chi tiết theo tháng' }),
-          html('p', { className: 'panel-note', text: tableNote }),
+          tableNote ? html('p', { className: 'panel-note', text: tableNote }) : null,
           dataTable('Kế hoạch chi tiết theo tháng', columns, tableRows, totalRow)
         ])
       );
 
-      results.appendChild(
-        html('div', { className: 'two-col plan-notes' }, [
-          panel('Cách đọc kế hoạch', [noteList([
-            'Doanh thu: dự báo theo tháng (trang Dự báo), tăng hoặc giảm theo kịch bản bạn chọn.',
-            'Giá vốn đi cùng doanh thu theo tỷ lệ giá vốn / doanh thu dự báo của từng tháng.',
-            'Ngân sách nhập hàng = giá vốn × (1 + dự phòng), trừ phần lấy từ hàng tồn đầu kỳ (hàng tồn dùng cho các tháng đầu trước): số tiền hàng phải nhập thêm để bán hết kế hoạch.',
-            'Lập lại kế hoạch mỗi tháng khi có số thực tế mới (chạy lại quy trình, mở lại trang này).'
-          ])]),
-          panel('Ba kịch bản nghĩa là gì', [noteList([
-            'Dự báo đã được thử lại trên ' + errors.months.length + ' tháng của năm 2021 và 2022, như thể chưa biết trước số thực tế. ' +
-              'Mỗi tháng, số thực tế lệch dự báo trung bình ' + fmt.percent(errors.mape * 100) + '.',
-            'Thận trọng (−' + fmt.percent(-errors.p10 * 100) + '): hiếm khi bán thấp hơn mức này. Dùng làm số cam kết với ngân hàng, nhà cung cấp.',
-            'Tích cực (+' + fmt.percent(errors.p90 * 100) + '): hiếm khi bán vượt mức này. Dùng để chuẩn bị hàng, kho và nhân sự cho tháng bán tốt.'
-          ])])
-        ])
-      );
-
-      // Lưu ý viết cho người lập kế hoạch: chỗ nào cần tự điều chỉnh. Đánh giá kỹ thuật nằm trong tài liệu dự án.
+      // Lưu ý cho người lập kế hoạch, gập sẵn: chỗ nào cần tự điều chỉnh.
       var cautions = [
         'Ngân sách nhập hàng chưa tính hàng khách trả lại được bán lại và hạn thanh toán với nhà cung cấp.' +
           (plan.stock ? '' : ' Nếu kho đang còn hàng, nhập giá trị hàng tồn ở phần Thiết lập để trừ vào ngân sách.'),
@@ -588,7 +559,7 @@
         cautions.push('Số kế hoạch đáng tin nhất cho 12 tháng đầu (đến ' + fmt.monthLabel(months[11].year_month).toLowerCase() +
           '); các tháng sau chỉ nên xem là tham khảo.');
       }
-      results.appendChild(panel('Lưu ý khi dùng', [noteList(cautions)]));
+      results.appendChild(RF.ui.caveats('Lưu ý khi dùng', cautions));
 
       drawCards(cards);
     }
@@ -706,15 +677,15 @@
       html('div', { className: 'upload-aside' }, [
         html('h3', { className: 'panel-title', text: 'Tệp cần có' }),
         noteList([
-          'Một cột ngày (2022-12-31 hoặc 31/12/2022) và một cột doanh thu; cột giá vốn nếu có.',
-          'Mỗi dòng một ngày, hoặc mỗi dòng một đơn hàng: các dòng cùng ngày được cộng dồn.',
-          'Ít nhất 2 năm liên tục: một năm để học nhịp bán theo mùa, một năm để thử dự báo lại.'
+          'Cột ngày và cột doanh thu; giá vốn nếu có.',
+          'Theo ngày hoặc theo đơn (tự cộng dồn).',
+          'Ít nhất 2 năm liên tục.'
         ]),
         formatTable,
         html('div', { className: 'upload-actions' }, [sampleButton, templateButton]),
         html('p', { className: 'privacy-note' }, [
           icon('lock', 15),
-          html('span', { text: 'Tệp được đọc ngay trong trình duyệt của bạn, không gửi lên máy chủ nào.' })
+          html('span', { text: 'Tệp chỉ được đọc trên máy bạn, không gửi đi.' })
         ])
       ])
     ]);
@@ -726,7 +697,7 @@
     checkSection.hidden = true;
     resultSection.hidden = true;
 
-    container.appendChild(section('1. Chọn tệp dữ liệu', 'own-file-title', 'Chỉ cần ngày và doanh thu theo ngày', [upload]));
+    container.appendChild(section('1. Chọn tệp dữ liệu', 'own-file-title', null, [upload]));
     container.appendChild(checkSection);
     container.appendChild(resultSection);
 
@@ -857,7 +828,7 @@
       }, 'Tính từ ngày sau ngày cuối của tệp.');
 
       checkSection.replaceChildren(
-        sectionHead('2. Kiểm tra dữ liệu', 'own-check', 'Đổi cột nếu công cụ đoán sai'),
+        sectionHead('2. Kiểm tra dữ liệu', 'own-check'),
         html('div', { className: 'card tool-form' }, [
           html('div', { className: 'tool-form-row columns' }, [
             columnSelect('Cột ngày', 'date'),
@@ -989,9 +960,7 @@
       var blanks = function (count) { return new Array(count).fill(null); };
       var monthlyChart = chartCard({
         id: 'own-forecast',
-        sourceText: 'tệp ' + state.fileName,
         term: 'interval',
-        derived: 'phần dự báo tính ngay trong trình duyệt',
         type: 'line',
         wide: true,
         height: 300,
@@ -1013,17 +982,13 @@
           lower: blanks(historyMonths.length).concat(forecastMonths.map(function (row) { return row.lower; })),
           upper: blanks(historyMonths.length).concat(forecastMonths.map(function (row) { return row.upper; }))
         }],
-        note: [mergeNote, check.monthlySpread === null ? null
-          : 'Vùng tô: khi thử dự báo lại, 8/10 tháng có số thực tế nằm trong khoảng ±' + fmt.percent(check.monthlySpread * 100) + ' quanh dự báo.']
-          .filter(Boolean).join(' ')
+        note: mergeNote || null
       }, cards);
 
       // Biểu đồ 2: thử dự báo lại 12 tháng gần nhất (học trên dữ liệu cũ hơn) và đặt cạnh số thực tế.
       var testMonths = check.months.filter(function (row) { return row.full; });
       var backtestChart = chartCard({
         id: 'own-backtest',
-        sourceText: 'tệp ' + state.fileName,
-        derived: 'dự báo thử, làm như chưa biết số các tháng này',
         type: 'line',
         height: 280,
         title: 'Thử dự báo lại ' + testMonths.length + ' tháng gần nhất',
@@ -1046,7 +1011,6 @@
       };
       var cell = function (value) { return value === null ? '–' : compact(value); };
       var monthTable = panel(name + ' dự báo theo tháng', [
-        html('p', { className: 'panel-note', text: 'Thấp và cao: mức dao động thường gặp (8/10 tháng nằm trong khoảng này).' }),
         dataTable(name + ' dự báo theo tháng', ['Tháng', 'Dự báo', 'Thấp', 'Cao'], forecastMonths.map(function (row) {
           return [fmt.monthLabel(row.month), cell(row.value), cell(row.lower), cell(row.upper)];
         }), ['Tổng', cell(sumOf(forecastMonths, 'value')), cell(sumOf(forecastMonths, 'lower')), cell(sumOf(forecastMonths, 'upper'))])
@@ -1073,17 +1037,14 @@
         downloadCsv('du-bao-' + base + '.csv', columns, rows);
       }, true);
 
-      children.push(html('div', { className: 'result-actions' }, [
-        downloadButton,
-        html('p', { className: 'section-note', text: 'Mỗi ngày một dòng: dự báo, mức thấp và mức cao của ' + Object.keys(outputs).map(function (key) { return names[key].toLowerCase(); }).join(' và ') + '. Mở bằng Excel hoặc Google Sheets.' })
-      ]));
+      children.push(html('div', { className: 'result-actions' }, [downloadButton]));
 
-      children.push(panel('Lưu ý khi dùng', [noteList([
+      children.push(RF.ui.caveats('Lưu ý khi dùng', [
         'Dự báo dựa trên nhịp bán của những năm trước: mùa vụ, thứ trong tuần, ngày lễ, Tết. Nếu sắp có việc mới như khuyến mãi lớn, tăng giá, ' +
           'mở thêm cửa hàng hay ngừng một nhóm hàng, hãy tự cộng hoặc trừ phần ảnh hưởng đó.',
         'Lập kế hoạch theo cả mức thấp và mức cao, không chỉ con số dự báo: mức thấp để cam kết chi phí, mức cao để chuẩn bị hàng.',
         'Cập nhật tệp mỗi tháng khi có số mới. Dự báo gần (1–3 tháng) thường sát hơn dự báo xa.'
-      ])]));
+      ]));
 
       resultSection.replaceChildren.apply(resultSection, children);
       resultSection.hidden = false;
@@ -1094,7 +1055,7 @@
   }
 
   /* ------------------------------------------------------------------ */
-  /* Đăng ký trang (trước nhóm Tài liệu trên thanh điều hướng)           */
+  /* Đăng ký trang (cuối thanh điều hướng)                               */
   /* ------------------------------------------------------------------ */
 
   var TOOL_PAGES = [
@@ -1104,8 +1065,6 @@
       icon: 'plan',
       group: 'Công cụ',
       title: 'Lập kế hoạch doanh thu và nhập hàng',
-      lead: 'Chọn kỳ, kịch bản và mức dự phòng; nhận ngay kế hoạch từng tháng: doanh thu, giá vốn, lợi nhuận gộp, ' +
-        'tiền nhập hàng cần có và tháng nào phải chi. Tải về CSV để đưa vào Excel, hoặc in ra để trình bày.',
       render: planPage
     },
     {
@@ -1114,12 +1073,9 @@
       icon: 'upload',
       group: 'Công cụ',
       title: 'Dự báo từ dữ liệu bán hàng của bạn',
-      lead: 'Chọn tệp CSV doanh thu theo ngày của bạn. Công cụ kiểm tra tệp, cho biết dự báo đáng tin tới đâu ' +
-        'rồi dự báo 3–12 tháng tới, tải về được bằng Excel. Tệp không rời khỏi máy bạn.',
       render: ownDataPage
     }
   ];
 
-  var docsIndex = RF.pages.map(function (page) { return page.group; }).indexOf('Tài liệu');
-  Array.prototype.splice.apply(RF.pages, [docsIndex < 0 ? RF.pages.length : docsIndex, 0].concat(TOOL_PAGES));
+  Array.prototype.push.apply(RF.pages, TOOL_PAGES);
 })(window);
