@@ -83,6 +83,6 @@ việc nên làm rút từ dữ liệu và giới hạn cần biết trước kh
 | Giải thích mô hình | `outputs/explain/feature_group_importance.csv` | Đóng góp của từng nhóm đặc trưng |
 | Bảng phân tích | `data/processed/` | 32 bảng mart (CSV) và `kpis.json` do pipeline sinh ra; kho mã kèm 31 bảng (không có `revenue_daily.csv`, xem `data/README.md`) |
 | Truy vấn SQL | `sql/`, `outputs/sql/` | Tám câu hỏi kinh doanh viết lại bằng SQL, kết quả khớp với các bảng mart |
-| Dashboard | `web/index.html` | Báo cáo tương tác chín trang (có trang Tóm tắt và Thuật ngữ), chạy trực tiếp trên trình duyệt |
+| Dashboard | `web/index.html` | Báo cáo tương tác mười một trang (có trang Tóm tắt và Thuật ngữ) cùng hai công cụ dùng thật: lập kế hoạch doanh thu – nhập hàng và dự báo từ tệp CSV của doanh nghiệp; chạy trực tiếp trên trình duyệt |
 | Notebook báo cáo | `notebooks/retail_analytics_report.ipynb` | Bản báo cáo tuyến tính, đã chạy sẵn kèm kết quả |
 | Mã nguồn | `src/retail_forecasting/` | Package Python sinh ra mọi thứ ở trên bằng một lệnh |

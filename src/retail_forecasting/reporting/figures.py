@@ -32,8 +32,8 @@ MODEL_LABELS = {
     "seasonal": "Mùa vụ–lịch",
     "ensemble_calibrated": "Ensemble",
 }
-#: Mỗi mô hình giữ một màu ở mọi biểu đồ, như ``MODELS`` trong ``web/assets/js/pages.js``:
-#: ensemble mang màu 2 (cam), cùng màu với đường "Ensemble" và đường "Dự báo".
+#: Mỗi mô hình giữ một màu ở mọi biểu đồ: ensemble mang màu 2 (cam), cùng màu với đường "Dự báo"
+#: trên dashboard.
 MODEL_COLORS = {
     "ridge": SERIES[0],
     "lightgbm": SERIES[3],

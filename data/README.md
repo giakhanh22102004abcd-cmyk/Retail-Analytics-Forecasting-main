@@ -31,7 +31,7 @@ khách…). Có hai loại chi tiết hơn, cần cho biểu đồ và để ki�
 ## Khi không có dữ liệu thô
 
 - Xem kết quả, notebook và dashboard: không cần gì thêm.
-- `python -m pytest`: chạy 77 test không cần dữ liệu; 38 test còn lại tự bỏ qua.
+- `python -m pytest`: chạy 82 test không cần dữ liệu; 38 test còn lại tự bỏ qua.
 - Mọi lệnh của `python -m retail_forecasting` (`run`, `validate`, `analytics`, `forecast`, `sql`,
   `dashboard`) dừng với thông báo *Không tìm thấy thư mục dữ liệu*.
 - Chạy lại notebook (`jupyter nbconvert --execute`) cũng cần dữ liệu thô; bản đã chạy sẵn trong kho

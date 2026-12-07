@@ -1269,9 +1269,11 @@
   // Dòng nguồn ở chân mỗi biểu đồ: số liệu lấy từ bảng gốc nào (dẫn tới danh mục bảng ở trang
   // Phương pháp), và phần nào là kết quả mô hình thay vì dữ liệu thực tế.
   function sourceLine(spec) {
-    if (!spec.source) return null;
+    if (!spec.source && !spec.sourceText) return null;
     var parts = [html('span', { className: 'chart-source-label', text: 'Nguồn:' }), ' '];
-    spec.source.forEach(function (table, index) {
+    // Nguồn không phải bảng của dự án (ví dụ tệp người dùng tải lên): ghi bằng chữ, không dẫn link.
+    if (spec.sourceText) parts.push(spec.sourceText);
+    (spec.source || []).forEach(function (table, index) {
       if (index) parts.push(', ');
       parts.push(html('a', { className: 'chart-source-table', href: '#method/method-data', text: table }));
     });

@@ -6,7 +6,7 @@
 
 [Bài viết đầy đủ trên Notion](https://www.notion.so/42dadf769ce081838bd7fa31f55e2b75) · [Hồ sơ tác giả](https://github.com/giakhanh22102004abcd-cmyk) · Vai trò: **Trưởng nhóm**
 
-| **548** | **−23%** | **0,73–0,80** | **115** |
+| **548** | **−23%** | **0,73–0,80** | **120** |
 |:---:|:---:|:---:|:---:|
 | ngày được dự báo | sai số so với mốc | R² doanh thu | bài kiểm thử |
 
@@ -25,7 +25,7 @@ Dự án phân tích dữ liệu vận hành 2012–2022 (13 bảng, gần 3 tri
 1. 32 bảng phân tích theo 5 góc nhìn kinh doanh.
 2. 8 câu hỏi viết lại bằng SQL, khớp với pandas.
 3. Dự báo 548 ngày, luôn so với baseline, không rò rỉ dữ liệu.
-4. Dashboard 9 trang chạy offline.
+4. Dashboard 11 trang chạy offline, có hai công cụ dùng thật: lập kế hoạch nhập hàng và dự báo từ tệp CSV của doanh nghiệp.
 
 ## 2. Phương pháp và kiến trúc
 
@@ -92,7 +92,8 @@ Dự án gồm bốn phần gắn với nhau bằng một pipeline duy nhất:
 3. **Dự báo** — `Revenue` và `COGS` theo ngày cho 548 ngày (01/01/2023 – 01/07/2024) bằng ensemble
    ba mô hình trên đặc trưng lịch, so với baseline, kiểm định theo thời gian, kèm khoảng dự báo và
    giải thích mô hình.
-4. **Dashboard** — báo cáo web tương tác chín trang, mở trực tiếp bằng trình duyệt, không cần máy chủ.
+4. **Dashboard** — báo cáo web tương tác mười một trang, mở trực tiếp bằng trình duyệt, không cần máy chủ;
+   có hai trang công cụ để doanh nghiệp dùng ngay (xem mục *Dashboard*).
 
 ### Kết quả chính
 
@@ -122,7 +123,7 @@ Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05
 - **Ghi lại cả giới hạn và thử nghiệm không thành.** Mô hình giỏi về hình dạng mùa vụ nhưng không
   đoán được mức của cả năm; xem [docs/04](docs/04-phuong-phap-du-bao.md), mục 4.11–4.12 và
   [docs/05](docs/05-ket-qua.md), mục B.3.
-- **115 test tự động.** Lint và 77 test không cần dữ liệu thô chạy trên GitHub Actions ở mỗi lần
+- **120 test tự động.** Lint và 82 test không cần dữ liệu thô chạy trên GitHub Actions ở mỗi lần
   push lên nhánh `main` và mỗi pull request; 38 test còn lại đối chiếu với dữ liệu thật và chạy
   trên máy có `data/raw/`.
 
@@ -131,7 +132,7 @@ Chi tiết và các giới hạn của kết quả: [docs/05-ket-qua.md](docs/05
 Yêu cầu: Python 3.10 trở lên. Chạy các lệnh sau từ thư mục gốc của dự án.
 
 > Dữ liệu thô (`data/raw/`) không nằm trong kho mã: xem [data/README.md](data/README.md). Không có
-> nó, bạn vẫn xem được toàn bộ kết quả, notebook đã chạy sẵn và dashboard (bước 3), và chạy được 77
+> nó, bạn vẫn xem được toàn bộ kết quả, notebook đã chạy sẵn và dashboard (bước 3), và chạy được 78
 > test (38 test còn lại tự bỏ qua). Chỉ các lệnh `python -m retail_forecasting …` (bước 2 và từng
 > giai đoạn riêng, kể cả `sql`) và việc chạy lại notebook mới cần dữ liệu.
 
@@ -214,15 +215,15 @@ $env:PYTHONPATH = "src"; python -m retail_forecasting dashboard
 │   └── sql/                    Kết quả của từng truy vấn
 ├── web/                        Dashboard tĩnh (HTML, CSS, JavaScript thuần)
 ├── notebooks/                  Notebook báo cáo, đã chạy sẵn
-├── tests/                      115 test
+├── tests/                      120 test
 ├── docs/                       Tài liệu
 └── .github/workflows/          CI (lint + test) và triển khai dashboard lên GitHub Pages
 ```
 
 ### Dashboard
 
-Chín trang trên thanh bên, chia bốn nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
-Marketing · Vận hành* · *Dự báo* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính,
+Mười một trang trên thanh bên, chia năm nhóm: *Tóm tắt* · *Doanh thu · Khách hàng · Sản phẩm ·
+Marketing · Vận hành* · *Dự báo* · *Lập kế hoạch · Dự báo dữ liệu riêng* · *Phương pháp · Thuật ngữ*. Trang Tóm tắt gom bốn con số chính,
 luồng *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, xu hướng doanh thu kèm dự báo, kết luận của từng góc
 nhìn, và bảng *Dùng kết quả cho quyết định nào* cho sáu bộ phận (ai dùng, dùng số nào, nên làm gì,
 bằng chứng ở đâu) cùng giới hạn cần biết trước khi dùng. Mỗi trang phân tích mở đầu
@@ -233,10 +234,21 @@ mô tả, chẩn đoán, dự báo, đề xuất) và các biểu đồ làm b�
 |---|---|
 | ![Trang Tóm tắt](docs/images/dashboard-overview.png) | ![Trang Marketing](docs/images/dashboard-marketing.png) |
 
+| Lập kế hoạch | Dự báo dữ liệu riêng (dữ liệu mẫu) |
+|---|---|
+| ![Trang Lập kế hoạch: doanh thu kế hoạch, ngân sách nhập hàng và cảnh báo tháng lỗ gộp](docs/images/dashboard-plan.png) | ![Trang Dự báo dữ liệu riêng: mức tin cậy, dự báo 12 tháng kèm vùng dao động](docs/images/dashboard-own-data.png) |
+
 - Không dùng thư viện JavaScript ngoài hay CDN — chạy offline; biểu đồ và biểu tượng là SVG tự
   viết (phông Be Vietnam Pro tải từ Google Fonts khi có mạng).
 - Tìm kiếm trang, biểu đồ và thuật ngữ bằng `Ctrl K`, gõ không dấu vẫn tìm được.
-- Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ; trang Thuật ngữ gom đủ 30 định nghĩa.
+- **Lập kế hoạch:** chọn kỳ, kịch bản (thận trọng / cơ sở / tích cực), dự phòng và thời gian đặt
+  hàng trước; nhận doanh thu, giá vốn, lợi nhuận gộp, ngân sách nhập hàng và tháng phải chi tiền,
+  tải CSV hoặc in.
+- **Dự báo dữ liệu riêng:** chọn tệp CSV doanh thu theo ngày của doanh nghiệp; trình duyệt kiểm tra
+  tệp, cho biết dự báo đáng tin tới đâu, dự báo 3–12 tháng tới và cho tải về. Tệp không rời khỏi máy.
+- Trang web chỉ giữ thứ người dùng cần để dùng (con số, mức thấp – cao, mức tin cậy nói bằng lời
+  thường); đánh giá kỹ thuật nằm ở [docs/05-ket-qua.md](docs/05-ket-qua.md) và `outputs/backtest/`.
+- Nút ⓘ cạnh KPI và tiêu đề biểu đồ giải thích thuật ngữ; trang Thuật ngữ gom đủ 25 định nghĩa.
 - Mỗi biểu đồ có tooltip, bấm chú giải để ẩn/hiện chuỗi, chuyển sang bảng số liệu, tải CSV, và
   dòng *Nguồn* ghi bảng dữ liệu gốc; trang Phương pháp có danh mục bảng và tài liệu tham khảo kèm đường dẫn.
 - Giao diện sáng/tối; trên điện thoại thanh bên thành ngăn kéo, KPI xếp hai cột.
@@ -270,8 +282,8 @@ python -m jupyter nbconvert --to notebook --execute --inplace notebooks/retail_a
 python -m pytest
 ```
 
-115 test, khoảng 40 giây trên máy phát triển (phần lớn thời gian là các test chạy trên dữ liệu thật).
-Các test cần dữ liệu thật tự bỏ qua nếu thiếu `data/raw`; khi đó còn 77 test, khoảng 15 giây.
+120 test, khoảng 40 giây trên máy phát triển (phần lớn thời gian là các test chạy trên dữ liệu thật).
+Các test cần dữ liệu thật tự bỏ qua nếu thiếu `data/raw`; khi đó còn 82 test, khoảng 15 giây.
 
 Nếu pytest dừng ngay khi khởi động với lỗi `ModuleNotFoundError` nhắc tới một plugin (plugin của
 gói khác trong môi trường Python bị hỏng, không liên quan tới dự án), hãy tắt tự nạp plugin:
@@ -281,7 +293,7 @@ $env:PYTEST_DISABLE_PLUGIN_AUTOLOAD = "1"; python -m pytest
 ```
 
 Hai workflow trong `.github/workflows/`: `ci.yml` chạy `ruff check` và `pytest` ở mỗi lần push lên
-nhánh `main` và mỗi pull request (kho mã không kèm dữ liệu thô nên CI chạy 77 test không cần dữ
+nhánh `main` và mỗi pull request (kho mã không kèm dữ liệu thô nên CI chạy 82 test không cần dữ
 liệu); `pages.yml` đưa thư mục `web/` lên GitHub Pages. Chạy bước lint tại chỗ bằng
 `python -m ruff check .`.
 

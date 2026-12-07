@@ -113,40 +113,25 @@
           text: 'Thông tin suy ra hoàn toàn từ ngày tháng: thứ trong tuần, tháng, Tết, ngày lễ, lịch khuyến mãi, xu hướng. Mô hình không dùng doanh thu của những ngày trước đó.'
         },
         {
-          key: 'baseline', term: 'Baseline (mốc so sánh)',
-          text: 'Cách dự báo đơn giản nhất, không cần mô hình: lấy lại giá trị của cùng ngày năm trước. Mô hình chỉ đáng dùng khi sai số thấp hơn mốc này.'
-        },
-        {
-          key: 'mae', term: 'MAE (sai số tuyệt đối trung bình)',
-          text: 'Trung bình mỗi ngày dự báo lệch bao nhiêu so với thực tế, cùng đơn vị với doanh thu. Càng thấp càng tốt.'
-        },
-        {
-          key: 'skill', term: 'MAE so với baseline',
-          text: 'Sai số của mô hình thấp hơn (số âm) hay cao hơn (số dương) sai số của baseline bao nhiêu phần trăm. −23% nghĩa là mô hình sai ít hơn 23%.'
-        },
-        {
-          key: 'rmse', term: 'RMSE',
-          text: 'Giống MAE nhưng phạt nặng hơn những ngày dự báo lệch nhiều. Càng thấp càng tốt.'
-        },
-        {
-          key: 'r2', term: 'R² (hệ số xác định)',
-          text: 'Mô hình giải thích được bao nhiêu phần dao động của dữ liệu thực tế: 1 là hoàn hảo, 0 là không hơn việc luôn đoán bằng giá trị trung bình.'
-        },
-        {
-          key: 'fold', term: 'Fold kiểm định',
-          text: 'Một giai đoạn dữ liệu được giấu khỏi mô hình khi huấn luyện để chấm điểm. Mô hình học từ quá khứ rồi dự báo giai đoạn liền sau, đúng như khi dùng thật.'
-        },
-        {
-          key: 'ensemble', term: 'Ensemble (trộn mô hình)',
-          text: 'Dự báo cuối cùng là trung bình có trọng số của ba mô hình, nhân thêm một hệ số hiệu chỉnh mức. Trộn thường ổn định hơn dùng một mô hình riêng lẻ.'
-        },
-        {
           key: 'interval', term: 'Khoảng dự báo 80% / 95%',
           text: 'Vùng mà giá trị thực tế được kỳ vọng rơi vào với xác suất 80% (hoặc 95%). Vùng càng rộng, dự báo càng bất định.'
+        }
+      ]
+    },
+    {
+      name: 'Lập kế hoạch',
+      terms: [
+        {
+          key: 'scenario', term: 'Kịch bản kế hoạch',
+          text: 'Ba mức doanh thu để lập kế hoạch. Cơ sở: đúng bằng dự báo. Thận trọng và tích cực: thấp hơn hoặc cao hơn dự báo theo mức lệch mà chỉ khoảng 1/10 số tháng thử dự báo lại vượt qua.'
         },
         {
-          key: 'shap', term: 'Gain và SHAP',
-          text: 'Hai cách đo mô hình dựa vào nhóm đặc trưng nào nhiều nhất: gain đo trong lúc huấn luyện, SHAP đo trên chính các dự báo đã đưa ra.'
+          key: 'purchase_budget', term: 'Ngân sách nhập hàng',
+          text: 'Tiền hàng cần có để bán hết doanh thu kế hoạch: giá vốn của lượng hàng đó cộng phần dự phòng mua thêm để không hết hàng khi bán tốt hơn kế hoạch.'
+        },
+        {
+          key: 'order_ahead', term: 'Đặt hàng trước',
+          text: 'Khoảng thời gian từ lúc chi tiền nhập hàng đến lúc bán số hàng đó. Đặt trước 1 tháng thì hàng bán tháng 3 phải chi tiền từ tháng 2.'
         }
       ]
     }

@@ -58,6 +58,9 @@
   /* Chữ chỉ hướng thay đổi (luôn đi kèm biểu tượng mũi tên và chữ "Tăng"/"Giảm" cho trình đọc màn hình) */
   --delta-good: #0b6b1d;
   --delta-bad: #b42318;
+  /* Cảnh báo (cần lưu ý nhưng không phải lỗi); luôn đi kèm biểu tượng và chữ */
+  --warn: #9a6100;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b5e66' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
 
   --radius: 12px;
   --radius-sm: 8px;
@@ -98,6 +101,8 @@
     --neg: #eb6263;
     --delta-good: #5ccb64;
     --delta-bad: #f07171;
+    --warn: #e3a33b;
+    --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a5ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
   }
 }
 
@@ -131,6 +136,8 @@
   --neg: #eb6263;
   --delta-good: #5ccb64;
   --delta-bad: #f07171;
+  --warn: #e3a33b;
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a5ae' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6.5 9.5l5.5 5.5 5.5-5.5'/%3E%3C/svg%3E");
 }
 
 /* 2. Nền tảng -------------------------------------------------------------- */
@@ -1955,6 +1962,506 @@ table.data.mixed th:not(:last-child) {
   text-wrap: pretty;
 }
 
+/* 7b. Công cụ: Lập kế hoạch, Dự báo dữ liệu riêng -------------------------- */
+
+/* Biểu mẫu: nhãn đứng trên ô, gợi ý ngay dưới ô, lỗi thay chỗ gợi ý. Một màu nhấn cho focus và lựa chọn. */
+.tool-form {
+  display: grid;
+  gap: 20px;
+  padding: 18px 20px;
+}
+
+.tool-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 18px 32px;
+}
+
+.tool-form-row.columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+legend.field-label {
+  margin-bottom: 6px;
+}
+
+.field > .segmented {
+  align-self: flex-start;
+}
+
+.field-hint {
+  max-width: 56ch;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.field-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--delta-bad);
+}
+
+.field-error .icon {
+  margin-top: 2px;
+}
+
+.period-field {
+  flex: 0 1 420px;
+}
+
+.segmented-field {
+  flex: 1 1 320px;
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.period .field {
+  flex: 1 1 170px;
+}
+
+.period .field-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ink-2);
+}
+
+.select,
+.input {
+  height: 40px;
+  padding: 0 12px;
+  background-color: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.select {
+  width: 100%;
+  padding-right: 36px;
+  appearance: none;
+  background-image: var(--select-chevron);
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.select option {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+.select:hover,
+.input:hover {
+  border-color: var(--axis);
+}
+
+.select:focus-visible,
+.input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.select[aria-invalid="true"],
+.input[aria-invalid="true"] {
+  border-color: var(--delta-bad);
+}
+
+.input-group {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.input-group .input {
+  width: 96px;
+  border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.input-suffix {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-strong);
+  border-left: 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  color: var(--ink-2);
+  font-size: 14px;
+}
+
+/* Nút chính: chỉ một nút mỗi vùng, cho hành động người dùng đến trang này để làm. */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-sm);
+  color: var(--on-accent);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--accent) 86%, var(--ink));
+}
+
+.button:active {
+  transform: translateY(1px);
+}
+
+.button:disabled,
+.ghost-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.ghost-button:disabled:hover {
+  background: var(--surface);
+  border-color: var(--border-strong);
+}
+
+.ghost-button.small {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.section-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.plan-summary-text {
+  max-width: 90ch;
+  margin: -4px 0 14px;
+  font-size: 14px;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Kết quả: các khối xếp dọc cách đều; mờ đi khi thiết lập chưa hợp lệ để không đọc nhầm số cũ. */
+.tool-results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  transition: opacity 200ms ease;
+}
+
+.tool-results > .section-head {
+  margin-bottom: -4px;
+}
+
+.tool-results.is-stale {
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Hộp thông báo: màu chỉ là tín hiệu phụ, luôn có biểu tượng và tiêu đề bằng chữ. */
+.callout {
+  --tone: var(--accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  background: color-mix(in srgb, var(--tone) 7%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+  border-radius: var(--radius);
+}
+
+.callout[data-tone="good"] { --tone: var(--delta-good); }
+.callout[data-tone="warn"] { --tone: var(--warn); }
+.callout[data-tone="bad"] { --tone: var(--delta-bad); }
+
+.callout > .icon {
+  margin-top: 1px;
+  color: var(--tone);
+}
+
+.callout-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.callout-title {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+
+.callout-text {
+  max-width: 96ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+/* Ô bảng mang trạng thái: chữ đậm cùng màu tín hiệu, kèm chú thích nhỏ bên dưới. */
+table.data [data-tone="good"] { color: var(--delta-good); font-weight: 600; }
+table.data [data-tone="warn"] { color: var(--warn); font-weight: 600; }
+table.data [data-tone="bad"] { color: var(--delta-bad); font-weight: 600; }
+
+.cell-note {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+table.data tfoot th,
+table.data tfoot td {
+  position: sticky;
+  bottom: 0;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border-strong);
+  border-bottom: 0;
+  font-weight: 600;
+}
+
+/* Bước 1: chọn tệp. Vùng kéo thả là một nhãn của ô chọn tệp, nên bấm, kéo thả và bàn phím đều dùng được. */
+.upload-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+}
+
+.upload-main {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 18px;
+}
+
+.upload-aside {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  padding: 18px 20px;
+  border-left: 1px solid var(--border);
+}
+
+.upload-aside .panel-title {
+  margin-bottom: 0;
+}
+
+.dropzone {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 240px;
+  padding: 28px 20px;
+  background: var(--surface-2);
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--ink-2);
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.dropzone > .icon {
+  box-sizing: content-box;
+  padding: 12px;
+  background: var(--accent-soft);
+  border-radius: 999px;
+  color: var(--accent);
+}
+
+.dropzone:hover,
+.dropzone.is-dragover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.dropzone:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.dropzone.is-busy {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.dropzone-text {
+  display: grid;
+  gap: 4px;
+}
+
+.dropzone-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.dropzone-hint {
+  font-size: 13px;
+}
+
+.file-chip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+.file-chip > .icon {
+  color: var(--accent);
+}
+
+.file-chip-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.file-chip-name {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-chip-meta {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.upload-actions,
+.result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.upload-actions {
+  gap: 8px;
+}
+
+.privacy-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.privacy-note .icon {
+  margin-top: 1px;
+}
+
+/* Bước 2: kết quả kiểm tra dữ liệu, mỗi dòng một biểu tượng + chữ (Đạt / Lưu ý / Lỗi / Thông tin). */
+.check-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check {
+  --tone: var(--ink-2);
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+
+.check[data-tone="good"] { --tone: var(--delta-good); }
+.check[data-tone="warn"] { --tone: var(--warn); }
+.check[data-tone="bad"] { --tone: var(--delta-bad); }
+.check[data-tone="info"] { --tone: var(--accent); }
+
+.check > .icon {
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+@container content (max-width: 820px) {
+  .upload-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .upload-aside {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .tool-form-row.columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container content (max-width: 520px) {
+  .tool-form {
+    padding: 16px;
+  }
+
+  .tool-form-row.columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .period-field,
+  .segmented-field {
+    flex-basis: 100%;
+  }
+
+  .dropzone {
+    min-height: 180px;
+  }
+}
+
 /* 8. Responsive, giảm chuyển động, in ấn ----------------------------------- */
 
 /* Theo chiều rộng của vùng nội dung (không phải cửa sổ), vì thanh bên chiếm một phần màn hình. */
@@ -2195,6 +2702,21 @@ table.data.mixed th:not(:last-child) {
   .kpi {
     padding-inline: 14px;
   }
+  .select,
+  .input,
+  .input-suffix {
+    font-size: 16px;
+  }
+
+  .select,
+  .input,
+  .button {
+    height: 44px;
+  }
+
+  .segmented span {
+    padding: 8px 12px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2226,5 +2748,25 @@ table.data.mixed th:not(:last-child) {
   .card {
     break-inside: avoid;
     box-shadow: none;
+  }
+
+  .no-print,
+  .section-actions,
+  .result-actions {
+    display: none !important;
+  }
+
+  .tool-results.is-stale {
+    opacity: 1;
+  }
+
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+
+  table.data tfoot th,
+  table.data tfoot td {
+    position: static;
   }
 }

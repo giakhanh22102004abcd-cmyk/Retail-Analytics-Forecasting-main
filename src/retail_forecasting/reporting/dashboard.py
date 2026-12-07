@@ -347,7 +347,7 @@ def build_payload(
                 ENSEMBLE_NAME: "Trộn có trọng số ba mô hình + hiệu chỉnh mức",
             },
         },
-        "insights": build_insights(marts, summary, artifacts.importance),
+        "insights": build_insights(marts, summary),
         "principles": principles_payload(),
         "references": method_references_payload(),
     }

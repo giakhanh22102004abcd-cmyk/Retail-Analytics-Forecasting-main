@@ -90,7 +90,7 @@ trước · `2` không tìm thấy thư mục dữ liệu hoặc sai cú pháp l
 │   ├── assets/js/              # format.js → icons.js → glossary.js → charts.js → pages.js → app.js
 │   └── data/dashboard-data.js  # sinh ra bởi giai đoạn dashboard
 ├── notebooks/retail_analytics_report.ipynb
-├── tests/                      # 115 test
+├── tests/                      # 120 test
 └── docs/                       # bộ tài liệu này
 ```
 
@@ -145,8 +145,10 @@ Be Vietnam Pro tải từ Google Fonts khi có mạng; không có mạng thì d�
 | `assets/js/format.js` | Định dạng số, tiền, phần trăm, ngày theo kiểu Việt Nam |
 | `assets/js/charts.js` | Thư viện biểu đồ SVG nội bộ: đường, cột dọc/ngang (nhóm, chồng, chồng 100%), thanh phân đoạn, heatmap; kèm tooltip, chú giải bật/tắt chuỗi, bảng số liệu và tải CSV |
 | `assets/js/icons.js` | Bộ biểu tượng SVG nội tuyến cho thanh bên, nút và cấp độ nhận định |
-| `assets/js/glossary.js` | 30 thuật ngữ chia bốn nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
+| `assets/js/glossary.js` | 25 thuật ngữ chia năm nhóm, dùng cho nút ⓘ và trang Thuật ngữ |
 | `assets/js/pages.js` | Khai báo chín trang: KPI và biểu đồ của trang Tóm tắt và sáu trang phân tích, dự báo; nội dung trang Phương pháp và Thuật ngữ |
+| `assets/js/forecast-core.js` | Lõi tính chạy trong trình duyệt: đọc CSV (dấu phân cách, số và ngày kiểu Việt Nam), kiểm tra dữ liệu, mô hình lịch rút gọn trộn với số năm trước, thử dự báo lại năm cuối, dự báo kèm khoảng; sai lệch theo tháng cho kịch bản kế hoạch |
+| `assets/js/tools.js` | Hai trang công cụ: *Lập kế hoạch* và *Dự báo dữ liệu riêng* (biểu mẫu, kiểm tra tệp, kết quả, tải CSV) |
 | `assets/js/app.js` | Khung ứng dụng: thanh bên (ngăn kéo trên điện thoại), tìm kiếm, định tuyến `#trang/neo`, bộ lọc, hộp giải thích thuật ngữ, giao diện sáng/tối, vẽ lại khi đổi kích thước |
 
 Nhận định (phần chữ) được sinh trong Python (`reporting/insights.py`) từ chính số liệu của mart, nên
@@ -169,7 +171,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 
 ## 3.7 Kiểm thử
 
-115 test trong `tests/`, chia theo tầng:
+120 test trong `tests/`, chia theo tầng:
 
 | Tệp | Kiểm tra |
 |---|---|
@@ -182,6 +184,7 @@ con số trong câu chữ không thể lệch với con số trên biểu đồ.
 | `test_reporting.py` | Định dạng số, nhãn, tài liệu tham khảo có nguồn và khớp với `docs/06`, gói dữ liệu là JSON hợp lệ |
 | `test_figures.py` | Mỗi biểu đồ của notebook vẽ được và giữ đúng màu theo thực thể |
 | `test_cli.py` | Mã thoát 0 / 1 / 2 cho từng tình huống |
+| `test_web_tools.py` | Chạy `forecast-core.js` bằng Node: đọc CSV kiểu Việt Nam, dự báo có cận đúng thứ tự và sát hơn số năm trước trên chuỗi tự sinh, tệp quá ngắn bị từ chối kèm lý do, kịch bản theo thứ tự; khoá thuật ngữ không trùng và mọi thuật ngữ trang dùng đều có định nghĩa (bỏ qua nếu máy không có Node) |
 
 Các test cần dữ liệu thật được đánh dấu `data` và tự bỏ qua nếu thiếu `data/raw`.
 

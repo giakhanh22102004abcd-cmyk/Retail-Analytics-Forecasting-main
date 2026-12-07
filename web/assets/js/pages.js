@@ -41,22 +41,6 @@
     late_delivery: 'Giao trễ'
   };
   var REGIONS = { East: 'Miền Đông', Central: 'Miền Trung', West: 'Miền Tây' };
-  // Ensemble mang màu 2, đúng màu của đường "Dự báo" và "Ensemble" trên các biểu đồ đường của trang
-  // Dự báo (dự báo cuối chính là ensemble), nên mỗi mô hình giữ một màu ở mọi biểu đồ của trang.
-  var MODELS = [
-    { key: 'ridge', name: 'Ridge', color: 'series-1' },
-    { key: 'lightgbm', name: 'LightGBM', color: 'series-4' },
-    { key: 'seasonal', name: 'Mùa vụ–lịch', color: 'series-3' },
-    { key: 'ensemble_calibrated', name: 'Ensemble', color: 'series-2' }
-  ];
-  // Baseline không phải một mô hình: dùng màu mực trung tính để nó đọc như đường tham chiếu.
-  var BASELINE = { key: 'seasonal_naive', name: 'Baseline năm trước', color: 'ink-2' };
-  var SCORED = [BASELINE].concat(MODELS);
-  var FOLDS = {
-    A_2022_primary: 'A · 2022',
-    B_2021_stability: 'B · 2021',
-    C_12m_horizon: 'C · 07/2021–06/2022'
-  };
   var TARGETS = {
     Revenue: { name: 'Doanh thu', lower: 'doanh thu', key: 'revenue' },
     COGS: { name: 'Giá vốn', lower: 'giá vốn', key: 'cogs' }
@@ -96,10 +80,6 @@
 
   function sum(values) {
     return values.reduce(function (total, value) { return total + (value || 0); }, 0);
-  }
-
-  function mean(values) {
-    return sum(values) / values.length;
   }
 
   var compact = function (value) { return fmt.compact(value); };
@@ -840,19 +820,10 @@
     return [
       {
         id: 'target',
-        legend: 'Biến mục tiêu',
+        legend: 'Chỉ tiêu',
         value: state.target,
         options: Object.keys(TARGETS).map(function (key) {
           return { value: key, label: TARGETS[key].name };
-        })
-      },
-      {
-        id: 'fold',
-        legend: 'Fold kiểm định',
-        term: 'fold',
-        value: state.fold,
-        options: Object.keys(FOLDS).map(function (key) {
-          return { value: key, label: FOLDS[key] };
         })
       },
       {
@@ -899,55 +870,48 @@
     var latestTotal = sum(history.filter(function (row) { return row.year_month.slice(0, 4) === latestYear; }).map(function (row) { return row[key]; }));
     var nextTotal = sum(forecast.monthly.filter(function (row) { return row.year_month.slice(0, 4) === nextYear; }).map(function (row) { return row[key]; }));
 
-    var metrics = forecast.metrics.filter(function (row) { return row.target === state.target; });
-    var metric = function (fold, model) {
-      return metrics.filter(function (row) { return row.fold === fold && row.model === model; })[0];
-    };
-    var chosen = metric(state.fold, 'ensemble_calibrated');
-    var naive = metric(state.fold, BASELINE.key);
-    var evaluation = summary.evaluation;
     var coverage = summary.intervals.coverage;
     var daily = forecast.daily;
     var intervalTitle = state.interval === 'both' ? 'khoảng dự báo 80% và 95%' : 'khoảng dự báo ' + (state.interval === '95' ? '95%' : '80%');
-    var oof = forecast.oof[state.fold];
-    var actual = oof[state.target].actual;
-    var foldKeys = Object.keys(FOLDS);
-    var importance = forecast.importance
-      .filter(function (row) { return row.target === state.target; })
-      .sort(function (a, b) { return b.shap_share_pct - a.shap_share_pct; });
+    var yearRows = future.filter(function (row) { return row.year_month.slice(0, 4) === nextYear; });
+    var pick = function (direction) {
+      return yearRows.reduce(function (best, row) { return !best || (row[key] - best[key]) * direction > 0 ? row : best; }, null);
+    };
+    var peak = pick(1);
+    var trough = pick(-1);
+
+    // Thử dự báo lại 2021–2022: dự báo làm khi chưa biết số các năm đó, cộng theo tháng để đặt cạnh thực tế.
+    var errors = RF.core.monthlyErrors(forecast.oof, TRIED_FOLDS, state.target);
+    var tried = monthlyTried(forecast.oof, state.target);
 
     return {
       kpis: [
         {
           label: target.name + ' dự báo năm ' + nextYear,
-          term: 'ensemble',
           value: fmt.compact(nextTotal),
           delta: delta((nextTotal / latestTotal - 1) * 100, 'so với thực tế ' + latestYear, state.target === 'Revenue' ? true : null)
         },
         {
-          label: 'MAE so với baseline',
-          term: 'skill',
-          value: fmt.percent(-chosen.skill_vs_naive_pct, 1, true),
-          note: 'Fold ' + FOLDS[state.fold] + ' · baseline "cùng ngày năm trước" có MAE ' + fmt.compact(naive.MAE, 1)
+          label: 'Tháng cao điểm năm ' + nextYear,
+          value: fmt.monthLabel(peak.year_month),
+          note: fmt.compact(peak[key]) + ' · gấp ' + fmt.number(peak[key] / trough[key], 1) + ' lần tháng thấp điểm'
         },
         {
-          label: 'MAE mỗi ngày của ensemble',
-          term: 'mae',
-          value: fmt.compact(chosen.MAE, 1),
-          note: 'Fold ' + FOLDS[state.fold] + ' · bằng ' + fmt.percent((chosen.MAE / mean(actual)) * 100) + ' giá trị ngày trung bình'
+          label: 'Tháng thấp điểm năm ' + nextYear,
+          value: fmt.monthLabel(trough.year_month),
+          note: fmt.compact(trough[key])
         },
         {
-          label: 'R² của ensemble',
-          term: 'r2',
-          value: fmt.number(chosen.R2, 3),
-          note: 'LightGBM đơn lẻ trên cùng fold: ' + fmt.number(metric(state.fold, 'lightgbm').R2, 3)
+          label: 'Lệch trung bình mỗi tháng',
+          value: '±' + fmt.percent(errors.mape * 100),
+          note: 'Khi thử dự báo lại ' + errors.months.length + ' tháng của 2021–2022'
         }
       ],
       charts: [
         {
           id: 'forecast-monthly',
           source: ['sales'],
-          derived: 'phần dự báo do ensemble tính',
+          derived: 'phần dự báo do mô hình tính',
           term: 'calendar_features',
           type: 'line',
           wide: true,
@@ -968,7 +932,7 @@
         {
           id: 'forecast-daily',
           source: ['sales'],
-          derived: 'dự báo và khoảng dự báo do ensemble tính',
+          derived: 'dự báo và khoảng dự báo do mô hình tính',
           term: 'interval',
           type: 'line',
           wide: true,
@@ -981,104 +945,54 @@
           valueFormat: compact,
           series: [{ name: 'Dự báo', color: 'series-2', values: daily[key] }],
           bands: intervalBands(daily, key, state.interval),
-          note: 'Khoảng dự báo dựng từ sai số thực tế trong backtest. ' +
-            (summary.intervals.out_of_sample ? 'Kiểm chứng trên fold giữ lại' : 'Trên chính dữ liệu dùng để dựng khoảng') +
-            ': khoảng 80% chứa ' + fmt.percent(coverage['80'].min, 0) + '–' + fmt.percent(coverage['80'].max, 0) +
+          note: 'Khi thử dự báo lại các năm cũ, khoảng 80% chứa ' + fmt.percent(coverage['80'].min, 0) + '–' + fmt.percent(coverage['80'].max, 0) +
             ' số ngày thực tế, khoảng 95% chứa ' + fmt.percent(coverage['95'].min, 0) + '–' + fmt.percent(coverage['95'].max, 0) +
-            '. Độ phủ cho phần xa hơn 12 tháng chưa được kiểm chứng.'
+            '. Dùng mức thấp để cam kết chi phí, mức cao để chuẩn bị hàng. Phần xa hơn 12 tháng nên xem là tham khảo.'
         },
         {
           id: 'forecast-backtest',
           source: ['sales'],
-          derived: 'dự báo ngoài mẫu trên fold giữ lại',
-          term: 'fold',
+          derived: 'dự báo thử, làm như chưa biết số các năm 2021–2022',
           type: 'line',
           wide: true,
-          title: 'Kiểm định trên dữ liệu mô hình chưa thấy',
-          subtitle: 'Fold ' + FOLDS[state.fold] + ': ' + target.lower + ' thực tế so với dự báo của ensemble, theo ngày',
-          x: oof.date,
-          xKind: 'day',
-          xTitle: 'Ngày',
-          tooltipTitle: fmt.dateLabel,
+          title: 'Thử dự báo lại 2021–2022',
+          subtitle: target.name + ' theo tháng: dự báo làm như chưa biết trước, đặt cạnh số thực tế',
+          x: pluck(tried, 'month'),
+          xKind: 'month',
+          xTitle: 'Tháng',
+          tooltipTitle: fmt.monthLabel,
           valueFormat: compact,
           series: [
-            { name: 'Thực tế', color: 'series-1', values: actual },
-            { name: 'Ensemble', color: 'series-2', values: oof[state.target].ensemble_calibrated }
-          ]
-        },
-        {
-          id: 'forecast-mae',
-          source: ['sales'],
-          derived: 'sai số đo khi kiểm định ba fold',
-          term: 'mae',
-          type: 'bar',
-          title: 'Sai số MAE theo mô hình',
-          subtitle: target.name + ' · thấp hơn là tốt hơn · ba fold kiểm định',
-          categories: foldKeys.map(function (fold) { return FOLDS[fold]; }),
-          xTitle: 'Fold',
-          valueFormat: compact1,
-          series: SCORED.map(function (model) {
-            return {
-              name: model.name,
-              color: model.color,
-              values: foldKeys.map(function (fold) { return metric(fold, model.key).MAE; })
-            };
-          }),
-          note: evaluation.out_of_sample
-            ? 'Điểm ensemble của mỗi fold dùng trọng số chọn trên hai fold còn lại (leave-one-fold-out), nên không fold nào tự chấm điểm cho mình.'
-            : 'Trọng số ensemble được chọn trên fold A nên điểm ensemble ở fold A là lạc quan.',
-          table: {
-            columns: ['Fold · mô hình', 'MAE', 'RMSE', 'R²', 'MAE so với baseline'],
-            rows: metrics.map(function (row) {
-              var model = SCORED.filter(function (item) { return item.key === row.model; })[0];
-              return [
-                FOLDS[row.fold] + ' · ' + model.name, fmt.number(row.MAE), fmt.number(row.RMSE), fmt.number(row.R2, 3),
-                row.model === BASELINE.key ? '–' : fmt.percent(-row.skill_vs_naive_pct, 1, true)
-              ];
-            })
-          }
-        },
-        {
-          id: 'forecast-ensemble',
-          source: ['sales'],
-          derived: 'trọng số chọn khi kiểm định',
-          term: 'ensemble',
-          type: 'segmented',
-          title: 'Cấu hình ensemble',
-          subtitle: evaluation.out_of_sample
-            ? 'Trọng số trộn ba mô hình cho dự báo cuối, chọn theo MAE trên cả ba fold gộp lại'
-            : 'Trọng số trộn ba mô hình, chọn theo MAE trên fold A (năm 2022)',
-          rows: forecast.weights.map(function (row) {
-            return {
-              title: TARGETS[row.target].name,
-              note: 'Hệ số hiệu chỉnh mức: × ' + fmt.number(row.calibration, 3),
-              parts: MODELS.slice(0, 3).map(function (model) {
-                return { name: model.name, color: model.color, value: row[model.key] };
-              })
-            };
-          })
-        },
-        {
-          id: 'forecast-importance',
-          source: ['sales'],
-          derived: 'đóng góp tính từ LightGBM (gain, SHAP)',
-          term: 'shap',
-          type: 'bar',
-          horizontal: true,
-          wide: true,
-          title: 'Mô hình dựa vào nhóm đặc trưng nào',
-          subtitle: 'LightGBM cho ' + target.lower + ': tỷ trọng gain khi huấn luyện và tỷ trọng SHAP trên giai đoạn dự báo',
-          categories: importance.map(function (row) { return forecast.group_labels[row.group] || row.group; }),
-          xTitle: 'Nhóm đặc trưng',
-          valueFormat: percent,
-          tickFormat: percentTick,
-          series: [
-            { name: 'Gain', color: 'series-1', values: pluck(importance, 'gain_share_pct') },
-            { name: 'SHAP', color: 'series-2', values: pluck(importance, 'shap_share_pct') }
-          ]
+            { name: 'Thực tế', color: 'series-1', values: pluck(tried, 'actual') },
+            { name: 'Dự báo thử', color: 'series-2', values: pluck(tried, 'predicted') }
+          ],
+          note: 'Tổng mỗi tháng lệch thực tế trung bình ' + fmt.percent(errors.mape * 100) + '; ' +
+            (errors.below(1.1) - errors.below(0.9)) + '/' + errors.months.length + ' tháng lệch không quá 10%.'
         }
       ]
     };
+  }
+
+  // Hai năm dự báo thử liền nhau (2021 và 2022): không năm nào được dùng để dựng dự báo cho chính nó.
+  var TRIED_FOLDS = ['B_2021_stability', 'A_2022_primary'];
+
+  /** Dự báo thử và thực tế, cộng theo tháng, nối hai năm thử lại theo thứ tự thời gian. */
+  function monthlyTried(oof, targetKey) {
+    var rows = [];
+    TRIED_FOLDS.forEach(function (fold) {
+      var part = oof[fold];
+      var byMonth = {};
+      part.date.forEach(function (date, index) {
+        var month = date.slice(0, 7);
+        if (!byMonth[month]) {
+          byMonth[month] = { month: month, actual: 0, predicted: 0 };
+          rows.push(byMonth[month]);
+        }
+        byMonth[month].actual += part[targetKey].actual[index];
+        byMonth[month].predicted += part[targetKey].ensemble_calibrated[index];
+      });
+    });
+    return rows;
   }
 
   /* ------------------------------------------------------------------ */
@@ -1109,7 +1023,7 @@
   ];
 
   var TABLE_NOTES = {
-    sales: 'Doanh thu và giá vốn theo ngày — biến mục tiêu',
+    sales: 'Doanh thu và giá vốn theo ngày — số cần dự báo',
     orders: 'Đơn hàng: ngày, khách, trạng thái, kênh, thiết bị',
     order_items: 'Dòng sản phẩm của đơn: số lượng, đơn giá, giảm giá',
     payments: 'Thanh toán: phương thức, giá trị, số kỳ',
@@ -1158,7 +1072,7 @@
     var tables = Object.keys(data.meta.row_counts);
     container.appendChild(
       html('section', { className: 'section', 'aria-labelledby': 'method-data' }, [
-        sectionHead('Dữ liệu và mô hình', 'method-data'),
+        sectionHead('Dữ liệu và cách dự báo', 'method-data'),
         html('div', { className: 'two-col' }, [
           panel('Dữ liệu đầu vào — ' + tables.length + ' bảng', [
             html('p', {
@@ -1175,29 +1089,21 @@
               })
             }, 'Các bảng dữ liệu đầu vào', 'mixed')
           ]),
-          // minmax(0, 1fr): cột không nở theo bảng rộng nhất, nên bảng cuộn trong khung thay vì làm
-          // trang tràn ngang trên điện thoại.
           html('div', { className: 'stack' }, [
-            panel('Baseline, ba mô hình thành phần và ensemble', [
-              RF.charts.buildTable({
-                columns: ['Mô hình', 'Mô tả'],
-                rows: SCORED.map(function (model) { return [model.name, forecast.models[model.key]]; })
-              }, 'Các mô hình', 'text')
+            panel('Dự báo được làm thế nào', [
+              noteList([
+                'Học nhịp bán hàng theo lịch từ ' + (Number(data.meta.history_end.slice(0, 4)) - Number(data.meta.history_start.slice(0, 4)) + 1) +
+                  ' năm dữ liệu: mùa vụ trong năm, thứ trong tuần, đầu và cuối tháng, Tết, ngày lễ, lịch khuyến mãi.',
+                'Thử dự báo lại 2021–2022 như chưa biết trước số thực tế; chỉ dùng vì sát thực tế hơn cách lấy số cùng ngày năm trước.',
+                'Kết quả: doanh thu và giá vốn từng ngày cho ' + forecast.summary.horizon_days + ' ngày tới, kèm mức thấp và mức cao.'
+              ])
             ]),
-            panel('Ba fold kiểm định theo thời gian', [
-              RF.charts.buildTable({
-                columns: ['Fold', 'Huấn luyện đến', 'Kiểm định'],
-                rows: forecast.folds.map(function (fold) {
-                  return [
-                    FOLDS[fold.name], fmt.shortDate(fold.train_end),
-                    fmt.shortDate(fold.valid_start) + ' → ' + fmt.shortDate(fold.valid_end)
-                  ];
-                })
-              }, 'Các fold kiểm định', 'text'),
-              html('p', {
-                className: 'chart-note',
-                text: 'Không chia ngẫu nhiên: mỗi fold huấn luyện trên quá khứ và dự báo khoảng tương lai liền kề, đúng như điều kiện triển khai.'
-              })
+            panel('Đầu ra dùng được ngay', [
+              noteList([
+                ['Bảng dự báo theo ngày: ', html('code', { text: 'outputs/forecast/' }), ', và nút tải CSV dưới mỗi biểu đồ.'],
+                [html('a', { href: '#plan', text: 'Lập kế hoạch' }), ': doanh thu, lợi nhuận gộp, ngân sách và lịch chi tiền nhập hàng theo tháng.'],
+                [html('a', { href: '#own-data', text: 'Dự báo dữ liệu riêng' }), ': tải tệp bán hàng theo ngày của bạn, nhận dự báo trong trình duyệt.']
+              ])
             ])
           ])
         ])
@@ -1314,7 +1220,7 @@
         title: 'Kiểm định, phân tích, dự báo',
         lines: [
           'Dữ liệu sai giả định thì pipeline dừng, không ra số sai',
-          'Ba mô hình trộn thành ensemble, kiểm định trên ba giai đoạn mô hình chưa thấy'
+          'Mô hình học nhịp bán theo lịch, đã thử dự báo lại 2021–2022 trước khi dùng'
         ],
         link: { href: '#method/method-steps', text: 'Quy trình' }
       },
@@ -1332,7 +1238,7 @@
         title: 'Kế hoạch của sáu bộ phận',
         lines: [
           'Ngân sách, nhập hàng, khuyến mãi, giữ chân khách, giá sản phẩm, giao hàng',
-          'Sai số thấp hơn cách lấy số năm trước ' + fmt.number(skill.skill_min, 0) + '–' + fmt.number(skill.skill_max, 0) + '%'
+          'Sát thực tế hơn cách lấy số năm trước: sai ít hơn ' + fmt.number(skill.skill_min, 0) + '–' + fmt.number(skill.skill_max, 0) + '%'
         ],
         link: { href: '#summary/summary-use', text: 'Cách dùng' }
       }
@@ -1531,7 +1437,7 @@
         },
         {
           label: 'Doanh thu dự báo ' + nextYear,
-          term: 'ensemble',
+          term: 'calendar_features',
           value: fmt.compact(nextTotal),
           delta: delta((nextTotal / latestTotal - 1) * 100, 'so với thực tế ' + latestYear, true)
         }
@@ -1541,13 +1447,13 @@
         {
           id: 'summary-trend',
           source: ['sales'],
-          derived: 'phần dự báo do ensemble tính',
+          derived: 'phần dự báo do mô hình tính',
           term: 'revenue',
           type: 'line',
           wide: true,
           height: 300,
           title: 'Doanh thu theo tháng: lịch sử và dự báo',
-          subtitle: 'Tổng theo tháng · dự báo của ensemble bắt đầu từ ' + fmt.monthLabel(future[0].year_month).toLowerCase(),
+          subtitle: 'Tổng theo tháng · dự báo bắt đầu từ ' + fmt.monthLabel(future[0].year_month).toLowerCase(),
           x: months,
           xKind: 'month',
           xTitle: 'Tháng',
@@ -1558,7 +1464,7 @@
             { name: 'Thực tế', color: 'series-1', values: pluck(history, 'revenue').concat(blanks(future.length)) },
             { name: 'Dự báo', color: 'series-2', values: blanks(history.length).concat(pluck(future, 'revenue')) }
           ],
-          note: 'Khoảng dự báo, độ chính xác của mô hình và giá vốn dự báo có ở trang Dự báo.'
+          note: 'Mức thấp, mức cao và giá vốn dự báo có ở trang Dự báo; kế hoạch nhập hàng ở trang Lập kế hoạch.'
         }
       ],
       overview: function (container) {
@@ -1658,8 +1564,8 @@
       icon: 'forecast',
       group: 'Dự báo',
       title: 'Doanh thu và giá vốn 18 tháng tới sẽ ra sao?',
-      lead: 'Ensemble ba mô hình trên 80 đặc trưng thuần lịch, kiểm định theo thời gian trên ba fold, kèm khoảng dự báo 80% và 95%.',
-      defaults: { target: 'Revenue', fold: 'A_2022_primary', interval: '80' },
+      lead: 'Dự báo từng ngày và từng tháng cho 18 tháng tới, kèm mức thấp và mức cao để lập kế hoạch. Muốn ra kế hoạch nhập hàng, dùng trang Lập kế hoạch.',
+      defaults: { target: 'Revenue', interval: '80' },
       filters: forecastFilters,
       build: forecastPage
     },

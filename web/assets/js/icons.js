@@ -40,7 +40,15 @@
     descriptive: '<path d="M4 20h16"/><path d="M7.5 16.5v-4M12 16.5v-9M16.5 16.5v-6"/>',
     diagnostic: '<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>',
     predictive: '<path d="M3.5 17l5.5-5.5 3.5 3.5 7.5-7.5"/><path d="M15 7.5h5V12.5"/>',
-    prescriptive: '<path d="M4.5 12.5l4.5 4.5 10.5-10.5"/>'
+    prescriptive: '<path d="M4.5 12.5l4.5 4.5 10.5-10.5"/>',
+    plan: '<rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/><path d="M8 14h3M8 17h6"/>',
+    upload: '<path d="M12 15.5V4"/><path d="M7.5 8.5L12 4l4.5 4.5"/><path d="M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15"/>',
+    file: '<path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3.5V8h4.5"/>',
+    lock: '<rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/>',
+    print: '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="1.5"/><path d="M7 14h10v6.5H7z"/>',
+    check: '<circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.2"/>',
+    warning: '<path d="M10.3 4.3L3 17.5a2 2 0 0 0 1.7 3h14.6a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.5"/><path d="M12 17.2v.1"/>',
+    error: '<circle cx="12" cy="12" r="8.5"/><path d="M9 9l6 6M15 9l-6 6"/>'
   };
 
   /** Trả về phần tử <svg> của biểu tượng `name`, cỡ `size` px (mặc định 18). */

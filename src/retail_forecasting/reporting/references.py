@@ -38,10 +38,11 @@ class DesignPrinciple:
 DESIGN_PRINCIPLES: tuple[DesignPrinciple, ...] = (
     DesignPrinciple(
         "Mỗi trang trả lời một câu hỏi kinh doanh",
-        "Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Tài liệu), "
-        "mỗi trang mở đầu bằng câu hỏi nó trả lời. Trang Tóm tắt gom bốn con số chính, xu hướng "
-        "doanh thu và kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ trên xuống "
-        "theo thứ tự KPI → điểm chính → biểu đồ. Người đọc nắm ý chính trong vài giây trước khi "
+        "Mười một trang chia năm nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Công cụ · "
+        "Tài liệu), mỗi trang mở đầu bằng câu hỏi nó trả lời hoặc việc nó giúp làm. Trang Tóm tắt "
+        "gom bốn con số chính, xu hướng doanh thu và kết luận của từng góc nhìn; các trang phân tích "
+        "và dự báo đọc từ trên xuống theo thứ tự KPI → điểm chính → biểu đồ; hai trang công cụ đi "
+        "theo thứ tự thiết lập → kết quả → tải về. Người đọc nắm ý chính trong vài giây trước khi "
         "xem chi tiết.",
         (
             Reference(

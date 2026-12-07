@@ -12,12 +12,8 @@ một trong bốn cấp độ phân tích:
 
 from __future__ import annotations
 
-import pandas as pd
-
 from retail_forecasting.analytics import AnalyticsMarts
-from retail_forecasting.config import MODEL_SETTINGS
 from retail_forecasting.reporting.formatting import compact, number, percent
-from retail_forecasting.reporting.labels import group_label
 
 Insight = dict[str, str]
 
@@ -313,104 +309,54 @@ def _span(low: float, high: float, signed: bool = False) -> str:
     return f"{percent(low, signed=signed)}–{percent(high, signed=signed)}"
 
 
-def _forecast(forecast: dict, importance: pd.DataFrame) -> list[Insight]:
+def _forecast(forecast: dict) -> list[Insight]:
+    """Nhận định của trang Dự báo, viết cho người dùng số liệu.
+
+    Trang chỉ nói điều cần biết để dùng dự báo: con số, độ tin cậy nói bằng lời thường và khi nào cần
+    tự điều chỉnh. Đánh giá kỹ thuật (MAE từng fold, so sánh từng mô hình, SHAP) nằm trong tài liệu dự
+    án và các tệp ``outputs/``, không đưa lên trang.
+    """
     evaluation = forecast["evaluation"]
-    revenue, cogs = evaluation["Revenue"], evaluation["COGS"]
-    folds = evaluation["folds"]
+    revenue = evaluation["Revenue"]
     intervals = forecast["intervals"]
-    band = intervals["Revenue"]["80"]
-    top = (
-        importance[importance["target"] == "Revenue"]
-        .sort_values("shap_share_pct", ascending=False)
-        .head(3)
-    )
-    quiet = importance[(importance["target"] == "Revenue") & (importance["shap_share_pct"] < 0.5)]
-    # Cờ ngày lễ bật ~1 lần/năm, ít hơn số mẫu tối thiểu của một lá → cây không thể tách theo chúng.
-    holiday_note = (
-        " Riêng các cờ ngày lễ không được dùng tới: mỗi cờ chỉ bật khoảng một lần mỗi năm, ít hơn "
-        f"số mẫu tối thiểu của một lá ({MODEL_SETTINGS.lightgbm['min_child_samples']}), nên cây "
-        "không thể tách nhánh theo chúng; hiệu ứng ngày lễ chỉ được bắt gián tiếp qua mùa vụ năm."
-        if (quiet["group"] == "Holidays").any()
-        else ""
-    )
-    scoring_note = (
-        "Điểm ensemble của mỗi fold dùng trọng số trộn chọn trên các fold còn lại, nên không fold "
-        "nào tự chấm điểm cho mình."
-        if evaluation["out_of_sample"]
-        else "Trọng số trộn được chọn trên fold đầu tiên nên điểm ensemble của fold đó là lạc quan."
-    )
-
-    def versus_lightgbm(scope: dict) -> str:
-        wins = scope["ensemble_wins"]
-        return "mọi fold" if wins == folds else f"{wins}/{folds} fold"
-
-    coverage_note = (
-        "Khi kiểm chứng trên fold giữ lại"
-        if intervals["out_of_sample"]
-        else "Trên chính dữ liệu dùng để dựng khoảng"
-    )
+    coverage = intervals["coverage"]["80"]
     return [
         _insight(
-            "descriptive",
-            "Chỉ dùng lịch, không dùng độ trễ",
-            f"Mô hình dự báo {forecast['horizon_days']} ngày liên tiếp bằng "
-            f"{forecast['n_features']} đặc trưng suy ra hoàn toàn từ ngày tháng (mùa vụ, Tết, "
-            "ngày lễ, lịch khuyến mãi, xu hướng). Không có đặc trưng lag nên không phải dự báo đệ "
-            "quy và sai số không cộng dồn theo thời gian.",
-        ),
-        _insight(
-            "diagnostic",
-            "Mô hình có đáng công so với cách làm ngây thơ?",
-            "Mốc so sánh là cách dự báo không cần mô hình: lấy lại giá trị của cùng ngày năm "
-            f"trước. Trên {folds} fold kiểm định, ensemble có MAE "
-            f"{compact(revenue['mae_min'], 0)}–{compact(revenue['mae_max'], 0)}/ngày cho doanh thu "
-            f"(khoảng {percent(revenue['mae_pct_of_mean'])} doanh thu ngày trung bình), thấp hơn "
-            f"baseline {_span(revenue['skill_min'], revenue['skill_max'])}; với giá vốn là "
-            f"{_span(cogs['skill_min'], cogs['skill_max'])}. {scoring_note}",
-        ),
-        _insight(
-            "diagnostic",
-            "Trộn mô hình có hơn một mô hình đơn lẻ?",
-            f"So với LightGBM đơn lẻ, ensemble có MAE thấp hơn trên {versus_lightgbm(revenue)} ở "
-            f"doanh thu (trung bình {compact(revenue['mae_mean'], 0)} so với "
-            f"{compact(revenue['lightgbm_mae_mean'], 0)}) và trên {versus_lightgbm(cogs)} ở giá vốn "
-            f"({compact(cogs['mae_mean'], 0)} so với {compact(cogs['lightgbm_mae_mean'], 0)}). Lợi ích "
-            "là có thật nhưng nhỏ hơn nhiều so với khoảng cách giữa mô hình và baseline.",
-        ),
-        _insight(
-            "diagnostic",
-            "Mô hình dựa vào đâu",
-            f"Ba nhóm đặc trưng — {', '.join(top['group'].map(group_label))} — chiếm "
-            f"{percent(top['shap_share_pct'].sum())} tổng đóng góp SHAP của LightGBM cho doanh "
-            f"thu. Ngược lại, nhóm {', '.join(quiet['group'].map(group_label)) or 'không có'} "
-            f"gần như không đóng góp.{holiday_note}",
-        ),
-        _insight(
             "predictive",
-            "Bức tranh 18 tháng tới",
-            f"Tổng doanh thu dự báo cho {forecast['horizon_days']} ngày là "
+            f"Bức tranh {forecast['horizon_days'] // 30} tháng tới",
+            f"Tổng doanh thu dự báo cho {forecast['horizon_days']} ngày tới là "
             f"{compact(forecast['total_revenue'])}, giá vốn {compact(forecast['total_cogs'])}. "
             f"Năm {forecast['forecast_year']} dự báo đạt {compact(forecast['revenue_2023'])} "
-            f"({percent(forecast['revenue_2023_vs_latest_pct'], signed=True)} so với năm trước). "
-            "Mô hình giả định lịch khuyến mãi và hành vi mùa vụ tiếp tục như quá khứ; thay đổi "
-            "chính sách khuyến mãi sẽ làm dự báo lệch.",
+            f"({percent(forecast['revenue_2023_vs_latest_pct'], signed=True)} so với năm trước).",
+        ),
+        _insight(
+            "diagnostic",
+            "Tin được tới đâu",
+            "Dự báo đã được thử lại trên các năm 2021–2022 như chưa biết trước số thực tế. Mỗi "
+            f"ngày, dự báo lệch trung bình khoảng {percent(revenue['mae_pct_of_mean'])} doanh thu "
+            "ngày, sát hơn việc lấy luôn số cùng ngày năm trước "
+            f"({_span(revenue['skill_min'], revenue['skill_max'])} sai số ít hơn). Cộng theo "
+            "tháng thì sai lệch nhỏ hơn nhiều vì ngày cao, ngày thấp bù cho nhau.",
         ),
         _insight(
             "predictive",
-            "Mỗi con số dự báo đi kèm một khoảng",
-            "Dự báo theo ngày không phải con số chắc chắn. Khoảng dự báo 80% của doanh thu trải "
-            f"từ {percent(band['lower_pct'], signed=True)} đến "
-            f"{percent(band['upper_pct'], signed=True)} quanh giá trị dự báo, dựng từ sai số thực "
-            f"tế trong backtest. {coverage_note}, khoảng 80% chứa "
-            f"{_span(intervals['coverage']['80']['min'], intervals['coverage']['80']['max'])} số "
-            "ngày thực tế và khoảng 95% chứa "
-            f"{_span(intervals['coverage']['95']['min'], intervals['coverage']['95']['max'])}. "
-            "Với phần dự báo xa hơn 12 tháng, độ phủ chưa được kiểm chứng.",
+            "Lập kế hoạch theo một khoảng, không theo một con số",
+            "Mỗi ngày dự báo có mức thấp và mức cao: khi thử lại, khoảng 80% chứa "
+            f"{_span(coverage['min'], coverage['max'])} số ngày thực tế. Dùng mức thấp để cam kết "
+            "chi phí, mức cao để chuẩn bị hàng và nhân sự. Phần xa hơn 12 tháng nên xem là tham khảo.",
+        ),
+        _insight(
+            "prescriptive",
+            "Khi nào cần tự điều chỉnh",
+            "Dự báo dựa vào lịch: mùa vụ trong năm, thứ trong tuần, đầu và cuối tháng, Tết, ngày "
+            "lễ, lịch khuyến mãi quen thuộc. Khi có thay đổi lịch không biết trước — đổi giá, "
+            "chương trình khuyến mãi mới, đứt nguồn hàng, mở kênh bán mới — hãy cộng hoặc trừ phần "
+            "ảnh hưởng, rồi cập nhật lại dự báo khi có số tháng mới.",
         ),
     ]
 
 
-def build_insights(marts: AnalyticsMarts, forecast: dict, importance: pd.DataFrame) -> dict:
+def build_insights(marts: AnalyticsMarts, forecast: dict) -> dict:
     """Nhận định của sáu trang phân tích, khoá theo mã trang."""
     return {
         "revenue": _revenue(marts, forecast),
@@ -418,5 +364,5 @@ def build_insights(marts: AnalyticsMarts, forecast: dict, importance: pd.DataFra
         "products": _products(marts),
         "marketing": _marketing(marts, forecast),
         "operations": _operations(marts, forecast),
-        "forecast": _forecast(forecast, importance),
+        "forecast": _forecast(forecast),
     }

@@ -466,6 +466,16 @@
     return html('div', { className: 'card kpi' }, children);
   }
 
+  // Trang tự dựng (render) dùng lại thẻ KPI và đăng ký thẻ biểu đồ để được vẽ lại khi đổi cỡ, đổi giao diện.
+  RF.ui.kpiTile = kpiTile;
+  RF.ui.registerCard = function (card) {
+    activeCards.push(card);
+    card.draw();
+  };
+  RF.ui.unregisterCards = function (cards) {
+    activeCards = activeCards.filter(function (card) { return cards.indexOf(card) < 0; });
+  };
+
   function filterBar(filters, onChange) {
     var form = html('form', { className: 'card filter-bar', 'aria-label': 'Bộ lọc của trang' },
       filters.map(function (filter) {

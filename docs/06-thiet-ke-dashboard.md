@@ -12,22 +12,24 @@ danh sách này.
 
 ## 6.1 Cấu trúc trang
 
-Chín trang, mỗi trang trả lời một câu hỏi, chia bốn nhóm trên thanh bên bên trái. Trang *Tóm tắt* là
-điểm bắt đầu, viết cho người ra quyết định:
+Mười một trang chia năm nhóm trên thanh bên bên trái: Tổng quan · Phân tích · Dự báo · Công cụ ·
+Tài liệu. Trang *Tóm tắt* là điểm bắt đầu, viết cho người ra quyết định:
 
 1. Bốn con số chính.
 2. **Từ dữ liệu đến quyết định**: bốn bước *Đầu vào → Xử lý → Đầu ra → Ứng dụng*, mỗi bước một dòng
-   tóm tắt (13 bảng, giai đoạn và số dòng; kiểm định và ensemble; dự báo 548 ngày kèm khoảng; sai số
-   thấp hơn baseline bao nhiêu) và đường dẫn tới phần chi tiết.
+   tóm tắt (13 bảng, giai đoạn và số dòng; học nhịp bán theo lịch và thử dự báo lại 2021–2022; dự
+   báo 548 ngày kèm mức thấp và mức cao; sát hơn số năm trước bao nhiêu) và đường dẫn tới phần chi
+   tiết.
 3. Xu hướng doanh thu kèm dự báo, và kết luận của từng góc nhìn (mỗi thẻ dẫn tới trang chi tiết).
 4. **Dùng kết quả cho quyết định nào**: sáu bộ phận (tài chính, ban giám đốc, mua hàng – kho,
    marketing, chăm sóc khách hàng, ngành hàng), mỗi bộ phận ghi dùng số nào, nên làm gì (nhận định
    cấp *đề xuất* của trang tương ứng; riêng tài chính dựng từ số dự báo) và trang chứa bằng chứng.
 5. **Trước khi dùng**: giới hạn của dự báo và cách chạy lại với dữ liệu mới bằng một lệnh.
 
-Sáu trang phân tích và dự báo dùng chung một khung từ trên xuống; *Phương pháp* và *Thuật ngữ* là
-trang tài liệu với bố cục riêng. Trang *Phương pháp* ghi nguồn dữ liệu, danh mục 13 bảng, quy trình,
-mô hình, fold kiểm định, năm tài liệu tham khảo về phương pháp (kèm chỗ dự án dùng tới, đường dẫn đã
+Sáu trang phân tích và dự báo dùng chung một khung từ trên xuống; hai trang *Công cụ* (mục 6.6) đi
+theo thứ tự thiết lập → kết quả → tải về; *Phương pháp* và *Thuật ngữ* là trang tài liệu với bố cục
+riêng. Trang *Phương pháp* ghi nguồn dữ liệu, danh mục 13 bảng, quy trình, cách dự báo nói bằng lời
+thường, đầu ra dùng được ngay, năm tài liệu tham khảo về phương pháp (kèm chỗ dự án dùng tới, đường dẫn đã
 kiểm tra) và bảy nguyên tắc thiết kế.
 
 ```text
@@ -37,8 +39,8 @@ kiểm tra) và bảy nguyên tắc thiết kế.
 │ Tổng quan │ Tiêu đề trang = câu hỏi trang trả lời            │
 │ Phân tích │ [Bộ lọc — chỉ ở trang Dự báo]                    │
 │ Dự báo    ├───────────┬───────────┬───────────┬──────────────┤
-│ Tài liệu  │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
-│           ├───────────┴───────────┴───────────┴──────────────┤
+│ Công cụ   │ KPI 1     │ KPI 2     │ KPI 3     │ KPI 4        │  ← đọc trong 5 giây
+│ Tài liệu  ├───────────┴───────────┴───────────┴──────────────┤
 │           │ Điểm chính: Mô tả · Chẩn đoán · Dự báo · Đề xuất │  ← kết luận trước
 │           ├──────────────────────────────────────────────────┤
 │           │ Biểu đồ trọn chiều ngang (chuỗi dài, heatmap)    │  ← khi cần nhiều chỗ
@@ -55,8 +57,8 @@ trang và mỗi biểu đồ có địa chỉ riêng (`#forecast/chart-forecast-
 
 Mỗi trang phân tích có 5–7 biểu đồ, xếp theo câu chuyện của trang. Biểu đồ cần nhiều chỗ chiếm trọn
 chiều ngang: chuỗi thời gian dài, heatmap nhiều cột, và các biểu đồ khép lại câu chuyện của trang
-(10 sản phẩm lãi nhất và 10 sản phẩm lỗ nhất; tác động của hết hàng lên tỷ lệ đáp ứng; các nhóm đặc
-trưng mà mô hình dựa vào). Đây là lựa chọn cho từng biểu đồ (thuộc tính `wide` trong
+(10 sản phẩm lãi nhất và 10 sản phẩm lỗ nhất; tác động của hết hàng lên tỷ lệ đáp ứng; dự báo thử
+lại 2021–2022 đặt cạnh số thực tế). Đây là lựa chọn cho từng biểu đồ (thuộc tính `wide` trong
 `web/assets/js/pages.js`), không phải quy tắc tự động theo độ dài nhãn. Còn lại xếp lưới hai cột,
 và số biểu đồ hẹp trên mỗi trang là số chẵn để không còn ô trống ở hàng cuối.
 
@@ -76,10 +78,11 @@ và số biểu đồ hẹp trên mỗi trang là số chẵn để không còn 
 
 ### 1. Mỗi trang trả lời một câu hỏi kinh doanh
 
-**Áp dụng.** Chín trang chia bốn nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Tài liệu),
-mỗi trang mở đầu bằng câu hỏi nó trả lời. Trang Tóm tắt gom bốn con số chính, xu hướng doanh thu và
-kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ trên xuống theo thứ tự KPI → điểm
-chính → biểu đồ. Người đọc nắm ý chính trong vài giây trước khi xem chi tiết.
+**Áp dụng.** Mười một trang chia năm nhóm trên thanh bên (Tổng quan · Phân tích · Dự báo · Công cụ
+· Tài liệu), mỗi trang mở đầu bằng câu hỏi nó trả lời hoặc việc nó giúp làm. Trang Tóm tắt gom bốn
+con số chính, xu hướng doanh thu và kết luận của từng góc nhìn; các trang phân tích và dự báo đọc từ
+trên xuống theo thứ tự KPI → điểm chính → biểu đồ; hai trang công cụ đi theo thứ tự thiết lập → kết
+quả → tải về. Người đọc nắm ý chính trong vài giây trước khi xem chi tiết.
 
 **Nguồn.**
 [TechTarget — 10 dashboard design principles and best practices](https://www.techtarget.com/data-technologies/tip/10-dashboard-design-principles-and-best-practices) ·
@@ -221,19 +224,54 @@ Giao diện tối là một bảng màu **được chọn riêng** trên nền t
 | Thuộc tính tuỳ biến CSS cho màu và khoảng cách | Đổi giao diện sáng/tối bằng một thuộc tính trên thẻ `<html>`; biểu đồ đọc màu từ CSS khi vẽ lại |
 | Câu chữ nhận định sinh từ Python | Con số trong câu chữ và trên biểu đồ cùng một nguồn, không thể lệch |
 
-## 6.6 Các kiểm tra đã thực hiện
+## 6.6 Hai trang công cụ và nội dung dành cho người dùng
+
+**Trang web chỉ chứa thứ người dùng cần để dùng.** Con số, mức thấp – mức cao, mức tin cậy nói
+bằng lời thường ("thử dự báo lại 24 tháng, mỗi tháng lệch trung bình 10,5%") và khi nào cần tự điều
+chỉnh. Đánh giá kỹ thuật (MAE và R² từng fold, so sánh từng mô hình, trọng số ensemble, SHAP) không
+nằm trên trang mà ở `docs/05-ket-qua.md`, các tệp trong `outputs/backtest/`, `outputs/explain/` và
+bản đánh giá trên Notion. Trang *Dự báo* vì vậy chỉ còn bộ lọc chỉ tiêu và khoảng 80% / 95%, bốn
+KPI (tổng năm tới, tháng cao điểm, tháng thấp điểm, lệch trung bình mỗi tháng) và ba biểu đồ (lịch
+sử và dự báo theo tháng; dự báo theo ngày kèm khoảng; dự báo thử lại 2021–2022 cạnh số thực tế).
+
+**Lập kế hoạch** (`#plan`). Đầu vào: kỳ kế hoạch (tháng từ – đến), kịch bản (thận trọng, cơ sở,
+tích cực), dự phòng nhập hàng (0–50%), đặt hàng trước khi bán (cùng tháng, 1 hoặc 2 tháng). Đầu ra:
+bốn KPI, cảnh báo tháng lỗ gộp, biểu đồ doanh thu kế hoạch – ngân sách nhập hàng – cùng kỳ năm
+trước kèm vùng thận trọng – tích cực, bảng 12 tháng có dòng tổng, tải CSV và in. Kịch bản lấy từ
+sai lệch theo tháng của chính dự báo trên 24 tháng thử lại (2021–2022): thận trọng là mức chỉ khoảng
+1/10 số tháng bán thấp hơn, tích cực là mức chỉ khoảng 1/10 số tháng vượt qua. Giá vốn đi theo tỷ lệ
+giá vốn / doanh thu dự báo của từng tháng; ngân sách nhập hàng = giá vốn × (1 + dự phòng); tiền chi
+của tháng *m* là ngân sách của tháng *m + thời gian đặt trước*.
+
+**Dự báo dữ liệu riêng** (`#own-data`). Người dùng chọn tệp CSV doanh thu theo ngày (hoặc theo đơn
+hàng, các dòng cùng ngày được cộng dồn). Trình duyệt tự nhận dấu phân cách, kiểu số Việt Nam
+(`1.234.567,5`), ngày `31/12/2022` hoặc `2022-12-31`, tự đoán cột và cho đổi lại. Kiểm tra báo lỗi
+kèm lý do (ít hơn 2 năm dữ liệu) và lưu ý kèm số dòng (dòng không đọc được, ngày trống, ngày âm).
+Kết quả: mức tin cậy (tốt / trung bình / thấp), bốn KPI, biểu đồ thực tế – dự báo theo tháng kèm
+vùng dao động, biểu đồ thử dự báo lại 12 tháng gần nhất, bảng dự báo theo tháng và nút tải dự báo
+theo ngày. Tệp không rời khỏi máy: mọi phép tính chạy trong `web/assets/js/forecast-core.js`.
+
+Lõi tính của trang này là bản rút gọn chạy được trong trình duyệt: trung bình đều của số cùng ngày
+năm trước và một hồi quy Ridge trên 34 đặc trưng lịch (mùa vụ Fourier, thứ trong tuần, đầu – cuối
+tháng, 10 ngày lễ, 4 giai đoạn quanh Tết), mức doanh thu lấy theo 365 ngày gần nhất. Cách kiểm tra
+và giới hạn của lõi này được đánh giá chi tiết trên Notion; `tests/test_web_tools.py` chạy đúng tệp
+đó bằng Node.
+
+## 6.7 Các kiểm tra đã thực hiện
 
 | Kiểm tra | Kết quả |
 |---|---|
-| Hiển thị cả chín trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
+| Hiển thị cả mười một trang, không lỗi trên bảng điều khiển của trình duyệt | Đạt |
 | Giao diện sáng và tối | Đạt |
-| Bộ lọc trang Dự báo (biến mục tiêu, fold, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
+| Bộ lọc trang Dự báo (chỉ tiêu, khoảng 80% / 95% / cả hai) cập nhật KPI và biểu đồ | Đạt |
+| Lập kế hoạch: đổi kỳ, kịch bản, dự phòng, đặt hàng trước cập nhật ngay; dự phòng 80% hiện lỗi ngay dưới ô, kết quả mờ đi, nút tải và in bị khoá | Đạt |
+| Dự báo dữ liệu riêng: dữ liệu mẫu 730 ngày cho mức tin cậy, KPI, hai biểu đồ, bảng tháng và tệp tải về; tệp 3 dòng bị từ chối kèm lý do và số dòng lỗi | Đạt |
 | Biểu đồ khoảng dự báo: vùng mờ, tooltip cận dưới – cận trên, hai cột cận trong bảng số liệu, giao diện sáng và tối | Đạt |
 | Tooltip khi rê chuột, chuyển biểu đồ ↔ bảng số liệu, bấm chú giải để ẩn/hiện chuỗi (luôn giữ ít nhất một chuỗi) | Đạt |
 | Tải CSV: đúng tên tệp, đủ dòng, có BOM cho Excel, hiện thông báo | Đạt |
 | Tìm kiếm không dấu (`ton kho` → "tồn kho"), chọn kết quả bằng bàn phím, mở đúng biểu đồ hoặc thuật ngữ | Đạt |
 | Nút ⓘ mở giải thích thuật ngữ, đóng bằng Esc hoặc bấm ra ngoài | Đạt |
-| Chiều rộng 390 px và 1024 px, cả chín trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
+| Chiều rộng 390 px và 1024 px, cả mười một trang, giao diện sáng và tối: không tràn ngang, không tiêu đề hay con số KPI nào bị cắt | Đạt (kiểm tra tự động trên trang) |
 | Ngăn kéo điều hướng ở 390 px: mở, đóng bằng Esc, phần nội dung phía sau bị khoá (`inert`) khi ngăn kéo mở | Đạt |
 | Tương phản chữ trong ô màu, đo trên trang ở giao diện sáng và tối | Đạt: thấp nhất 4,60:1 (ô heatmap) và 4,77:1 (thanh phân đoạn) |
 | Kiểm tra bảng màu cho người mù màu, giao diện sáng và tối | Đạt (có cảnh báo tương phản với nền ở một số màu, đã bù bằng chú giải và bảng số liệu) |
