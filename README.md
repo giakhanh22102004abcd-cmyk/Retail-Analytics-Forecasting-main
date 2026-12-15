@@ -1,3 +1,5 @@
+[![Dự báo doanh thu bán lẻ · Đặng Gia Khánh](docs/images/portfolio-cover.jpg)](https://giakhanh22102004abcd-cmyk.github.io/#du-an-retail)
+
 # Dự báo doanh thu bán lẻ · Retail Analytics & Forecasting
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-retail) · [Nhật ký dự án](https://app.notion.com/p/D-b-o-doanh-thu-b-n-l-3639a2d4506982d99a64018418438f0f) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf)
@@ -8,15 +10,23 @@
 
 ## Kết quả và phạm vi
 
-Sai số tuyệt đối trung bình theo ngày (MAE) của dự báo doanh thu giảm **23,0–24,4%** so với cách dùng số liệu cùng ngày năm trước. Bảng giữ nguyên đơn vị tiền tệ trong dữ liệu vì nguồn không ghi rõ loại tiền.
+Mô hình kết hợp giảm **23,0–24,4%** sai số tuyệt đối trung bình theo ngày (MAE) khi dự báo doanh thu. Mốc so sánh lấy doanh thu cùng ngày năm trước. Bảng giữ nguyên đơn vị tiền tệ của dữ liệu vì nguồn không ghi rõ loại tiền.
 
-| Kỳ kiểm định | MAE của mốc so sánh | MAE mô hình kết hợp | Mức giảm MAE | R² mô hình |
-| --- | ---: | ---: | ---: | ---: |
-| A · Năm 2022 | 837.704 | 643.700 | 23,2% | 0,726 |
-| B · Năm 2021 | 704.202 | 542.232 | 23,0% | 0,803 |
-| C · 07/2021–06/2022 | 799.740 | 604.593 | 24,4% | 0,767 |
+| Kỳ kiểm định | MAE mốc | MAE mô hình |
+| --- | ---: | ---: |
+| A · 2022 | 837.704 | **643.700** |
+| B · 2021 | 704.202 | **542.232** |
+| C · 07/2021–06/2022 | 799.740 | **604.593** |
 
-**Ba kỳ kiểm định có phần trùng nhau.** Mỗi kỳ kéo dài 365 ngày. Kỳ C có sáu tháng trùng A và sáu tháng trùng B. Nhóm chọn trọng số cho mỗi kỳ từ hai kỳ còn lại, nên đây là kết quả đối chiếu lịch sử trên giai đoạn 2021–2022. Tệp dự báo cuối trải dài **548 ngày** từ 01/01/2023 đến 01/07/2024. Độ chính xác trên trọn 548 ngày chưa được đo.
+**Ba kỳ kiểm định có phần trùng nhau.** Mỗi kỳ kéo dài 365 ngày. Kỳ C có sáu tháng trùng A và sáu tháng trùng B. Nhóm chọn trọng số cho mỗi kỳ từ hai kỳ còn lại. Kết quả phản ánh giai đoạn 2021–2022.
+
+| Kỳ | Mức giảm MAE | R² mô hình |
+| --- | ---: | ---: |
+| A | **23,2%** | 0,726 |
+| B | **23,0%** | 0,803 |
+| C | **24,4%** | 0,767 |
+
+Tệp dự báo cuối trải dài **548 ngày** từ 01/01/2023 đến 01/07/2024. Độ chính xác trên trọn 548 ngày chưa được đo.
 
 ## Cách kiểm chứng
 
@@ -37,19 +47,15 @@ Sai số tuyệt đối trung bình theo ngày (MAE) của dự báo doanh thu g
 Có thể mở `web/index.html` trong bản tải về hoặc đọc [notebook đã chạy](notebooks/retail_analytics_report.ipynb). Hai cách này dùng được ngay cả khi thiếu dữ liệu thô.
 
 <details>
-<summary>Xem các trang phân tích, lập kế hoạch và xếp hạng khách</summary>
+<summary>Xem các trang phân tích và lập kế hoạch</summary>
 
-| Tóm tắt | Marketing |
-|---|---|
-| ![Trang Tóm tắt](docs/images/dashboard-overview.png) | ![Trang Marketing](docs/images/dashboard-marketing.png) |
+![Tổng quan kinh doanh](docs/images/dashboard-overview.png)
 
-| Lập kế hoạch | Dự báo dữ liệu riêng (dữ liệu mẫu) |
-|---|---|
-| ![Trang Lập kế hoạch, doanh thu kế hoạch, ngân sách nhập hàng và cảnh báo tháng lỗ gộp](docs/images/dashboard-plan.png) | ![Trang Dự báo dữ liệu riêng, mức tin cậy, dự báo 12 tháng kèm vùng dao động](docs/images/dashboard-own-data.png) |
-
-| Khách ưu tiên | Xếp hạng khách (dữ liệu mẫu tự sinh) |
-|---|---|
-| ![Trang Khách ưu tiên, kiểm chứng 7 năm, dự kiến so với thực tế, kế hoạch 2023 theo nhóm](docs/images/dashboard-priority.png) | ![Trang Xếp hạng khách, kết luận kiểm chứng trên 12 tháng cuối, KPI, cảnh báo số dự kiến, biểu đồ so với chọn ngẫu nhiên](docs/images/dashboard-customer-tool.png) |
+- [Marketing](docs/images/dashboard-marketing.png) tổng hợp kết quả theo chương trình.
+- [Lập kế hoạch](docs/images/dashboard-plan.png) hiển thị doanh thu dự kiến, ngân sách nhập hàng và tháng có nguy cơ lỗ gộp.
+- [Dự báo trên dữ liệu mẫu](docs/images/dashboard-own-data.png) minh họa dự báo 12 tháng cùng khoảng dao động.
+- [Khách hàng ưu tiên](docs/images/dashboard-priority.png) đối chiếu dự kiến với thực tế trong bảy năm và trình bày kế hoạch 2023 theo nhóm.
+- [Xếp hạng khách trên dữ liệu mô phỏng](docs/images/dashboard-customer-tool.png) so sánh với chọn ngẫu nhiên trong 12 tháng cuối.
 
 </details>
 
@@ -74,14 +80,21 @@ python -m retail_forecasting run
 python -m retail_forecasting sql
 ```
 
-| Lệnh | Việc làm | Đầu ra |
-|---|---|---|
-| `validate` | Kiểm định dữ liệu thô, dừng ngay nếu sai | Báo cáo trên màn hình |
-| `analytics` | Dựng 40 bảng phân tích và bộ KPI | `data/processed/` |
-| `forecast` | Backtest ba fold (baseline + ba mô hình) → ensemble → dự báo 548 ngày kèm khoảng → giải thích | `outputs/backtest/`, `outputs/forecast/`, `outputs/explain/` |
-| `dashboard` | Đóng gói dữ liệu cho giao diện web | `web/data/dashboard-data.js` |
-| `run` | Bốn giai đoạn trên theo thứ tự | Tất cả ở trên |
-| `sql` | Chạy tám truy vấn SQL trên dữ liệu thô | `outputs/sql/` |
+| Lệnh | Kết quả |
+| --- | --- |
+| `validate` | Kiểm tra dữ liệu đầu vào |
+| `analytics` | 40 bảng phân tích và bộ KPI |
+| `forecast` | Sai số, dự báo và diễn giải |
+| `dashboard` | Dữ liệu hiển thị trên web |
+| `run` | Chạy tuần tự bốn bước trên |
+| `sql` | Kết quả tám truy vấn SQLite |
+
+Nếu dữ liệu đầu vào sai, `validate` dừng và báo lỗi trên màn hình. Các bước còn lại ghi kết quả theo từng thư mục.
+
+- `data/processed/` chứa các bảng phân tích.
+- `outputs/backtest/` chứa kết quả của mốc so sánh, ba mô hình và mô hình kết hợp trên ba kỳ.
+- `outputs/forecast/` chứa dự báo 548 ngày kèm khoảng dự báo. Phần giải thích nằm trong `outputs/explain/`.
+- `web/data/dashboard-data.js` cung cấp dữ liệu cho giao diện. Kết quả SQL nằm trong `outputs/sql/`.
 
 <details>
 <summary>Tạo lại riêng bảng điều khiển, notebook hoặc cấu hình dự báo cũ</summary>
@@ -103,15 +116,15 @@ python -m retail_forecasting --blend-selection primary_fold forecast
 
 ## Tài liệu kỹ thuật
 
-| # | Tài liệu | Nội dung |
-|---|---|---|
-| 1 | [Bài toán](docs/01-bai-toan.md) | Bối cảnh, hai nhiệm vụ, thước đo, ràng buộc, sản phẩm bàn giao |
-| 2 | [Dữ liệu](docs/02-du-lieu.md) | Từ điển 13 bảng, quan hệ, các cột tiền tệ, cách khuyến mãi được ghi nhận, kiểm định |
-| 3 | [Kiến trúc](docs/03-kien-truc.md) | Luồng dữ liệu, cấu trúc thư mục, trách nhiệm từng module, kiểm thử, CI |
-| 4 | [Phương pháp dự báo](docs/04-phuong-phap-du-bao.md) | Đặc trưng, mô hình, baseline, kiểm định, ensemble, khoảng dự báo, giới hạn |
-| 5 | [Kết quả](docs/05-ket-qua.md) | Phát hiện kinh doanh, sai số dự báo, cách đọc trung thực |
-| 6 | [Thiết kế dashboard](docs/06-thiet-ke-dashboard.md) | Bảy nguyên tắc thiết kế, hệ màu, khả năng tiếp cận, nguồn tham khảo |
-| — | [Lớp SQL](sql/README.md) | Tám truy vấn, kỹ thuật dùng trong từng truy vấn, cách đối chiếu |
+| Tài liệu | Nội dung chính |
+| --- | --- |
+| [Bài toán](docs/01-bai-toan.md) | Nhiệm vụ, thước đo và sản phẩm bàn giao |
+| [Dữ liệu](docs/02-du-lieu.md) | Quan hệ 13 bảng, tiền tệ và khuyến mãi |
+| [Kiến trúc](docs/03-kien-truc.md) | Luồng xử lý, kiểm thử và CI |
+| [Dự báo](docs/04-phuong-phap-du-bao.md) | Đặc trưng, mô hình và kiểm định |
+| [Kết quả](docs/05-ket-qua.md) | Phân tích kinh doanh và sai số |
+| [Giao diện](docs/06-thiet-ke-dashboard.md) | Thiết kế và khả năng tiếp cận |
+| [SQL](sql/README.md) | Tám truy vấn và cách đối chiếu |
 
 <details>
 <summary>Tài liệu nghiên cứu về dự báo và phân tích khách hàng</summary>
