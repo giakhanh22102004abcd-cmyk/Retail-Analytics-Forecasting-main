@@ -155,8 +155,8 @@ Nhánh `redesign/modern-retail-dashboard` làm mới toàn bộ lớp trình bà
 
 ### Hệ thống hình ảnh
 
-- **Nền và bề mặt:** nền xám xanh rất nhạt có lớp lưới chấm nhẹ, thẻ màu trắng bán trong suốt, viền mảnh và bóng dịu; phần điều hướng dùng mực xanh navy sâu để tạo độ tương phản rõ.
-- **Màu hành động:** xanh ngọc `#16B8A7` dùng cho trạng thái đang chọn, liên kết và CTA. Màu xanh dương, cam, vàng và tím trong biểu đồ vẫn gắn với thực thể dữ liệu, không đổi theo thứ hạng.
+- **Nền và bề mặt:** nền xám xanh rất nhạt có lớp lưới chấm nhẹ, thẻ màu trắng bán trong suốt, viền mảnh và bóng dịu; phần điều hướng dùng lớp xanh trắng mờ ở giao diện sáng và xanh navy sâu ở giao diện tối để giữ tương phản rõ.
+- **Màu hành động:** giao diện sáng dùng xanh dương `#246BCE`; giao diện tối chuyển sang xanh ngọc `#5EE7D4` cho trạng thái đang chọn, liên kết và CTA. Màu xanh dương, cam, vàng và tím trong biểu đồ vẫn gắn với thực thể dữ liệu, không đổi theo thứ hạng.
 - **Phân cấp:** trang có tiêu đề dạng editorial, đoạn dẫn giải thích ý nghĩa kinh doanh, KPI ở đầu trang và các biểu đồ trong card có khoảng thở. Hiệu ứng kính chỉ áp dụng cho thanh trên, bộ tìm kiếm và lớp nổi để nội dung vẫn rõ ràng.
 - **Kiểu chữ:** Be Vietnam Pro (fallback sang phông hệ thống), tiêu đề dùng tracking âm nhẹ, nhãn dữ liệu viết hoa nhỏ và số liệu dùng kích thước lớn để quét nhanh.
 
