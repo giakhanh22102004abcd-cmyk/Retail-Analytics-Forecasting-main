@@ -87,3 +87,59 @@ tests/                    123 tests (the 38 data-dependent ones skip when data/r
 docs/                     problem, data, architecture, forecasting method, results, dashboard design
 .github/workflows/        CI and GitHub Pages deployment
 ```
+
+
+## Modern web interface · Retail Analytics
+
+The `redesign/modern-retail-dashboard` branch refreshes the presentation layer of `web/index.html` while keeping the generated pipeline data and existing chart builders intact. The goal is a calm daily working tool: quick to scan on a large screen, comfortable on mobile, and explicit enough to audit every number.
+
+### Visual system
+
+- **Canvas and surfaces:** a pale blue-gray canvas with a quiet dot-grid texture, translucent white cards, fine borders and soft shadows. The navigation rail uses deep ink navy to keep the information hierarchy clear.
+- **Action color:** mint `#16B8A7` marks the active route, links and primary actions. Blue, orange, yellow and violet chart colors remain tied to data entities rather than changing with rank.
+- **Hierarchy:** every route starts with an editorial page title, a business context lead, top-line KPIs and chart cards with generous spacing. Glass treatment is limited to the top bar, search and floating layers so charts stay readable.
+- **Type:** Be Vietnam Pro with system fallbacks. Titles use a restrained negative tracking, labels use compact uppercase styling, and values are sized for fast scanning.
+
+### Routes and deep links
+
+The dashboard continues to use hash routing so a page or an individual chart can be shared directly:
+
+| Page | Hash | What it contains |
+| --- | --- | --- |
+| Summary | `#summary` | Executive picture, KPIs, trends and key observations |
+| Revenue | `#revenue` | Revenue, COGS, gross margin, seasonality and category mix |
+| Customers | `#customers` | RFM, new/returning customers, cohorts and order value |
+| Products | `#products` | Categories, margin, returns and product ranking |
+| Marketing | `#marketing` | Promotions, campaigns, conversion and traffic sources |
+| Operations | `#operations` | Delivery, regions, stock flags and stockout impact |
+| Forecast | `#forecast` | Targets, intervals, backtests and monthly/daily forecasts |
+| Priority customers | `#priority` | Ranking validation, repeat buyers and retention plan |
+| Assortment | `#assortment` | A-list persistence, stockouts, forecastability and matrix views |
+| Tools | `#tools` | Forecasting with sample data and simulated customer ranking |
+
+Each chart has a stable identifier, for example `#revenue/chart-revenue-monthly` or `#forecast/chart-forecast-backtest`. These links are suitable for reports, issues and meeting notes.
+
+### Motion and accessibility
+
+- Cards, KPIs and page headings enter with a short lift under half a second. Hover lifts a card by a few pixels and changes its shadow, providing feedback without distracting from the data.
+- The top bar stays visible while scrolling and uses a light blur layer. Tooltips and search results use a floating surface with a defined border.
+- At widths below 1,050px, KPIs become two columns; below 720px, they become one column, spacing is reduced and wide charts remain horizontally scrollable when necessary.
+- `prefers-reduced-motion: reduce` disables transitions, hover animation and smooth scrolling. Focus rings, the skip link, chart labels and contrast tokens continue to work with keyboard and screen-reader use.
+- Light/dark mode still uses `localStorage` under `rf-theme`; text and chart colors have separate dark-surface tokens.
+
+### Quick verification
+
+Open `web/index.html` to check hash navigation and the bundled sample data. For source-level checks:
+
+```bash
+python -m ruff check .
+python -m pytest
+```
+
+To view the interface without installing Python dependencies, run a static HTTP server from `web/`:
+
+```bash
+python -m http.server 8000 --directory web
+```
+
+Then open `http://localhost:8000/#summary`.
