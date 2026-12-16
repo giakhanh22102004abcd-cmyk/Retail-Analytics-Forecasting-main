@@ -175,7 +175,7 @@ Dashboard vẫn định tuyến bằng hash để có thể chia sẻ trực ti�
 | Dự báo | `#forecast` | Mục tiêu, khoảng dự báo, backtest và dự báo theo tháng/ngày |
 | Khách ưu tiên | `#priority` | Kiểm chứng xếp hạng, nhóm mua lại và kế hoạch chăm sóc |
 | Danh mục | `#assortment` | Độ bền nhóm A, hết hàng, khả năng dự báo và ma trận |
-| Công cụ | `#tools` | Dự báo trên dữ liệu mẫu và xếp hạng khách hàng mô phỏng |
+| Lập kế hoạch | `#plan` | Lập ngân sách, doanh thu dự kiến và rủi ro biên gộp |\n| Dữ liệu riêng | `#own-data` | Dự báo từ CSV doanh thu ngày do người dùng cung cấp |\n| Công cụ khách hàng | `#customer-tool` | Xếp hạng khách hàng trên tệp đơn hàng mô phỏng |
 
 Mỗi biểu đồ có một mã ổn định, ví dụ `#revenue/chart-revenue-monthly` hoặc `#forecast/chart-forecast-backtest`. Các liên kết này phù hợp để đưa vào báo cáo, issue hoặc tài liệu họp.
 
@@ -183,7 +183,7 @@ Mỗi biểu đồ có một mã ổn định, ví dụ `#revenue/chart-revenue-
 
 - Card, KPI và tiêu đề vào trang bằng chuyển động nâng nhẹ dưới nửa giây; hover chỉ nâng card vài pixel và thay đổi bóng để tạo phản hồi không gây xao nhãng.
 - Thanh trên giữ vị trí khi cuộn, có nền mờ nhẹ; tooltip và ô tìm kiếm dùng lớp nổi có viền rõ.
-- Ở màn hình dưới 1.050px, KPI chuyển thành hai cột; dưới 720px, chuyển thành một cột, giảm khoảng đệm và giữ biểu đồ cuộn ngang khi cần.
+- Ở màn hình dưới 960px, thanh bên chuyển thành ngăn kéo và KPI co về hai cột; dưới 600px, bố cục chuyển sang một cột, giảm khoảng đệm và giữ bảng dữ liệu có thể cuộn ngang khi cần.
 - `prefers-reduced-motion: reduce` tắt chuyển cảnh, hover animation và smooth scroll. Focus ring, skip link, nhãn biểu đồ và màu tương phản tiếp tục hoạt động khi dùng bàn phím hoặc trình đọc màn hình.
 - Chế độ sáng/tối vẫn dùng `localStorage` với khóa `rf-theme`; các màu văn bản và biểu đồ có token riêng cho nền tối.
 
