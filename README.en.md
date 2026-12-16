@@ -125,7 +125,7 @@ Each chart has a stable identifier, for example `#revenue/chart-revenue-monthly`
 
 - Cards, KPIs and page headings enter with a short lift under half a second. Hover lifts a card by a few pixels and changes its shadow, providing feedback without distracting from the data.
 - The top bar stays visible while scrolling and uses a light blur layer. Tooltips and search results use a floating surface with a defined border.
-- At widths below 1,050px, KPIs become two columns; when the content region is below 820px, charts switch to one column. On very narrow screens, spacing is reduced and data tables can scroll horizontally when needed.
+- Below 960px, the sidebar becomes a drawer and KPIs use two columns; below 600px, the layout becomes one column, spacing is reduced and data tables remain horizontally scrollable when needed.
 - `prefers-reduced-motion: reduce` disables transitions, hover animation and smooth scrolling. Focus rings, the skip link, chart labels and contrast tokens continue to work with keyboard and screen-reader use.
 - Light/dark mode still uses `localStorage` under `rf-theme`; text and chart colors have separate dark-surface tokens.
 
