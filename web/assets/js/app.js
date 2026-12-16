@@ -23,7 +23,7 @@
   var closeButton = document.getElementById('nav-close');
 
   var THEME_KEY = 'rf-theme';
-  var SITE = 'Fashion Retail Forecasting';
+  var SITE = 'Retail Intelligence';
   var narrowQuery = global.matchMedia('(max-width: 960px)');
   var reducedMotion = global.matchMedia('(prefers-reduced-motion: reduce)');
 
