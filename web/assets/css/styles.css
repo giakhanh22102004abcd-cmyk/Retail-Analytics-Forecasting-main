@@ -2548,9 +2548,9 @@ body {
 .insight:hover { background:color-mix(in srgb,var(--surface-2) 38%,var(--surface)); }
 .area-grid { gap:18px; }
 .area-card { min-height:180px; padding:20px; }
-.data-table thead th { background:color-mix(in srgb,var(--surface-2) 78%,transparent); letter-spacing:.03em; text-transform:uppercase; font-size:11px; }
-.data-table tbody tr { transition:background-color 160ms ease,transform 160ms ease; }
-.data-table tbody tr:hover { background:var(--hover); }
+.data thead th { background:color-mix(in srgb,var(--surface-2) 78%,transparent); letter-spacing:.03em; text-transform:uppercase; font-size:11px; }
+.data tbody tr { transition:background-color 160ms ease,transform 160ms ease; }
+.data tbody tr:hover { background:var(--hover); }
 .app-footer { background:color-mix(in srgb,var(--surface-2) 42%,transparent); border-top-color:var(--border); }
 .content > * { animation:rf-rise-in 520ms cubic-bezier(.22,1,.36,1) both; }
 .content > *:nth-child(2) { animation-delay:50ms; }
@@ -2571,4 +2571,19 @@ body {
 @media (prefers-reduced-motion:reduce) {
   .content > *,.page-header::before { animation:none !important; transition:none !important; }
   .card:hover,.nav-link:hover,.brand:hover,.ghost-button:hover,.legend-item:hover { transform:none; }
+}
+
+
+/* Respect the operating-system dark preference until the user explicitly chooses a theme. */
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) {
+    --page:#07111f; --surface:#0e1c2e; --surface-2:#13253b; --ink:#e9f4ff; --ink-2:#9eafc2;
+    --grid:#25384d; --axis:#60758b; --border:rgba(215,234,255,.11); --border-strong:rgba(215,234,255,.2);
+    --hover:rgba(94,231,212,.09); --shadow:0 16px 38px rgba(0,0,0,.22),0 1px 2px rgba(0,0,0,.3);
+    --shadow-pop:0 26px 72px rgba(0,0,0,.45),0 0 0 1px rgba(215,234,255,.08);
+    --accent:#5ee7d4; --accent-soft:rgba(94,231,212,.13); --on-accent:#07111f;
+    --series-1:#59a6ff; --series-2:#ff8b6e; --series-3:#5ee7d4; --series-4:#ffd166; --series-5:#c994ff;
+    --series-6:#7ee8b2; --series-7:#8ea3ff; --series-8:#ff7088; --pos:#5ee7d4; --neg:#ff7188;
+    --delta-good:#5ee7d4; --delta-bad:#ff8d9e; --warn:#ffd166;
+  }
 }
