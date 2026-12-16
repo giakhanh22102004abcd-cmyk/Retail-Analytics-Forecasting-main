@@ -115,7 +115,9 @@ The dashboard continues to use hash routing so a page or an individual chart can
 | Forecast | `#forecast` | Targets, intervals, backtests and monthly/daily forecasts |
 | Priority customers | `#priority` | Ranking validation, repeat buyers and retention plan |
 | Assortment | `#assortment` | A-list persistence, stockouts, forecastability and matrix views |
-| Tools | `#tools` | Forecasting with sample data and simulated customer ranking |
+| Planner | `#plan` | Plan revenue and purchasing budget |
+| Own-data forecast | `#own-data` | Forecast from your daily revenue file |
+| Customer ranking | `#customer-tool` | Rank customers from your order file |
 
 Each chart has a stable identifier, for example `#revenue/chart-revenue-monthly` or `#forecast/chart-forecast-backtest`. These links are suitable for reports, issues and meeting notes.
 
@@ -123,7 +125,7 @@ Each chart has a stable identifier, for example `#revenue/chart-revenue-monthly`
 
 - Cards, KPIs and page headings enter with a short lift under half a second. Hover lifts a card by a few pixels and changes its shadow, providing feedback without distracting from the data.
 - The top bar stays visible while scrolling and uses a light blur layer. Tooltips and search results use a floating surface with a defined border.
-- At widths below 1,050px, KPIs become two columns; below 720px, they become one column, spacing is reduced and wide charts remain horizontally scrollable when necessary.
+- At widths below 1,050px, KPIs become two columns; when the content region is below 820px, charts switch to one column. On very narrow screens, spacing is reduced and data tables can scroll horizontally when needed.
 - `prefers-reduced-motion: reduce` disables transitions, hover animation and smooth scrolling. Focus rings, the skip link, chart labels and contrast tokens continue to work with keyboard and screen-reader use.
 - Light/dark mode still uses `localStorage` under `rf-theme`; text and chart colors have separate dark-surface tokens.
 
