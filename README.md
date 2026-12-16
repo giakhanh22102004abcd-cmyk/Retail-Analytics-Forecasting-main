@@ -175,7 +175,9 @@ Dashboard vẫn định tuyến bằng hash để có thể chia sẻ trực ti�
 | Dự báo | `#forecast` | Mục tiêu, khoảng dự báo, backtest và dự báo theo tháng/ngày |
 | Khách ưu tiên | `#priority` | Kiểm chứng xếp hạng, nhóm mua lại và kế hoạch chăm sóc |
 | Danh mục | `#assortment` | Độ bền nhóm A, hết hàng, khả năng dự báo và ma trận |
-| Lập kế hoạch | `#plan` | Lập ngân sách, doanh thu dự kiến và rủi ro biên gộp |\n| Dữ liệu riêng | `#own-data` | Dự báo từ CSV doanh thu ngày do người dùng cung cấp |\n| Công cụ khách hàng | `#customer-tool` | Xếp hạng khách hàng trên tệp đơn hàng mô phỏng |
+| Lập kế hoạch | `#plan` | Lập ngân sách, doanh thu dự kiến và rủi ro biên gộp |
+| Dữ liệu riêng | `#own-data` | Dự báo từ CSV doanh thu ngày do người dùng cung cấp |
+| Công cụ khách hàng | `#customer-tool` | Xếp hạng khách hàng trên tệp đơn hàng mô phỏng |
 
 Mỗi biểu đồ có một mã ổn định, ví dụ `#revenue/chart-revenue-monthly` hoặc `#forecast/chart-forecast-backtest`. Các liên kết này phù hợp để đưa vào báo cáo, issue hoặc tài liệu họp.
 
