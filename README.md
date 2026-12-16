@@ -147,3 +147,61 @@ python -m retail_forecasting --blend-selection primary_fold forecast
 ---
 
 [Đặng Gia Khánh](https://giakhanh22102004abcd-cmyk.github.io/) · [Liên hệ](https://giakhanh22102004abcd-cmyk.github.io/#lien-he) · [GitHub](https://github.com/giakhanh22102004abcd-cmyk)
+
+
+## Giao diện web mới · Modern Retail Analytics
+
+Nhánh `redesign/modern-retail-dashboard` làm mới toàn bộ lớp trình bày của `web/index.html` mà vẫn dùng chung dữ liệu sinh từ pipeline và các bộ dựng biểu đồ hiện có. Mục tiêu là biến dashboard thành một công cụ làm việc hằng ngày: đọc nhanh ở màn hình lớn, dùng được trên điện thoại, và giữ đủ ngữ cảnh để kiểm tra con số.
+
+### Hệ thống hình ảnh
+
+- **Nền và bề mặt:** nền xám xanh rất nhạt có lớp lưới chấm nhẹ, thẻ màu trắng bán trong suốt, viền mảnh và bóng dịu; phần điều hướng dùng lớp xanh trắng mờ ở giao diện sáng và xanh navy sâu ở giao diện tối để giữ tương phản rõ.
+- **Màu hành động:** giao diện sáng dùng xanh dương `#246BCE`; giao diện tối chuyển sang xanh ngọc `#5EE7D4` cho trạng thái đang chọn, liên kết và CTA. Màu xanh dương, cam, vàng và tím trong biểu đồ vẫn gắn với thực thể dữ liệu, không đổi theo thứ hạng.
+- **Phân cấp:** trang có tiêu đề dạng editorial, đoạn dẫn giải thích ý nghĩa kinh doanh, KPI ở đầu trang và các biểu đồ trong card có khoảng thở. Hiệu ứng kính chỉ áp dụng cho thanh trên, bộ tìm kiếm và lớp nổi để nội dung vẫn rõ ràng.
+- **Kiểu chữ:** Be Vietnam Pro (fallback sang phông hệ thống), tiêu đề dùng tracking âm nhẹ, nhãn dữ liệu viết hoa nhỏ và số liệu dùng kích thước lớn để quét nhanh.
+
+### Điều hướng và đường dẫn
+
+Dashboard vẫn định tuyến bằng hash để có thể chia sẻ trực tiếp một trang hoặc một biểu đồ:
+
+| Trang | Hash | Nội dung |
+| --- | --- | --- |
+| Tóm tắt | `#summary` | Bức tranh chung, KPI, xu hướng và điểm cần chú ý |
+| Doanh thu | `#revenue` | Doanh thu, giá vốn, biên gộp, mùa vụ và danh mục |
+| Khách hàng | `#customers` | RFM, khách mới/quay lại, cohort và giá trị đơn |
+| Sản phẩm | `#products` | Danh mục, biên lợi nhuận, trả hàng và xếp hạng mã hàng |
+| Marketing | `#marketing` | Khuyến mãi, chiến dịch, chuyển đổi và nguồn truy cập |
+| Vận hành | `#operations` | Giao hàng, vùng, cờ tồn kho và ảnh hưởng hết hàng |
+| Dự báo | `#forecast` | Mục tiêu, khoảng dự báo, backtest và dự báo theo tháng/ngày |
+| Khách ưu tiên | `#priority` | Kiểm chứng xếp hạng, nhóm mua lại và kế hoạch chăm sóc |
+| Danh mục | `#assortment` | Độ bền nhóm A, hết hàng, khả năng dự báo và ma trận |
+| Lập kế hoạch | `#plan` | Lập ngân sách, doanh thu dự kiến và rủi ro biên gộp |
+| Dữ liệu riêng | `#own-data` | Dự báo từ CSV doanh thu ngày do người dùng cung cấp |
+| Công cụ khách hàng | `#customer-tool` | Xếp hạng khách hàng trên tệp đơn hàng mô phỏng |
+
+Mỗi biểu đồ có một mã ổn định, ví dụ `#revenue/chart-revenue-monthly` hoặc `#forecast/chart-forecast-backtest`. Các liên kết này phù hợp để đưa vào báo cáo, issue hoặc tài liệu họp.
+
+### Chuyển động và khả năng tiếp cận
+
+- Card, KPI và tiêu đề vào trang bằng chuyển động nâng nhẹ dưới nửa giây; hover chỉ nâng card vài pixel và thay đổi bóng để tạo phản hồi không gây xao nhãng.
+- Thanh trên giữ vị trí khi cuộn, có nền mờ nhẹ; tooltip và ô tìm kiếm dùng lớp nổi có viền rõ.
+- Ở màn hình dưới 960px, thanh bên chuyển thành ngăn kéo và KPI co về hai cột; dưới 820px, biểu đồ chuyển về một cột; dưới 600px, các thẻ khu vực và pager chuyển về một cột, còn KPI vẫn giữ hai cột gọn và bảng dữ liệu có thể cuộn ngang khi cần.
+- `prefers-reduced-motion: reduce` tắt chuyển cảnh, hover animation và smooth scroll. Focus ring, skip link, nhãn biểu đồ và màu tương phản tiếp tục hoạt động khi dùng bàn phím hoặc trình đọc màn hình.
+- Chế độ sáng/tối vẫn dùng `localStorage` với khóa `rf-theme`; các màu văn bản và biểu đồ có token riêng cho nền tối.
+
+### Kiểm tra nhanh
+
+Mở trực tiếp `web/index.html` để kiểm tra luồng hash và dữ liệu mẫu. Khi làm việc với mã nguồn:
+
+```bash
+python -m ruff check .
+python -m pytest
+```
+
+Nếu chỉ muốn xem giao diện mà không cài Python, chạy một HTTP server tĩnh từ thư mục `web/`:
+
+```bash
+python -m http.server 8000 --directory web
+```
+
+Sau đó mở `http://localhost:8000/#summary`.
