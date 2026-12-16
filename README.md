@@ -185,7 +185,7 @@ Mỗi biểu đồ có một mã ổn định, ví dụ `#revenue/chart-revenue-
 
 - Card, KPI và tiêu đề vào trang bằng chuyển động nâng nhẹ dưới nửa giây; hover chỉ nâng card vài pixel và thay đổi bóng để tạo phản hồi không gây xao nhãng.
 - Thanh trên giữ vị trí khi cuộn, có nền mờ nhẹ; tooltip và ô tìm kiếm dùng lớp nổi có viền rõ.
-- Ở màn hình dưới 960px, thanh bên chuyển thành ngăn kéo và KPI co về hai cột; dưới 600px, bố cục chuyển sang một cột, giảm khoảng đệm và giữ bảng dữ liệu có thể cuộn ngang khi cần.
+- Ở màn hình dưới 960px, thanh bên chuyển thành ngăn kéo và KPI co về hai cột; dưới 820px, biểu đồ chuyển về một cột; dưới 600px, các thẻ khu vực và pager chuyển về một cột, còn KPI vẫn giữ hai cột gọn và bảng dữ liệu có thể cuộn ngang khi cần.
 - `prefers-reduced-motion: reduce` tắt chuyển cảnh, hover animation và smooth scroll. Focus ring, skip link, nhãn biểu đồ và màu tương phản tiếp tục hoạt động khi dùng bàn phím hoặc trình đọc màn hình.
 - Chế độ sáng/tối vẫn dùng `localStorage` với khóa `rf-theme`; các màu văn bản và biểu đồ có token riêng cho nền tối.
 
