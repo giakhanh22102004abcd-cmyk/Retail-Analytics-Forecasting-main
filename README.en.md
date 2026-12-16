@@ -96,7 +96,7 @@ The `redesign/modern-retail-dashboard` branch refreshes the presentation layer o
 ### Visual system
 
 - **Canvas and surfaces:** a pale blue-gray canvas with a quiet dot-grid texture, translucent white cards, fine borders and soft shadows. The navigation rail uses deep ink navy to keep the information hierarchy clear.
-- **Action color:** mint `#16B8A7` marks the active route, links and primary actions. Blue, orange, yellow and violet chart colors remain tied to data entities rather than changing with rank.
+- **Action color:** light mode uses blue `#246BCE`, while dark mode uses mint `#5EE7D4` for the active route, links and primary actions. Blue, orange, yellow and violet chart colors remain tied to data entities rather than changing with rank.
 - **Hierarchy:** every route starts with an editorial page title, a business context lead, top-line KPIs and chart cards with generous spacing. Glass treatment is limited to the top bar, search and floating layers so charts stay readable.
 - **Type:** Be Vietnam Pro with system fallbacks. Titles use a restrained negative tracking, labels use compact uppercase styling, and values are sized for fast scanning.
 
